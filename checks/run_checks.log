@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 149 | checked: 149 | passed: 149
-by method: {'exact': 39, 'z3': 95, 'z3+exact': 10, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Loops': (7, 7), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 23 of 23
+theorems in Lean files: 168 | checked: 168 | passed: 168
+by method: {'exact': 43, 'z3': 105, 'z3+exact': 15, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Loops': (7, 7), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Swqual': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 28 of 28
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -34,6 +34,6 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (16 jobs).
-Lean: build passed; 149 theorems, axioms listed in checks/axioms.txt
+Build completed successfully (17 jobs).
+Lean: build passed; 168 theorems, axioms listed in checks/axioms.txt
 All checks passed.

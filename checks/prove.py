@@ -452,6 +452,61 @@ EX["Receiving"] = [M.precStep(Fr(300), Fr(13500), Fr(13200), Fr(0), [(Fr(21, 100
                    M.precStep(Fr(300), Fr(13500), Fr(13200), Fr(0), [(Fr(21, 100), Fr(13500))]) * 300 * 12 == Fr(21, 4),
                    M.precStep(Fr(300), Fr(13500), Fr(13200), Fr(0), [(Fr(21, 100), Fr(13500))]) / 300 * 300 * 12 == Fr(7, 400)]
 
+# ---------------------------------------------------------------- Swqual
+qCs, qDq, qCt, qC, qM, qVol = RV("qcspin qdeltq qctsum qc qmadd qvol")
+qTape = (qCs * qDq / (z3.Q(1857, 10000)) + qCt) / qDq * z3.Q(267408, 1000)
+reg("conv_267", "exact", Fr(1857, 10000) * 1440 == Fr(267408, 1000), "exact arithmetic")
+Z("card_load_steady", [], qCs + 0 * z3.Q(1857, 10000) == qCs)
+Z("tape_load_split", [qDq != 0], qTape == 1440 * qCs + qCt / qDq * z3.Q(267408, 1000))
+Z("tape_load_steady_1440", [qDq != 0], (qCs * qDq / (z3.Q(1857, 10000)) + 0) / qDq * z3.Q(267408, 1000) == 1440 * (qCs + 0 * z3.Q(1857, 10000)))
+Z("source_mass", [qVol != 0], qVol * ((qC + qM / qVol * qDq) - qC) == qM * qDq)
+qA, qLen, qQ, qUl, qCup, qHi, qLo, qU, qAr = RV("qa qlen qq qul qcup qhi qlo qu qarea")
+qT = RV("qt")[0]
+Z("sweep_range", [qA >= 0, qDq >= 0, qLen > 0], And(0 <= If(qA * qDq > qLen, 1, qA * qDq / qLen), If(qA * qDq > qLen, 1, qA * qDq / qLen) <= 1))
+Z("adv_term_le", [qQ >= 0, qUl * qDq >= 0, qUl * qDq <= 1, qC <= qHi, qCup <= qHi], qQ * (qUl * (qCup - qC)) * qDq <= (qHi - qC) * qQ)
+Z("adv_term_ge", [qQ >= 0, qUl * qDq >= 0, qUl * qDq <= 1, qLo <= qC, qLo <= qCup], (qLo - qC) * qQ <= qQ * (qUl * (qCup - qC)) * qDq)
+ok_m, _ = refute([qLen != 0], qVol * (qU / qLen * (qCup - qC) * qDq) - (qU * qAr) * qDq * (qCup - qC) == qDq * qU * (qCup - qC) * (qVol / qLen - qAr))
+ok_m0 = all((lambda v, u, a, cu, c, dq: v * (M.rdiv(u, 0) * (cu - c) * dq) - (u * a) * dq * (cu - c) == dq * u * (cu - c) * (M.rdiv(v, 0) - a))(*[rfr(-9, 9) for _ in range(6)]) for _ in range(100))
+reg("advect_mass_one_channel", "z3+exact", ok_m and ok_m0, "all reals with LEN != 0; LEN = 0 (Lean's x/0 = 0) by 100 exact cases")
+def rins(n, lo, hi, dq): return [(rfr(0, 900), rfr(0, 1) / dq, lo + rfr(0, 1) * (hi - lo)) for _ in range(n)]
+qOk = dict(den=True, le=True, ge=True, bounds=True, nonneg=True)
+for trial in range(600):
+    lo_, hi_ = sorted([rfr(-5, 30), rfr(-5, 30)]); dq = rfr(1, 3600); c_ = lo_ + rfr(0, 1) * (hi_ - lo_)
+    ins_ = rins(random.randint(0, 8), lo_, hi_, dq)
+    if trial % 7 == 0: ins_ = [(Fr(0), u_, cu_) for q_, u_, cu_ in ins_]          # all flows zero: SUMQ = 0
+    qOk["den"] &= M.advDen(ins_) >= 0
+    qOk["le"] &= M.advNum(c_, ins_) * dq <= (hi_ - c_) * M.advDen(ins_)
+    qOk["ge"] &= (lo_ - c_) * M.advDen(ins_) <= M.advNum(c_, ins_) * dq
+    qOk["bounds"] &= lo_ <= M.advect(c_, dq, ins_) <= hi_
+    if lo_ >= 0: qOk["nonneg"] &= M.advect(c_, dq, ins_) >= 0
+qDen, qNum, qIq = RV("qden qnum qiq")
+st_le, _ = refute([qNum * qDq <= (qHi - qC) * qDen, qIq * (qUl * (qCup - qC)) * qDq <= (qHi - qC) * qIq], (qIq * (qUl * (qCup - qC)) + qNum) * qDq <= (qHi - qC) * (qIq + qDen))
+st_ge, _ = refute([(qLo - qC) * qDen <= qNum * qDq, (qLo - qC) * qIq <= qIq * (qUl * (qCup - qC)) * qDq], (qLo - qC) * (qIq + qDen) <= (qIq * (qUl * (qCup - qC)) + qNum) * qDq)
+st_b, _ = refute([qDen > 0, qNum * qDq <= (qHi - qC) * qDen, (qLo - qC) * qDen <= qNum * qDq, qDen * qT == qNum], And(qLo <= qC + qT * qDq, qC + qT * qDq <= qHi))
+reg("advDen_nonneg", "exact", qOk["den"], "600 random inflow lists, 0 to 8 channels")
+reg("advNum_le", "z3+exact", st_le and qOk["le"], "induction step by z3 over all reals; 600 random inflow lists")
+reg("advNum_ge", "z3+exact", st_ge and qOk["ge"], "induction step by z3 over all reals; 600 random inflow lists")
+reg("advect_bounds", "z3+exact", st_b and qOk["bounds"], "the division step by z3 over all reals; 600 random inflow lists, zero-flow lists included")
+reg("advect_nonneg", "exact", qOk["nonneg"], "the lists above with lo >= 0")
+qB, qD, qK, qCsat, qR = RV("qbod qdo qk qcsat qr")
+zCl = If(qB * qK > qD, qD, qB * qK); zOg = If((qCsat - qD) * qR < 0, 0, (qCsat - qD) * qR)
+zd = qD - zCl + zOg; zd1 = If(zd > qCsat, qCsat, zd); zDo = If(zd1 < 0, 0, zd1)
+Z("do_range", [qCsat >= 0], And(0 <= zDo, zDo <= qCsat))
+Z("bod_range", [qB >= 0, qD >= 0, qK >= 0, qK <= 1], And(0 <= qB - zCl, qB - zCl <= qB))
+Z("bod_stops_without_oxygen", [qB >= 0, qK >= 0], qB - If(qB * qK > 0, 0, qB * qK) == qB)
+qOk2 = True
+for trial in range(400):
+    b_, d_, k_, cs_, r_ = rfr(0, 40), rfr(0, 12), rfr(0, 1), rfr(0, 12), rfr(0, 2)
+    qOk2 &= 0 <= M.doNew(b_, d_, k_, cs_, r_) <= cs_ and 0 <= M.bodNew(b_, d_, k_) <= b_ and M.bodNew(b_, Fr(0), k_) == b_
+for nm in ("do_range", "bod_range", "bod_stops_without_oxygen"):
+    R[nm]["ok"] &= qOk2; R[nm]["detail"] += "; also 400 exact cases through checks/model.py"
+qC0, qCn, qSum, qLast, qTr = RV("qc0 qcn qsum qlast qtrap")
+st_t, _ = refute([qCn / 2 + qSum - qLast / 2 == qTr], qC0 / 2 + (qCn + qSum) - qLast / 2 == (qC0 + qCn) / 2 + qTr)
+ok_t = all((lambda c0, cs: c0 / 2 + M.sumRat(cs) - M.lastOr(c0, cs) / 2 == M.trapSum(c0, cs))(rfr(0, 20), [rfr(0, 20) for _ in range(n)]) for n in range(0, 40))
+reg("day_mean_trapezoid", "z3+exact", st_t and ok_t, "induction step by z3; lists of 0 to 39 values exactly")
+reg("restart_tape_repeats_first", "exact", all(M.restartCopy(list(range(1, m + 1)), n) == [1] * n for m in range(1, 30) for n in range(0, 30)), "tapes of 1..29 records, NQCYC = 0..29")
+EX["Swqual"] = [M.restartCopy([1, 2, 3], 3) == [1, 1, 1]]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -479,6 +534,11 @@ ctrl("the last rain break is divided by DELT like the others", refute([Not(rvTim
 ctrl("the friction step can reverse the flow", refute([rvU > 0, rvA >= 0, rvS >= 0, rvHs], rvDD > rvA)[0])
 ctrl("channel flows cancel even when a channel end lies outside the junction list", M.sumJ(lambda j: M.chanSum(j, [(1, 9, Fr(5))]), 3) == 0)
 ctrl("the full step cannot go below the bed", refute([rvAs > 0, rvDelt > 0], (rvH - rvDelt * rvSumq / rvAs) + rvDep >= 0)[0])
+ctrl("the tape path passes a steady load unchanged, like the card path", refute([qDq != 0], (qCs * qDq / (z3.Q(1857, 10000)) + 0) / qDq * z3.Q(267408, 1000) == qCs)[0])
+ctrl("advection stays in bounds without the clip at LOOP211", refute([qQ >= 0, qUl * qDq >= 0, qC <= qHi, qCup <= qHi], qQ * (qUl * (qCup - qC)) * qDq <= (qHi - qC) * qQ)[0])
+ctrl("advection is in flux form for any junction volume", refute([qLen != 0], qVol * (qU / qLen * (qCup - qC) * qDq) == (qU * qAr) * qDq * (qCup - qC))[0])
+ctrl("BOD keeps decaying when the oxygen is gone", refute([qB > 0, qK > 0], qB - If(qB * qK > 0, 0, qB * qK) < qB)[0])
+ctrl("the restart tape holds the day's records in order", M.restartCopy([1, 2, 3], 3) == [1, 2, 3])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

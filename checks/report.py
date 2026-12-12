@@ -25,9 +25,9 @@ book = e5["runs"]["book"]; hc = e7["horton_clock"]; x380, x390, x391 = e6["exits
 neg = e4["first_negative_rows"][0]; one = e10["one_inlet"]
 
 h1("SWMM 1 (1971) in Lean 4: findings")
-p("Robert E. Dickinson and Claude (Anthropic). Version 0.6, 12 December 2026. US customary units, as on the 1971 cards.")
+p("Robert E. Dickinson and Claude (Anthropic). Version 0.7, 12 December 2026. US customary units, as on the 1971 cards.")
 h2("Where this stands")
-p("Thirteen stages are done: %d theorems in thirteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stage 13 covers the flow routine of the Receiving Water Block. "
+p("Fourteen stages are done: %d theorems in fourteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality. "
   "Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (%s); `checks/axioms.txt` lists them theorem by theorem." % (P["theorems"], ", ".join(ax_names)))
 p("Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved %d of them over all real or integer values, sympy reduced %d to zero symbolically, "
   "and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed %d deliberately false versions and refused every one. "
@@ -48,7 +48,7 @@ p("A structural rewrite is a GO TO that became `continue`, `break` or an if/else
 p("The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of %d DO loops, %d have fixed bounds and %d depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9."
   % (len(D["loops"]), D["summary"].get("literal", 0) + D["summary"].get("dimension constant", 0), D["summary"].get("data dependent", 0)))
 
-h2("The thirteen stages")
+h2("The fourteen stages")
 table(["Stage", "Lean file", "Cards", "What is proved", "Engine check"], [
  ["1", "Loops", "HYDR 91-96", "The run is ((NSTEP-1)/M + 1)*M steps long, M = (NSTEP+99)/100. Never short, overshoot less than M, exact up to 100 steps.", "NSTEP 101, 250, 350 ran %d, %d, %d steps" % (e1["runs"]["101"]["engine"], e1["runs"]["250"]["engine"], e1["runs"]["350"]["engine"])],
  ["2", "Tributary", "RHYD112-131", "A subarea aimed at a full gutter falls through to the inlet with no message. The message needs both rows full.", "11 subareas on one gutter: no message, the gutter receives 10"],
@@ -63,6 +63,7 @@ table(["Stage", "Lean file", "Cards", "What is proved", "Engine check"], [
  ["11", "Quality", "QUAL 39-142; TRAN325-346, 457; INFI105-123", "The mixing equation is the trapezoid mass balance of a mixed volume; when its clip can act; solids are conserved between bed and flow; pounds survive the trip from Runoff; the hour turns one step late; infiltration shares add to the whole and ULEN cancels.", "None yet, as for stage 10"],
  ["12", "Storage", "SROU 31-58; INTE 30; STRD318-319; GRAP 65-71; PLUG 51-56", "Level-pool routing conserves for every table value; the TERM reset makes exactly -TERM of water and cannot happen while S is at least O*DT/2; interpolation cannot make storage negative; the DO-loop reading list, read.", "None yet, as for stage 10"],
  ["13", "Receiving", "SWFL 238-253, 347-351, 358-382, 432-436, 460-492", "The last rain break is not divided by DELT; which days get the storm; friction is implicit and cannot reverse a flow; channel flows cancel over the network; a drying junction is emptied by assignment; the full step has no bed test.", "Six checks R1-R6 with a Python port of the routine, against Table 6-4 of the 1971 User's Manual"],
+ ["14", "Swqual", "LOOP 100-133, 155-160, 195-262; INQU346-352; SWQU 68-70, 111-116, 139-149", "A junction's steady load is multiplied by 1440 on the tape path; the restart tape holds the first hour NQCYC times; advection obeys a maximum principle but is not in flux form; oxygen stays between zero and saturation; BOD stops decaying without oxygen; the day mean is the trapezoid average.", "None. Three places checked against the listing page images"],
 ], [800, 1100, 1500, 3560, 2400])
 
 h1("Findings register")
@@ -250,6 +251,33 @@ code("      HT(J)=H(J)-DELT2*SUMQ/AS(J)                                       SW
 p("When the half-step stage reaches the bed, the stage is set to the bed, VOL is set to zero and the junction's channels are closed for the step (SWFL 385-398). Theorem `dry_node_ledger`: the water the junction still held, AS*(H+DEP), leaves the model without flowing anywhere. Theorem `dry_node_loss_bound`: that amount is less than half a step of the junction's net outflow.")
 p("The full step has no such test. Theorem `full_step_below_bed`: if DELT times the net outflow exceeds what the junction holds, HN ends below the bed, and no card between SWFL 488 and SWFL 520 looks. Theorem `half_check_passes_full_goes_below`: with the same net outflow at both halves, a junction holding between half a step and a whole step of it passes the dry check and then ends below the bed. The cards recompute the flows between the half step and the full step, so whether this happens on a given deck is not known from this work. It did not happen on the manual's deck.")
 
+h2("29. Receiving Water quality: on the tape path a junction's steady load is multiplied by 1440")
+code(" 2301 MADD(J,KC)=MADD(J,KC)*0.1857                                      INQU349\n      CSPIN(J,KC)=MADD(J,KC)                                            INQU351\n      MADD(J,K)=CSPIN(J,K)+(CE(K,L,1)+SLOPE(L)*(TIME-TEO(K)))*0.1857    LOOP159\n 2010 MADD(J,K)=CSPIN(J,K)*DELTQ/.1857                                  LOOP106\n 2020 MADD(J,K)=MADD(J,K)+CT(K,L,I1)*(TT(I2)-TTP)                       LOOP112\n 2045 MADD(J,K)=(MADD(J,K)+CT(K,L,I1)*(TIME-TTP))/DELTQ *  267.408      LOOP132")
+p("CSPIN is each junction's own steady load, read in pounds per day and stored in (mg/l)*cfs after the factor 0.1857 (INQU349-351). When storm loads come from cards, LOOP159 adds the card load to CSPIN and the steady load goes through unchanged (theorem `card_load_steady`). When they come from the interface tape, LOOP106 divides CSPIN by 0.1857, which takes it back to pounds per day, adds the tape loads in pounds per minute, and LOOP132 converts the sum with 267.408, the factor for pounds per minute. Theorem `conv_267`: 267.408 = 0.1857 * 1440. Theorem `tape_load_split`: the tape part comes out right and the steady part comes out as 1440 * CSPIN. Theorem `tape_load_steady_1440`: with nothing on the tape, the same junction gets 1440 times the load the card path gives it.")
+img("evidence/LOOP100-107_volume_IV_listing_page214.png", "Volume IV program listing, PDF page 214 (printed page 216): cards LOOP100 to LOOP107.")
+img("evidence/LOOP130-132_volume_IV_listing_page215.png", "Volume IV program listing, PDF page 215: cards LOOP130 to LOOP132, enlarged.")
+p("It acts from the second day cycle on, at every junction that is an input point of the tape and has a steady load of its own for one of the tape's constituents. The f2c C carries the same cards (LOOPQL.c lines 321 and 404). The example deck of the User's Manual has no tape and no steady loads, so no printed table shows it, and this report has no run that does. The finding rests on the cards, the listing images and the algebra.")
+
+h2("30. Receiving Water quality: the restart tape holds the first hour, NQCYC times")
+code("      DO 4465 I=1,NQCYC                                                 SWQU143\n      REWIND N10                                                        SWQU144\n      READ(N10) NQ,(Q(N),U(N),N=1,NC),(VOL(J),QIN(J),QOU(J),J=1,NJ)     SWQU145\n      WRITE(N40)NQ,(Q(N),U(N),N=1,NC),(VOL(J),QIN(J),QOU(J),J=1,NJ)     SWQU146\n 4465 CONTINUE                                                          SWQU147")
+p("The REWIND is inside the loop, so every pass reads the first hydraulic record again. Theorem `restart_tape_repeats_first`: the restart tape holds that record NQCYC times. Compare SWQU 123-127 a few cards above, which copies the same file correctly with the REWIND after the loop.")
+img("evidence/SWQU121-151_volume_IV_listing_page240.png", "Volume IV program listing, PDF page 240: cards SWQU121 to SWQU151.")
+p("A restarted run reads those records back as its hydraulics (INQU138-140) and sets ISWCH(10) = 1, which skips the refresh at SWQU122. Every quality cycle of a restarted run therefore uses the flows, velocities and volumes of the first cycle of the day. The C has the rewind inside the loop as well (SWQUAL.c line 398).")
+
+h2("31. Receiving Water quality: advection obeys a maximum principle, and is not in flux form")
+code("      IF((ABS(U(N)*DELTQ)).GT.LEN(N)) U(N)=SIGN(LEN(N)/DELTQ,U(N))      LOOP211\n      SUMQ=SUMQ+ABS(Q(N))                                               LOOP212\n  250 DCDT(J,KC)=DCDT(J,KC)+ABS(Q(N))*(U(N)*(C(JL,KC)-C(JH,KC))/LEN(N)) LOOP214\n      DCDT(J,KC)=(DCDT(J,KC)/SUMQ)*DELTQ                                LOOP219\n      C(J,KC)=C(J,KC)+DCDT(J,KC)                                        LOOP230\n      IF(C(J,KC).LT.0.) C(J,KC)=0.                                      LOOP231")
+p("Only channels flowing into a junction count (LOOP 209-210). Theorem `sweep_range`: after the clip at LOOP211 the fraction of a channel swept in one quality cycle is between 0 and 1. Theorem `advect_bounds`: the new concentration is a weighted average of the junction's own and the upstream ones, so if they all lie between two values, the result does too. It is proved for any number of inflow channels and any quality time step. Theorem `advect_nonneg`: advection never makes a concentration negative, so the test at LOOP231 has nothing to do in exact arithmetic. These are properties.")
+p("The step is not a mass balance. Theorem `advect_mass_one_channel`: for a junction fed by one channel, the mass the junction gains differs from the mass the channel delivers by DELTQ * U * (C upstream - C) * (VOL/LEN - A). The two agree only when the junction's volume equals the channel's area times its length. The junction's volume comes from its surface area on the junction card, and the cards do not tie that to the channel geometry.")
+
+h2("32. Receiving Water quality: oxygen, BOD, sources and the day mean (properties)")
+bullets([
+ "Theorem `do_range`: after LOOP 253-260 dissolved oxygen lies between zero and saturation.",
+ "Theorem `bod_range`: BOD never goes negative and never rises, for a decay fraction between 0 and 1 per quality cycle.",
+ "Theorem `bod_stops_without_oxygen`: LOOP254 limits the BOD removed to the oxygen present, so with no oxygen in a junction its BOD does not decay at all.",
+ "Theorem `source_mass`: LOOP241 puts exactly MADD * DELTQ of mass into the junction.",
+ "Theorem `day_mean_trapezoid`: SWQU116, LOOP273 and SWQU 70 together print the trapezoid-rule average of the concentration over the day.",
+])
+
 h1("What this does not show")
 bullets([
  "Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.",
@@ -258,9 +286,10 @@ bullets([
  "Newton convergence in WSHED and GUTTER is measured, not proved: %s WSHED exits with no convergence message on six decks is evidence about those decks only." % format(e4["newton_exits"], ","),
  "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
  "Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.",
- "Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage has one stage, the routing in SROUTE; its plug-flow quality (PLUGS), treatment (TREAT) and cost routines are not modelled. Receiving Water has one stage, the flow routine SWFLOW; its quality routine SWQUAL, the wind term, the weir boundary and the hydrograph inputs are not modelled. The Executive Block is not modelled.",
+ "Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage has one stage, the routing in SROUTE; its plug-flow quality (PLUGS), treatment (TREAT) and cost routines are not modelled. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.",
  "Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.",
- "The Fortran is a 2026 transcription of a scanned listing. Three places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254). The rest rests on the earlier transcription work.",
+ "The Fortran is a 2026 transcription of a scanned listing. Six places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151). The rest rests on the earlier transcription work.",
+ "Stage 14 has no experiment of any kind: no engine run and no port. Findings 29 and 30 rest on the cards, the listing page images and the algebra.",
  "Stage 13 has no engine experiment either. Its six checks use `checks/swflow_port.py`, a double-precision Python port of the hydraulic core of SWFLOW written for this report. The port is not the engine. Its agreement with the 1971 printed table to 0.003 ft is the evidence that it follows the cards.",
  "For Runoff no 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one. For Receiving Water the User's Manual prints one table, used in finding 24.",
 ])

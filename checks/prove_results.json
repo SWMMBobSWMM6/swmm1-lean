@@ -1,7 +1,7 @@
 {
- "theorems": 149,
- "checked": 149,
- "passed": 149,
+ "theorems": 168,
+ "checked": 168,
+ "passed": 168,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -25,6 +25,10 @@
   "Sfqual": {
    "evaluated": 2,
    "in_lean": 2
+  },
+  "Swqual": {
+   "evaluated": 1,
+   "in_lean": 1
   },
   "Tributary": {
    "evaluated": 1,
@@ -55,7 +59,12 @@
   "the last rain break is divided by DELT like the others": "refused, as it should be",
   "the friction step can reverse the flow": "refused, as it should be",
   "channel flows cancel even when a channel end lies outside the junction list": "refused, as it should be",
-  "the full step cannot go below the bed": "refused, as it should be"
+  "the full step cannot go below the bed": "refused, as it should be",
+  "the tape path passes a steady load unchanged, like the card path": "refused, as it should be",
+  "advection stays in bounds without the clip at LOOP211": "refused, as it should be",
+  "advection is in flux form for any junction volume": "refused, as it should be",
+  "BOD keeps decaying when the oxygen is gone": "refused, as it should be",
+  "the restart tape holds the day's records in order": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -805,6 +814,101 @@
    "kind": "exact",
    "ok": true,
    "detail": "300 random networks, random outside flows and step"
+  },
+  "conv_267": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic"
+  },
+  "card_load_steady": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tape_load_split": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tape_load_steady_1440": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "source_mass": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "sweep_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "adv_term_le": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "adv_term_ge": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "advect_mass_one_channel": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals with LEN != 0; LEN = 0 (Lean's x/0 = 0) by 100 exact cases"
+  },
+  "advDen_nonneg": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random inflow lists, 0 to 8 channels"
+  },
+  "advNum_le": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3 over all reals; 600 random inflow lists"
+  },
+  "advNum_ge": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3 over all reals; 600 random inflow lists"
+  },
+  "advect_bounds": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "the division step by z3 over all reals; 600 random inflow lists, zero-flow lists included"
+  },
+  "advect_nonneg": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the lists above with lo >= 0"
+  },
+  "do_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 400 exact cases through checks/model.py"
+  },
+  "bod_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 400 exact cases through checks/model.py"
+  },
+  "bod_stops_without_oxygen": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 400 exact cases through checks/model.py"
+  },
+  "day_mean_trapezoid": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3; lists of 0 to 39 values exactly"
+  },
+  "restart_tape_repeats_first": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "tapes of 1..29 records, NQCYC = 0..29"
   }
  }
 }

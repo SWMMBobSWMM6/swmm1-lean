@@ -167,3 +167,21 @@ def chanSum(j, cs): return sum(((q if lo == j else 0) - (q if hi == j else 0) fo
 def sumJ(f, n): return sum((f(j) for j in range(1, n + 1)), Fr(0))
 def tideQin(dvol, delt, sumq): return rdiv(dvol, delt) + sumq if rdiv(dvol, delt) + sumq > 0 else Fr(0)
 def tideQou(dvol, delt, sumq): return Fr(0) if rdiv(dvol, delt) + sumq > 0 else -(rdiv(dvol, delt) + sumq)
+
+# ---- Swqual.lean
+def cardLoad(cspin, ce): return cspin + ce * Fr(1857, 10000)
+def tapeLoad(cspin, deltq, ctsum): return rdiv(rdiv(cspin * deltq, Fr(1857, 10000)) + ctsum, deltq) * Fr(267408, 1000)
+def sourceStep(c, madd, vol, deltq): return c + rdiv(madd, vol) * deltq
+def advNum(c, ins): return sum((q * (ul * (cup - c)) for q, ul, cup in ins), Fr(0))
+def advDen(ins): return sum((q for q, ul, cup in ins), Fr(0))
+def advect(c, deltq, ins): return c if advDen(ins) == 0 else c + rdiv(advNum(c, ins), advDen(ins)) * deltq
+def sweep(a, deltq, ln): return Fr(1) if a * deltq > ln else rdiv(a * deltq, ln)
+def closs(bod, dox, k): return dox if bod * k > dox else bod * k
+def ogain(dox, csat, r): return Fr(0) if (csat - dox) * r < 0 else (csat - dox) * r
+def bodNew(bod, dox, k): return bod - closs(bod, dox, k)
+def doNew(bod, dox, k, csat, r):
+    d = dox - closs(bod, dox, k) + ogain(dox, csat, r); d1 = csat if d > csat else d
+    return Fr(0) if d1 < 0 else d1
+def trapSum(c0, cs): return Fr(0) if not cs else (c0 + cs[0]) / 2 + trapSum(cs[0], cs[1:])
+def lastOr(c0, cs): return cs[-1] if cs else c0
+def restartCopy(tape, n): return [tape[0]] * n if tape else []
