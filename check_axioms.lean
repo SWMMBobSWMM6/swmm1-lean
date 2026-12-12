@@ -115,3 +115,13 @@ open Swmm1
 #print axioms infil_total
 #print axioms infil_conserves
 #print axioms infil_ulen_cancels
+#print axioms sroute_balance
+#print axioms sroute_reset_makes_water
+#print axioms sroute_no_reset
+#print axioms sroute_on_node
+#print axioms lerp_at_nodes
+#print axioms lerp_between
+#print axioms lerp_storage_nonneg
+#print axioms graphMC_eq_blockM
+#print axioms graph_loop_F_eq_C
+#print axioms plugs_loop_F_eq_C

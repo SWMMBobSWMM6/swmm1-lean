@@ -25,15 +25,15 @@ book = e5["runs"]["book"]; hc = e7["horton_clock"]; x380, x390, x391 = e6["exits
 neg = e4["first_negative_rows"][0]; one = e10["one_inlet"]
 
 h1("SWMM 1 (1971) in Lean 4: findings")
-p("Robert E. Dickinson and Claude (Anthropic). Version 0.4, 12 December 2026. US customary units, as on the 1971 cards.")
+p("Robert E. Dickinson and Claude (Anthropic). Version 0.5, 12 December 2026. US customary units, as on the 1971 cards.")
 h2("Where this stands")
-p("Eleven stages are done: %d theorems in eleven Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block: the routing equation in ROUTE, then quality routing, load units, the clock and infiltration. "
+p("Twelve stages are done: %d theorems in twelve Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing. "
   "Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (%s); `checks/axioms.txt` lists them theorem by theorem." % (P["theorems"], ", ".join(ax_names)))
-p("Every theorem statement was also checked a second way, written before Lean was available. Z3 (an SMT solver) proved %d of them over all real or integer values, sympy reduced %d to zero symbolically, "
-  "and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. Twelve deliberately false versions were fed to the same machinery and all twelve were refused. "
-  "Ten experiments then ran card decks through the C engine and compared it with the Lean statements; all ten agree."
-  % (kinds.get("z3", 0), kinds.get("sympy", 0)))
-p("The first Lean build failed at four proof steps out of %d theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped." % P["theorems"])
+p("Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved %d of them over all real or integer values, sympy reduced %d to zero symbolically, "
+  "and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed %d deliberately false versions and refused every one. "
+  "Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
+  % (kinds.get("z3", 0), kinds.get("sympy", 0), len(P["controls"])))
+p("The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.")
 
 h2("Fortran and C: one transcription or two?")
 p("The C repeats the Fortran card for card, so each Lean definition transcribes a card and serves both languages. That premise was tested: a script evaluated the Fortran and the C of every assignment, IF, GO TO and DO on 300 random sets of values.")
@@ -45,7 +45,7 @@ p("A structural rewrite is a GO TO that became `continue`, `break` or an if/else
 p("The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of %d DO loops, %d have fixed bounds and %d depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9."
   % (len(D["loops"]), D["summary"].get("literal", 0) + D["summary"].get("dimension constant", 0), D["summary"].get("data dependent", 0)))
 
-h2("The eleven stages")
+h2("The twelve stages")
 table(["Stage", "Lean file", "Cards", "What is proved", "Engine check"], [
  ["1", "Loops", "HYDR 91-96", "The run is ((NSTEP-1)/M + 1)*M steps long, M = (NSTEP+99)/100. Never short, overshoot less than M, exact up to 100 steps.", "NSTEP 101, 250, 350 ran %d, %d, %d steps" % (e1["runs"]["101"]["engine"], e1["runs"]["250"]["engine"], e1["runs"]["350"]["engine"])],
  ["2", "Tributary", "RHYD112-131", "A subarea aimed at a full gutter falls through to the inlet with no message. The message needs both rows full.", "11 subareas on one gutter: no message, the gutter receives 10"],
@@ -58,6 +58,7 @@ table(["Stage", "Lean file", "Cards", "What is proved", "Engine check"], [
  ["9", "Sfqual", "SFQU 35-93, 215-306, 392-400", "The dust-and-dirt stock is a step function with a ceiling; a step never removes more than the stock; the tape holds a rate; one loop differs between Fortran and C.", "Dry days 8 to 13 print the same quality tables; day 14 differs"],
  ["10", "Transport", "ROUT 37, 80-136; NEWT 31-56", "What ROUTE stores satisfies the four-point continuity equation exactly at a root of NEWTON's equation; the residual at NEWTON's exit and at each of the four give-up exits; one root at most; what a conduit conserves over a run.", "None yet: the 65-unit C needs the f2c runtime, which this session does not have"],
  ["11", "Quality", "QUAL 39-142; TRAN325-346, 457; INFI105-123", "The mixing equation is the trapezoid mass balance of a mixed volume; when its clip can act; solids are conserved between bed and flow; pounds survive the trip from Runoff; the hour turns one step late; infiltration shares add to the whole and ULEN cancels.", "None yet, as for stage 10"],
+ ["12", "Storage", "SROU 31-58; INTE 30; STRD318-319; GRAP 65-71; PLUG 51-56", "Level-pool routing conserves for every table value; the TERM reset makes exactly -TERM of water and cannot happen while S is at least O*DT/2; interpolation cannot make storage negative; the DO-loop reading list, read.", "None yet, as for stage 10"],
 ], [800, 1100, 1500, 3560, 2400])
 
 h1("Findings register")
@@ -156,7 +157,7 @@ p("A census of all %d DO loops in the %d Fortran files: %d have literal or const
 units = {}
 for l in dl["computed_upper_bound"]: units.setdefault((l["unit"], l["bound_is"], l["bound_set_at"]), []).append(l["card"])
 table(["Unit", "Count computed as", "Set at", "Loops"], [[u, b, c, ", ".join(v)] for (u, b, c), v in units.items()], [1300, 2400, 1300, 4360])
-p("`MC=NSTEPS/100` in GRAPH is zero for any run shorter than 100 steps, and `M=LP-1` in PLUGS and TPLUGS is zero when the plug-flow storage holds one plug. Each needs its cards read before anything is claimed.")
+p("These have now been read, card by card: see finding 23. Most turn out to be guarded.")
 
 h2("15. The Runoff cards are the same in both archives")
 rc = ALLB["runoff_cards"]
@@ -190,6 +191,22 @@ h2("21. The dissolved-oxygen branch cannot be reached")
 code("      COMMON A(160,2,2) ,Q(160,2,2) , CPOLL(160,2,2,3), QMAX(160),      QUAL 12\n      GO TO(210,220,240,230),IP                                         QUAL 79\n      CALL QUAL(DUMY2,DUMY3,0.0,DUMY5)                                  TRAN448")
 p("QUAL carries a fourth branch, label 230, with the reaeration constants for dissolved oxygen. It runs only for IP = 4, but CPOLL and PLUTO hold three pollutants, and TRANS passes 0.0 for the fourth load. A run with NPOLL = 4 would write past the arrays. This is read from the cards; there is no theorem.")
 
+h2("22. Storage: level-pool routing conserves whatever the table says, except at one reset")
+code("        DT2    = DT/2.0                                                 SROU 31\n 1000   TERM   = (QINSTL + QINST)*DT2 - (QOUSTL*DT2                     SROU 33\n     *           - STORL)                                               SROU 34\n      IF (TERM .GE. 0.0)  GO TO 2000                                    SROU 35\n        TERM   = 0.0                                                    SROU 38\n      CALL INTERP(DUMTRM,DUMAO2,11,TERM,O2DT2,KFLAG)                    SROU 47\n        STOR  = TERM - O2DT2                                            SROU 50\n        QOUST = O2DT2/DT2                                               SROU 51")
+p("Theorem `sroute_balance`: while TERM is not negative, the storage changes by exactly DT/2 times (old plus new inflow, minus old plus new outflow), for any value INTERP returns. A coarse or wrong storage table changes the outflow hydrograph; it cannot lose or make water. `lerp_storage_nonneg`: if every table point has AO2DT2 no greater than ATERM, the interpolated storage is never negative, and `lerp_between` keeps the outflow between the two table values.")
+p("Theorem `sroute_reset_makes_water`: when TERM is negative, SROU 38 sets it to zero and the stored state is ahead of the balance by exactly -TERM cubic feet. SROU 36 does print a message. Theorem `sroute_no_reset`: this cannot happen while the basin holds at least half a time step of its own outflow, S >= O*DT/2, with inflows not negative. The time-step limit is DT <= 2*S/O, twice the detention time.")
+
+h2("23. The DO-loop reading list of finding 14, read")
+code("      MC=NSTEPS/100                                                     GRAP 65\n      IF(MC*100.NE.NSTEPS) MC=MC+1                                      GRAP 66\n        NN     = JP + 1                                                 PLUG 51\n      IF(NN .EQ. LP)  GO TO 2600                                        PLUG 52\n        M      = LP - 1                                                 PLUG 54\n      DO 2050  L=NN,M                                                   PLUG 56\n      NCURVE=N-1                                                        OUTP 71\n      NUSTEP=NTSTEP/NPRINT                                              SFQU393")
+table(["Loops", "What the cards do", "Verdict"], [
+ ["GRAPH, GRAP71", "GRAP 66 rounds MC up, so MC is HYDRO's M and at least 1 (`graphMC_eq_blockM`, `graph_loop_F_eq_C`). An earlier version of this report said MC could be zero for short runs; that was wrong.", "Guarded"],
+ ["PLUGS, seven loops; TPLUGS, seven loops", "Each is reached only past tests that rule out LP = JP (PLUG 94, 152, 167; at PLUG 49-50 and 107-108 by LP not 1 with JP not above 1) and JP+1 = LP (PLUG 52, 96, 110, 154, 169). With the plug pointer not moving backwards (JP <= LP) the range is not empty (`plugs_loop_F_eq_C`). That JP <= LP always holds is assumed, not proved.", "Guarded, given JP <= LP"],
+ ["OUTPUT, OUTP83", "NCURVE = 0 only when the plot tape holds no point at all.", "Differs only for an empty plot"],
+ ["SFQUAL, SFQU394", "NUSTEP = 0 when NPRINT is larger than NTSTEP: the print-back loop runs once in Fortran and not at all in C.", "Differs when NPRINT > NTSTEP"],
+ ["SFQUAL, SFQU398", "ISKIP = 0 for a single inlet. Finding 9.", "Differs for one inlet"],
+], [2000, 5360, 2000])
+p("So of the 18 loops on the list, 15 are guarded and three can part company between FORTRAN IV and the C: the two SFQUAL print-back loops and OUTPUT on an empty plot. All three are in printing code.")
+
 h1("What this does not show")
 bullets([
  "Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.",
@@ -198,8 +215,8 @@ bullets([
  "Newton convergence in WSHED and GUTTER is measured, not proved: %s WSHED exits with no convergence message on six decks is evidence about those decks only." % format(e4["newton_exits"], ","),
  "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
  "Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.",
- "Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage, Receiving Water and the Executive Block are not modelled at all.",
- "The Transport stages have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so stages 10 and 11 rest on Lean and Z3 alone. How often ROUTE's give-up exits or QUAL's clip act in a real run is not known from this work.",
+ "Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage has one stage, the routing in SROUTE; its plug-flow quality (PLUGS), treatment (TREAT) and cost routines are not modelled. Receiving Water and the Executive Block are not modelled at all.",
+ "Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.",
  "The Fortran is a 2026 transcription of a scanned listing. Two places were compared with the page image for this report (HYDR136-137, SFQU397-400). The rest rests on the earlier transcription work.",
  "No 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one.",
 ])
@@ -209,7 +226,7 @@ p("`sh run_checks.sh` reruns everything in this report: the engine builds, the s
 h1("AI use")
 p("Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. "
   "Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. "
-  "Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, and added the two Transport stages from the 65-unit archive Bob supplied. Bob is responsible for what is published.")
+  "Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, and added the Transport and Storage stages from the 65-unit archive Bob supplied. Bob is responsible for what is published.")
 
 def md():
     out = []

@@ -363,6 +363,32 @@ for trial in range(300):
 okq &= all(0 <= M.pct1(Fr(i, 100)) <= 1 for i in range(-300, 1500))
 R["qual_mix_balance"]["ok"] &= okq; R["qual_mix_balance"]["detail"] += "; QUAL, the solids step and PCT1 also run 300 times in exact rationals through checks/model.py"
 
+# ---------------------------------------------------------------- Storage
+sgQinl, sgQin, sgQoul, sgStorl, sgDt2, sgO2 = RV("qinl qin qoul storl dt2 o2dt2")
+sgTerm = (sgQinl + sgQin) * sgDt2 - (sgQoul * sgDt2 - sgStorl)
+sgClip = If(sgTerm >= 0, sgTerm, 0)
+sgStor, sgQout = sgClip - sgO2, sgO2 / sgDt2
+Z("sroute_balance", [sgDt2 != 0, sgTerm >= 0], sgStor - sgStorl == sgDt2 * (sgQinl + sgQin - sgQoul - sgQout), "all reals, any table value")
+Z("sroute_reset_makes_water", [sgDt2 != 0, sgTerm < 0], sgStor - sgStorl - sgDt2 * (sgQinl + sgQin - sgQoul - sgQout) == -sgTerm, "all reals, any table value")
+Z("sroute_no_reset", [sgQoul * sgDt2 <= sgStorl, sgQinl + sgQin >= 0, sgDt2 >= 0], sgTerm >= 0)
+sgQo, sgSt = RV("qout stor")
+Z("sroute_on_node", [sgDt2 != 0], And((sgQo * sgDt2 + sgSt) - sgQo * sgDt2 == sgSt, sgQo * sgDt2 / sgDt2 == sgQo))
+sgX0, sgY0, sgX1, sgY1, sgXe = RV("x0 y0 x1 y1 xe")
+sgLerp = lambda xv: sgY0 + (sgY1 - sgY0) * (xv - sgX0) / (sgX1 - sgX0)
+Z("lerp_at_nodes", [sgX0 != sgX1], And(sgLerp(sgX0) == sgY0, sgLerp(sgX1) == sgY1))
+Z("lerp_between", [sgX0 < sgX1, sgX0 <= sgXe, sgXe <= sgX1, sgY0 <= sgY1], And(sgY0 <= sgLerp(sgXe), sgLerp(sgXe) <= sgY1))
+Z("lerp_storage_nonneg", [sgX0 < sgX1, sgX0 <= sgXe, sgXe <= sgX1, sgY0 <= sgX0, sgY1 <= sgX1], sgLerp(sgXe) <= sgXe)
+reg("graphMC_eq_blockM", "exact", all(M.graphMC(sgK) == M.blockM(sgK) for sgK in range(0, 200001)), "NSTEPS = 0..200,000")
+reg("graph_loop_F_eq_C", "exact", all(M.tripsF66(1, M.graphMC(sgK), 1) == M.tripsC(1, M.graphMC(sgK), 1) for sgK in range(1, 200001)), "NSTEPS = 1..200,000")
+reg("plugs_loop_F_eq_C", "exact", all(M.tripsF66(sgJ + 1, M.nsub(sgL, 1), 1) == M.tripsC(sgJ + 1, M.nsub(sgL, 1), 1) for sgJ in range(0, 160) for sgL in range(sgJ, 160) if sgL != sgJ and sgJ + 1 != sgL), "JP, LP = 0..159 with JP <= LP")
+sgOk = True
+for trial in range(300):
+    sgA = [rfr(0, 50) for _ in range(4)] + [rfr(0.5, 300), rfr(0, 400)]
+    sgT = M.srouteTerm(*sgA[:5]); sgS2, sgQ2 = M.srouteStore(M.srouteClip(sgT), sgA[5], sgA[4])
+    sgRes = sgS2 - sgA[3] - sgA[4] * (sgA[0] + sgA[1] - sgA[2] - sgQ2)
+    sgOk &= (sgRes == 0) if sgT >= 0 else (sgRes == -sgT)
+R["sroute_balance"]["ok"] &= sgOk; R["sroute_balance"]["detail"] += "; SROUTE also run 300 times in exact rationals through checks/model.py"
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -384,6 +410,8 @@ ctrl("the pass-upstream substitute conserves", refute([], zbox(O, (a1n_, a1n_, q
 ctrl("the clip at QUAL142 never acts", refute([c1q >= 0, ci1 >= 0, ci2 >= 0, q11 >= 0, q12 >= 0, q21 >= 0, v1q >= 0, v2q >= 0, d2q >= 0, sq >= 0, d1q >= 0, p3q > 0, v2q * (p3q + d1q + d2q) + q22 > 0], zmix(p3q, d1q, d2q, sq) >= 0)[0])
 ctrl("the Transport hour turns after 60 minutes", M.clockRun(0, 5, 12)[1] == 1)
 ctrl("the solids step conserves even with DT = 0", refute([], zscour - sc0 + zload * dtt == tq * dtt)[0])
+ctrl("level-pool routing conserves when TERM is reset", refute([sgDt2 != 0], sgStor - sgStorl == sgDt2 * (sgQinl + sgQin - sgQoul - sgQout))[0])
+ctrl("interpolation keeps storage non-negative on any table", refute([sgX0 < sgX1, sgX0 <= sgXe, sgXe <= sgX1], sgLerp(sgXe) <= sgXe)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

@@ -1,7 +1,7 @@
 {
- "theorems": 115,
- "checked": 115,
- "passed": 115,
+ "theorems": 125,
+ "checked": 125,
+ "passed": 125,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -45,7 +45,9 @@
   "the pass-upstream substitute conserves": "refused, as it should be",
   "the clip at QUAL142 never acts": "refused, as it should be",
   "the Transport hour turns after 60 minutes": "refused, as it should be",
-  "the solids step conserves even with DT = 0": "refused, as it should be"
+  "the solids step conserves even with DT = 0": "refused, as it should be",
+  "level-pool routing conserves when TERM is reset": "refused, as it should be",
+  "interpolation keeps storage non-negative on any table": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -625,6 +627,56 @@
    "kind": "z3",
    "ok": true,
    "detail": "all reals: unsat"
+  },
+  "sroute_balance": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any table value: unsat; SROUTE also run 300 times in exact rationals through checks/model.py"
+  },
+  "sroute_reset_makes_water": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any table value: unsat"
+  },
+  "sroute_no_reset": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "sroute_on_node": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "lerp_at_nodes": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "lerp_between": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "lerp_storage_nonneg": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "graphMC_eq_blockM": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "NSTEPS = 0..200,000"
+  },
+  "graph_loop_F_eq_C": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "NSTEPS = 1..200,000"
+  },
+  "plugs_loop_F_eq_C": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "JP, LP = 0..159 with JP <= LP"
   }
  }
 }

@@ -145,3 +145,10 @@ def clockRun(k0, m, n):
     for _ in range(n): s = clockStep(m, s)
     return s
 def qinfil(qinf, w, wsum): return rdiv(qinf * rdiv(w, wsum), Fr(4488, 10))
+
+# ---- Storage.lean
+def srouteTerm(qinl, qin, qoul, storl, dt2): return (qinl + qin) * dt2 - (qoul * dt2 - storl)
+def srouteClip(term): return term if term >= 0 else Fr(0)
+def srouteStore(term, o2dt2, dt2): return (term - o2dt2, rdiv(o2dt2, dt2))     # (stor, qout)
+def lerp(x0, y0, x1, y1, xe): return y0 + rdiv((y1 - y0) * (xe - x0), x1 - x0)
+def graphMC(n): return n // 100 + 1 if (n // 100) * 100 != n else n // 100
