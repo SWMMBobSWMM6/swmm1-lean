@@ -3,12 +3,12 @@
 Theorems about EPA SWMM Version 1 (October 1971, report 11024 DOC 10/71, Volume IV program
 listing): the Runoff Block (stages 1 to 9, Fortran cards and the C translation in
 `swmm1-runoff-engine`) and the Transport Block (stage 10, the routing equation; stage 11, quality
-routing, load units, the clock and infiltration) and the Storage Block (stage 12, level-pool
-routing).
+routing, load units, the clock and infiltration), the Storage Block (stage 12, level-pool
+routing) and the Receiving Water Block (stage 13, the flow routine SWFLOW).
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 12 December 2026: all twelve files compile under Lean 4.24.0.** 125 theorems, no `sorry`,
+**Status, 12 December 2026: all thirteen files compile under Lean 4.24.0.** 149 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -29,16 +29,19 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Transport.lean` | Stage 10. Transport: the four-point continuity equation in ROUTE (ROUT 80-136) |
 | `Swmm1/Quality.lean` | Stage 11. Transport: QUAL mixing and solids, load units, the clock, INFIL shares |
 | `Swmm1/Storage.lean` | Stage 12. Storage: level-pool routing (SROUTE, INTERP); the DO-loop reading list |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 125 theorems, and its output |
+| `Swmm1/Receiving.lean` | Stage 13. Receiving Water: rain on the water surface, friction, junction continuity over the network, drying |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 149 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
+| `checks/swflow_port.py`, `checks/receiving_check.py` | A Python port of the hydraulic core of SWFLOW (not the engine), and six checks of stage 13 against Table 6-4 of the 1971 User's Manual |
 | `checks/cards.py` | Fortran against C, card by card (614 cards) |
 | `checks/doloops.py` | Census of the 58 Runoff DO loops: one-trip against zero-trip |
 | `checks/allblocks.py` | The 65-unit archive: its Runoff cards against ours, and all 402 DO loops |
 | `checks/report.py`, `checks/make_docx.js` | Write `FINDINGS.md` and the .docx from the result files |
 | `engine/c`, `engine/src` | Bob Dickinson's Runoff C and Fortran sources, unchanged |
 | `engine_all/fortran` | The 65 program units of SWMM 1 as printed (from the swmm1-c archive), unchanged |
+| `engine_all/decks`, `engine_all/reference` | The Receiving Water example deck of the User's Manual (Table 6-3) and the stages it prints (Table 6-4), from the swmm1-c archive |
 | `engine/make_probe.py` | Adds print-only probes to a copy of `swmm1.c` |
 | `engine/make_onetrip.py` | Copy of `sfqual.c` with the FORTRAN IV rule at the one loop SFQU398 |
 | `evidence/` | Crops of the 1971 listing for the two cards the findings lean on hardest |
@@ -49,7 +52,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 125 statements without Lean (19 false controls
+It builds four engines from `engine/c`, checks all 149 statements without Lean (23 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.

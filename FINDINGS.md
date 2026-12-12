@@ -1,14 +1,16 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.5, 12 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.6, 12 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Twelve stages are done: 125 theorems in twelve Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Thirteen stages are done: 149 theorems in thirteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stage 13 covers the flow routine of the Receiving Water Block. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 79 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 19 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 95 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 23 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
+
+The largest finding so far is number 24, in the Receiving Water Block. On the step in which the last rain time is reached, the rain rate is not divided by the time step. In the example deck of the 1971 User's Manual this puts 5.25 inches of rain on the estuary in one five-minute step where 0.0175 inch fell, and the stage table printed in that manual (Table 6-4) carries the jump: a Python port of the routine matches the printed table to 0.0026 ft with the cards as printed and misses it by 0.34 ft with the division put in.
 
 ### Fortran and C: one transcription or two?
 
@@ -27,7 +29,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The twelve stages
+### The thirteen stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -43,6 +45,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 10 | Transport | ROUT 37, 80-136; NEWT 31-56 | What ROUTE stores satisfies the four-point continuity equation exactly at a root of NEWTON's equation; the residual at NEWTON's exit and at each of the four give-up exits; one root at most; what a conduit conserves over a run. | None yet: the 65-unit C needs the f2c runtime, which this session does not have |
 | 11 | Quality | QUAL 39-142; TRAN325-346, 457; INFI105-123 | The mixing equation is the trapezoid mass balance of a mixed volume; when its clip can act; solids are conserved between bed and flow; pounds survive the trip from Runoff; the hour turns one step late; infiltration shares add to the whole and ULEN cancels. | None yet, as for stage 10 |
 | 12 | Storage | SROU 31-58; INTE 30; STRD318-319; GRAP 65-71; PLUG 51-56 | Level-pool routing conserves for every table value; the TERM reset makes exactly -TERM of water and cannot happen while S is at least O*DT/2; interpolation cannot make storage negative; the DO-loop reading list, read. | None yet, as for stage 10 |
+| 13 | Receiving | SWFL 238-253, 347-351, 358-382, 432-436, 460-492 | The last rain break is not divided by DELT; which days get the storm; friction is implicit and cannot reverse a flow; channel flows cancel over the network; a drying junction is emptied by assignment; the full step has no bed test. | Six checks R1-R6 with a Python port of the routine, against Table 6-4 of the 1971 User's Manual |
 
 ## Findings register
 
@@ -377,6 +380,97 @@ Theorem `sroute_reset_makes_water`: when TERM is negative, SROU 38 sets it to ze
 
 So of the 18 loops on the list, 15 are guarded and three can part company between FORTRAN IV and the C: the two SFQUAL print-back loops and OUTPUT on an empty plot. All three are in printing code.
 
+### 24. Receiving Water: on the step that reaches the last rain time, the rate is not divided by the time step
+
+```fortran
+      PREC=0.                                                           SWFL244
+  390 IF(KRAIN-INRAIN) 395,410,410                                      SWFL245
+  395 IF(TIME-INTIME(KRAIN+1)) 405,400,400                              SWFL246
+  400 PREC=PREC+RAIN(KRAIN)*(INTIME(KRAIN+1)-TOLD)/(12.*3600.)          SWFL247
+      KRAIN=KRAIN+1                                                     SWFL248
+      TOLD=INTIME(KRAIN)                                                SWFL249
+      GO TO 390                                                         SWFL250
+  405 PREC=(PREC+RAIN(KRAIN)*(TIME-TOLD)/(12.*3600.))/DELT              SWFL251
+      TOLD=TIME                                                         SWFL252
+  410 CONTINUE                                                          SWFL253
+```
+
+Label 400 adds up rain depth in feet across the breaks inside a step. Label 405 adds the last piece and divides by DELT, which turns the depth into the rate that SWFL 370 and SWFL 487 need. When label 400 has just used up the last break, the test at 390 jumps straight to 410 and the division at 405 never happens. PREC is then a depth in feet, used as feet per second.
+
+Theorems `prec_inside` and `prec_one_break`: on every other step the cards are exact, the depth applied is the depth that fell. Theorems `prec_last_break` and `prec_last_break_depth`: on that one step the depth applied is DELT times the depth that fell. It happens once in a run, on any deck with two or more rain cards whose last time falls inside the run. The f2c C repeats the cards label for label (SWFLOW.c, L390 to L410), so the Fortran and the C agree here and both carry it.
+
+![Volume IV program listing, PDF page 230 (printed page 232): cards SWFL237 to SWFL254.](evidence/SWFL238-253_volume_IV_listing_page230.png)
+
+*Volume IV program listing, PDF page 230 (printed page 232): cards SWFL237 to SWFL254.*
+
+The example deck of the 1971 User's Manual (Volume III, Table 6-3) has DELT = 300 s and its last rain time at 225 minutes, with 0.21 in/hr before it. The Lean examples give PREC = 7/4800: 5.25 inches of rain in one five-minute step where 0.0175 inch fell. Over the storm the cards put 6.1225 inches on the water; with the division they would put 0.8900.
+
+The same manual prints the result of that deck: Table 6-4, the stage at each hour of day 2. A Python port of the routine (`checks/swflow_port.py`, 18 junctions and 28 channels, double precision) was run both ways against the printed table.
+
+| Hour of day 2 | Junction 2, printed in 1971 | Port, cards as printed | Port, with the division | Junction 8, printed in 1971 | Port, cards as printed | Port, with the division |
+|---|---|---|---|---|---|---|
+| 2 | -1.0295 | -1.0295 | -1.0295 | -1.0457 | -1.0457 | -1.0457 |
+| 3 | -0.5553 | -0.5562 | -0.5562 | -0.5435 | -0.5447 | -0.5447 |
+| 4 | 0.3503 | 0.3478 | 0.0057 | 0.4132 | 0.4106 | 0.0167 |
+| 5 | 0.5911 | 0.5915 | 0.4912 | 0.5852 | 0.5857 | 0.4982 |
+| 6 | 0.8205 | 0.8209 | 0.8630 | 0.8807 | 0.8811 | 0.9067 |
+| 12 | -1.9403 | -1.9404 | -1.9408 | -1.9501 | -1.9502 | -1.9504 |
+| 25 | -0.6431 | -0.6428 | -0.6319 | -0.6087 | -0.6084 | -0.5990 |
+
+With the cards as printed the port matches all 52 printed stages within 0.0026 ft (mean difference 0.0003 ft). With the division it differs by 0.345 ft at junction 2 and 0.396 ft at junction 8, both at hour 4, the first printed hour after minute 225. The table in the 1971 manual therefore shows this slip: about a third of a foot of the rise between hours 3 and 4 is rain that did not fall.
+
+### 25. Receiving Water: which rain is used, and on which day
+
+```fortran
+      IF(NT.LT.NQSWRT) GO TO 350                                        SWFL203
+      IF(NT.LE.NQSWRT) GO TO 520                                        SWFL238
+```
+
+- The rate on rain card k runs from its own time to the next card's time (SWFL 246-251). The first rate also covers time zero up to its own time, so it runs for two intervals: in the manual's deck RAIN(1) = 0.03 in/hr supplies 0.0150 inch, 30 minutes of it (check R5).
+- The last rate is never used. Changing RAIN(15) from 0.21 to 99 in/hr leaves the output identical (check R4).
+- Printing and the quality tape start on day NQSWRT (SWFL 203, `.LT.`). Rain and inflow hydrographs start the day after (SWFL 238, `.LE.`). Theorem `first_written_day_no_storm`. The manual's deck has NTCYC = 2 and NQSWRT = 1, so its storm falls on day 2.
+- Theorem `storm_never_applied`: a run with NTCYC no larger than NQSWRT gets no rain and no hydrograph at all. With NTCYC = 1 the port applies 0.0 inch (check R6). The cards print no message.
+
+### 26. Receiving Water: friction is taken at the new velocity and cannot reverse a flow
+
+```fortran
+      TEMP=DELT*AK(N)/RNT**1.3333333                                    SWFL432
+      DELV1=0.5*((1./TEMP+2.*ABS(V2))-                                  SWFL433
+     1SQRT((1./TEMP+2.*ABS(V2))**2-4.*V2**2))                           SWFL434
+      DELV1=-SIGN(DELV1,V2)                                             SWFL435
+      V(N)=V(N)+DELV1+DELV2                                             SWFL436
+```
+
+This is a property. Theorem `fric_implicit`: the new speed solves speed + TEMP*speed^2 = |V2|, the friction term evaluated at the new velocity (backward Euler), solved in closed form by the quadratic. Theorems `fric_bounds`, `fric_never_reverses_pos` and `fric_never_reverses_neg`: for any time step and any roughness the friction step takes off between nothing and the whole speed. A forward flow stays forward and a backward flow stays backward. The square root is an assumption in Lean (any non-negative number with the right square), because core Lean has none.
+
+### 27. Receiving Water: the network conserves water, step by step
+
+```fortran
+  820 SUMQ=QOU(J)-QIN(J)+(EVAP-PREC)*AS(J)+SUMQ                         SWFL487
+      HN(J)=H(J)-DELT*SUMQ/AS(J)                                        SWFL488
+      VOL(J)=VOL(J)-DELT*SUMQ                                           SWFL489
+```
+
+Theorem `channels_cancel`: each channel adds its flow at one end and subtracts it at the other, so over any network of junctions 1 to n the channel terms add to zero. It is proved by induction over the channel list, for any number of channels, loops and parallel channels included. Theorem `network_step_conserves`: the volume changes of all junctions add up to DELT times the outside terms alone (inflow, outflow, evaporation, rain). Theorem `node_stage_volume`: AS times the stage change equals the volume change, so the stage ledger and the VOL ledger move together. Theorem `tide_node_balance`: at the tide junction the ocean flow is defined as whatever closes the balance, so that junction balances by construction.
+
+The theorem assumes the junction's channel table NCHAN agrees with the channel ends NJUNC, which INDATA builds (INDA249 to INDA304); that agreement is read from the cards, not proved.
+
+### 28. Receiving Water: a junction that dries is emptied by assignment, and the full step never looks
+
+```fortran
+      HT(J)=H(J)-DELT2*SUMQ/AS(J)                                       SWFL371
+      IF(HT(J)+DEP(J).GT.0.) GO TO 660                                  SWFL372
+      HT(J)=-DEP(J)                                                     SWFL373
+      VOL(J)=0.                                                         SWFL374
+      AS(J)=-AS(J)                                                      SWFL375
+      HN(J)=-DEP(J)                                                     SWFL462
+      IF(AS(J).LE.0.) GO TO 900                                         SWFL463
+```
+
+When the half-step stage reaches the bed, the stage is set to the bed, VOL is set to zero and the junction's channels are closed for the step (SWFL 385-398). Theorem `dry_node_ledger`: the water the junction still held, AS*(H+DEP), leaves the model without flowing anywhere. Theorem `dry_node_loss_bound`: that amount is less than half a step of the junction's net outflow.
+
+The full step has no such test. Theorem `full_step_below_bed`: if DELT times the net outflow exceeds what the junction holds, HN ends below the bed, and no card between SWFL 488 and SWFL 520 looks. Theorem `half_check_passes_full_goes_below`: with the same net outflow at both halves, a junction holding between half a step and a whole step of it passes the dry check and then ends below the bed. The cards recompute the flows between the half step and the full step, so whether this happens on a given deck is not known from this work. It did not happen on the manual's deck.
+
 ## What this does not show
 
 - Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.
@@ -385,15 +479,16 @@ So of the 18 loops on the list, 15 are guarded and three can part company betwee
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage has one stage, the routing in SROUTE; its plug-flow quality (PLUGS), treatment (TREAT) and cost routines are not modelled. Receiving Water and the Executive Block are not modelled at all.
+- Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage has one stage, the routing in SROUTE; its plug-flow quality (PLUGS), treatment (TREAT) and cost routines are not modelled. Receiving Water has one stage, the flow routine SWFLOW; its quality routine SWQUAL, the wind term, the weir boundary and the hydrograph inputs are not modelled. The Executive Block is not modelled.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Two places were compared with the page image for this report (HYDR136-137, SFQU397-400). The rest rests on the earlier transcription work.
-- No 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one.
+- The Fortran is a 2026 transcription of a scanned listing. Three places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254). The rest rests on the earlier transcription work.
+- Stage 13 has no engine experiment either. Its six checks use `checks/swflow_port.py`, a double-precision Python port of the hydraulic core of SWFLOW written for this report. The port is not the engine. Its agreement with the 1971 printed table to 0.003 ft is the evidence that it follows the cards.
+- For Runoff no 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one. For Receiving Water the User's Manual prints one table, used in finding 24.
 
 ## How to rerun it
 
-`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
+`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
 
 ## AI use
 
-Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, and added the Transport and Storage stages from the 65-unit archive Bob supplied. Bob is responsible for what is published.
+Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, and wrote the Python port of SWFLOW used in finding 24. Bob is responsible for what is published.

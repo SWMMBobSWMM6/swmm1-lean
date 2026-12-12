@@ -21,7 +21,7 @@ def f32(txt):
 
 def run(name, text):
     (OUT / (name + ".dat")).write_text(text)
-    r = subprocess.run([str(ENG / "run_probe.sh"), str(OUT / (name + ".dat")), str(OUT / name)], capture_output=True, text=True)
+    r = subprocess.run(["sh", str(ENG / "run_probe.sh"), str(OUT / (name + ".dat")), str(OUT / name)], capture_output=True, text=True)
     if r.returncode != 0: raise RuntimeError(name + ": " + r.stderr)
     prt = (OUT / (name + ".prt")).read_text()
     S, W, G = [], [], []

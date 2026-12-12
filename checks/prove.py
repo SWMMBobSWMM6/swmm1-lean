@@ -389,6 +389,69 @@ for trial in range(300):
     sgOk &= (sgRes == 0) if sgT >= 0 else (sgRes == -sgT)
 R["sroute_balance"]["ok"] &= sgOk; R["sroute_balance"]["detail"] += "; SROUTE also run 300 times in exact rationals through checks/model.py"
 
+# ---------------------------------------------------------------- Receiving
+rvDelt, rvTime, rvTold, rvR1, rvTb, rvR2, rvTb2 = RV("rdelt rtime rtold rr1 rtb rr2 rtb2")
+reg("prec_after_storm", "exact", all(M.precStep(rfr(1, 900), rfr(0, 9e4), rfr(0, 9e4), Fr(0), []) == 0 for _ in range(50)), "definition, 50 random cases")
+Z("prec_inside", [rvTime < rvTb, rvTime - rvTold == rvDelt, rvDelt != 0], (0 + rvR1 * (rvTime - rvTold) / 43200) / rvDelt == rvR1 / 43200)
+Z("prec_one_break", [Not(rvTime < rvTb), rvTime < rvTb2, rvDelt != 0],
+  ((0 + rvR1 * (rvTb - rvTold) / 43200) + rvR2 * (rvTime - rvTb) / 43200) / rvDelt * rvDelt == rvR1 * (rvTb - rvTold) / 43200 + rvR2 * (rvTime - rvTb) / 43200)
+Z("prec_last_break", [Not(rvTime < rvTb)], 0 + rvR1 * (rvTb - rvTold) / 43200 == rvR1 * (rvTb - rvTold) / 43200)
+Z("prec_last_break_depth", [Not(rvTime < rvTb)], (0 + rvR1 * (rvTb - rvTold) / 43200) * rvDelt == rvDelt * (rvR1 * (rvTb - rvTold) / 43200))
+rvOk = True
+for trial in range(400):          # the Lean function itself, through the mirror: every branch against its closed form
+    dl, to = rfr(1, 900), rfr(0, 5000); ti = to + dl; r1v, r2v = rfr(0, 3), rfr(0, 3)
+    tb1 = to + rfr(0.001, 1) * dl; tb2 = ti + rfr(0.001, 500)
+    rvOk &= M.precStep(dl, ti, to, Fr(0), [(r1v, tb2)]) == r1v / 43200
+    rvOk &= M.precStep(dl, ti, to, Fr(0), [(r1v, tb1), (r2v, tb2)]) * dl == r1v * (tb1 - to) / 43200 + r2v * (ti - tb1) / 43200
+    rvOk &= M.precStep(dl, ti, to, Fr(0), [(r1v, tb1)]) == r1v * (tb1 - to) / 43200
+for nm in ("prec_inside", "prec_one_break", "prec_last_break", "prec_last_break_depth"):
+    R[nm]["ok"] &= rvOk; R[nm]["detail"] += "; precStep also run 400 times in exact rationals through checks/model.py"
+rvNt, rvNq, rvNtc = z3.Ints("rnt rnqswrt rntcyc")
+reg("first_written_day_no_storm", "z3", refute([], And(Not(rvNq < rvNq), Not(Not(rvNq <= rvNq))))[0], "all integers")
+reg("storm_never_applied", "z3", refute([rvNtc <= rvNq, rvNt <= rvNtc, rvNt >= 0, rvNq >= 0, rvNtc >= 0], Not(Not(rvNt <= rvNq)))[0], "all integers")
+rvU, rvA, rvS, rvV2, rvD = RV("ru ra rs rv2 rd")
+rvHs = rvS * rvS == (rvU + 2 * rvA) * (rvU + 2 * rvA) - 4 * (rvA * rvA); rvDD = ((rvU + 2 * rvA) - rvS) / 2
+Z("fric_implicit", [rvHs], (rvA - rvDD) * (rvA - rvDD) == rvU * rvDD)
+Z("fric_bounds", [rvU > 0, rvA >= 0, rvS >= 0, rvHs], And(0 <= rvDD, rvDD <= rvA))
+Z("fric_never_reverses_pos", [rvV2 >= 0, rvD >= 0, rvD <= rvV2], And(0 <= rvV2 - rvD, rvV2 - rvD <= rvV2))
+Z("fric_never_reverses_neg", [rvV2 < 0, rvD >= 0, rvD <= -rvV2], And(rvV2 <= rvV2 + rvD, rvV2 + rvD <= 0))
+rvOk = True
+for trial in range(300):          # rational square roots: s = u + 2*m, a = m*(m+u)/u gives s^2 = u^2 + 4*a*u exactly
+    uu, mm = rfr(0.01, 50), rfr(0, 20); aa_ = mm * (mm + uu) / uu; ss = uu + 2 * mm
+    dd_ = M.fricD(uu, aa_, ss)
+    rvOk &= ss * ss == (uu + 2 * aa_) ** 2 - 4 * aa_ * aa_ and (aa_ - dd_) ** 2 == uu * dd_ and 0 <= dd_ <= aa_
+    rvOk &= 0 <= M.fricV(aa_, dd_) <= aa_ and -aa_ <= M.fricV(-aa_, dd_) <= 0
+for nm in ("fric_implicit", "fric_bounds"):
+    R[nm]["ok"] &= rvOk; R[nm]["detail"] += "; also 300 exact cases with rational square roots"
+rvH, rvVol, rvSumq, rvAs, rvDep, rvDt2 = RV("rh rvol rsumq ras rdep rdelt2")
+Z("node_stage_volume", [rvAs != 0], rvAs * ((rvH - rvDelt * rvSumq / rvAs) - rvH) == (rvVol - rvDelt * rvSumq) - rvVol)
+Z("dry_node_ledger", [], rvAs * ((-rvDep) - rvH) == -(rvAs * (rvH + rvDep)))
+Z("dry_node_loss_bound", [rvAs > 0, rvH - rvDt2 * rvSumq / rvAs + rvDep <= 0], rvAs * (rvH + rvDep) <= rvDt2 * rvSumq)
+Z("full_step_below_bed", [rvAs > 0, rvAs * (rvH + rvDep) < rvDelt * rvSumq], (rvH - rvDelt * rvSumq / rvAs) + rvDep < 0)
+Z("half_check_passes_full_goes_below", [rvAs > 0, rvDelt / 2 * rvSumq < rvAs * (rvH + rvDep), rvAs * (rvH + rvDep) < rvDelt * rvSumq],
+  And(0 < (rvH - rvDelt / 2 * rvSumq / rvAs) + rvDep, (rvH - rvDelt * rvSumq / rvAs) + rvDep < 0))
+rvDvol = RV("rdvol")[0]; rvQraw = rvDvol / rvDelt + rvSumq
+rvQi, rvQo = If(rvQraw > 0, rvQraw, 0), If(rvQraw > 0, 0, -rvQraw)
+Z("tide_node_balance", [rvDelt != 0], And(rvDvol == rvDelt * (rvQi - rvQo - rvSumq), rvQi >= 0, rvQo >= 0))
+# the sums over junctions: exact evaluation on random networks, and Z3 on the induction steps
+def rnet(n, m): return [(random.randint(1, n), random.randint(1, n), rfr(-500, 500)) for _ in range(m)]
+rvF = [rfr(-9, 9) for _ in range(40)]; rvG = [rfr(-9, 9) for _ in range(40)]; rvC = rfr(-5, 5)
+reg("sumJ_add", "exact", all(M.sumJ(lambda j: rvF[j] + rvG[j], n) == M.sumJ(lambda j: rvF[j], n) + M.sumJ(lambda j: rvG[j], n) for n in range(0, 39)), "n = 0..38, random terms")
+reg("sumJ_sub", "exact", all(M.sumJ(lambda j: rvF[j] - rvG[j], n) == M.sumJ(lambda j: rvF[j], n) - M.sumJ(lambda j: rvG[j], n) for n in range(0, 39)), "n = 0..38, random terms")
+reg("sumJ_scale", "exact", all(M.sumJ(lambda j: rvC * rvF[j], n) == rvC * M.sumJ(lambda j: rvF[j], n) for n in range(0, 39)), "n = 0..38, random terms")
+reg("sumJ_pick_none", "exact", all(M.sumJ(lambda j: rvC if k == j else Fr(0), n) == 0 for n in range(0, 30) for k in range(n + 1, n + 6)), "n = 0..29, k = n+1..n+5")
+reg("sumJ_pick", "exact", all(M.sumJ(lambda j: rvC if k == j else Fr(0), n) == rvC for n in range(1, 30) for k in range(1, n + 1)), "n = 1..29, every k in 1..n")
+rvOk1 = rvOk2 = True
+for trial in range(300):
+    n_ = random.randint(1, 30); cs_ = rnet(n_, random.randint(0, 60)); ext_ = [rfr(-900, 900) for _ in range(n_ + 1)]; dl = rfr(1, 900)
+    rvOk1 &= M.sumJ(lambda j: M.chanSum(j, cs_), n_) == 0
+    rvOk2 &= M.sumJ(lambda j: M.nodeVol(Fr(0), dl, ext_[j] + M.chanSum(j, cs_)), n_) == -(dl * M.sumJ(lambda j: ext_[j], n_))
+reg("channels_cancel", "exact", rvOk1, "300 random networks, up to 30 junctions and 60 channels, loops and parallel channels included")
+reg("network_step_conserves", "exact", rvOk2, "300 random networks, random outside flows and step")
+EX["Receiving"] = [M.precStep(Fr(300), Fr(13500), Fr(13200), Fr(0), [(Fr(21, 100), Fr(13500))]) == Fr(7, 4800),
+                   M.precStep(Fr(300), Fr(13500), Fr(13200), Fr(0), [(Fr(21, 100), Fr(13500))]) * 300 * 12 == Fr(21, 4),
+                   M.precStep(Fr(300), Fr(13500), Fr(13200), Fr(0), [(Fr(21, 100), Fr(13500))]) / 300 * 300 * 12 == Fr(7, 400)]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -412,6 +475,10 @@ ctrl("the Transport hour turns after 60 minutes", M.clockRun(0, 5, 12)[1] == 1)
 ctrl("the solids step conserves even with DT = 0", refute([], zscour - sc0 + zload * dtt == tq * dtt)[0])
 ctrl("level-pool routing conserves when TERM is reset", refute([sgDt2 != 0], sgStor - sgStorl == sgDt2 * (sgQinl + sgQin - sgQoul - sgQout))[0])
 ctrl("interpolation keeps storage non-negative on any table", refute([sgX0 < sgX1, sgX0 <= sgXe, sgXe <= sgX1], sgLerp(sgXe) <= sgXe)[0])
+ctrl("the last rain break is divided by DELT like the others", refute([Not(rvTime < rvTb), rvDelt != 0, rvDelt != 1], (0 + rvR1 * (rvTb - rvTold) / 43200) * rvDelt == rvR1 * (rvTb - rvTold) / 43200)[0])
+ctrl("the friction step can reverse the flow", refute([rvU > 0, rvA >= 0, rvS >= 0, rvHs], rvDD > rvA)[0])
+ctrl("channel flows cancel even when a channel end lies outside the junction list", M.sumJ(lambda j: M.chanSum(j, [(1, 9, Fr(5))]), 3) == 0)
+ctrl("the full step cannot go below the bed", refute([rvAs > 0, rvDelt > 0], (rvH - rvDelt * rvSumq / rvAs) + rvDep >= 0)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

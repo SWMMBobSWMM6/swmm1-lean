@@ -1,7 +1,7 @@
 {
- "theorems": 125,
- "checked": 125,
- "passed": 125,
+ "theorems": 149,
+ "checked": 149,
+ "passed": 149,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -17,6 +17,10 @@
   "Rain": {
    "evaluated": 6,
    "in_lean": 6
+  },
+  "Receiving": {
+   "evaluated": 3,
+   "in_lean": 3
   },
   "Sfqual": {
    "evaluated": 2,
@@ -47,7 +51,11 @@
   "the Transport hour turns after 60 minutes": "refused, as it should be",
   "the solids step conserves even with DT = 0": "refused, as it should be",
   "level-pool routing conserves when TERM is reset": "refused, as it should be",
-  "interpolation keeps storage non-negative on any table": "refused, as it should be"
+  "interpolation keeps storage non-negative on any table": "refused, as it should be",
+  "the last rain break is divided by DELT like the others": "refused, as it should be",
+  "the friction step can reverse the flow": "refused, as it should be",
+  "channel flows cancel even when a channel end lies outside the junction list": "refused, as it should be",
+  "the full step cannot go below the bed": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -677,6 +685,126 @@
    "kind": "exact",
    "ok": true,
    "detail": "JP, LP = 0..159 with JP <= LP"
+  },
+  "prec_after_storm": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "definition, 50 random cases"
+  },
+  "prec_inside": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; precStep also run 400 times in exact rationals through checks/model.py"
+  },
+  "prec_one_break": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; precStep also run 400 times in exact rationals through checks/model.py"
+  },
+  "prec_last_break": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; precStep also run 400 times in exact rationals through checks/model.py"
+  },
+  "prec_last_break_depth": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; precStep also run 400 times in exact rationals through checks/model.py"
+  },
+  "first_written_day_no_storm": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all integers"
+  },
+  "storm_never_applied": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all integers"
+  },
+  "fric_implicit": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 300 exact cases with rational square roots"
+  },
+  "fric_bounds": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 300 exact cases with rational square roots"
+  },
+  "fric_never_reverses_pos": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "fric_never_reverses_neg": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "node_stage_volume": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dry_node_ledger": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dry_node_loss_bound": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "full_step_below_bed": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "half_check_passes_full_goes_below": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tide_node_balance": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "sumJ_add": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..38, random terms"
+  },
+  "sumJ_sub": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..38, random terms"
+  },
+  "sumJ_scale": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..38, random terms"
+  },
+  "sumJ_pick_none": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..29, k = n+1..n+5"
+  },
+  "sumJ_pick": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 1..29, every k in 1..n"
+  },
+  "channels_cancel": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random networks, up to 30 junctions and 60 channels, loops and parallel channels included"
+  },
+  "network_step_conserves": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random networks, random outside flows and step"
   }
  }
 }

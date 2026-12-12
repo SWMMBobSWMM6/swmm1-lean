@@ -152,3 +152,18 @@ def srouteClip(term): return term if term >= 0 else Fr(0)
 def srouteStore(term, o2dt2, dt2): return (term - o2dt2, rdiv(o2dt2, dt2))     # (stor, qout)
 def lerp(x0, y0, x1, y1, xe): return y0 + rdiv((y1 - y0) * (xe - x0), x1 - x0)
 def graphMC(n): return n // 100 + 1 if (n // 100) * 100 != n else n // 100
+
+# ---- Receiving.lean
+def precStep(delt, time, told, acc, brk):
+    if not brk: return acc
+    (r, tb), rest = brk[0], brk[1:]
+    if time < tb: return rdiv(acc + rdiv(r * (time - told), 43200), delt)
+    return precStep(delt, time, tb, acc + rdiv(r * (tb - told), 43200), rest)
+def fricD(u, a, s): return ((u + 2 * a) - s) / 2
+def fricV(v2, d): return v2 - d if v2 >= 0 else v2 + d
+def nodeHN(h, delt, sumq, AS): return h - rdiv(delt * sumq, AS)
+def nodeVol(vol, delt, sumq): return vol - delt * sumq
+def chanSum(j, cs): return sum(((q if lo == j else 0) - (q if hi == j else 0) for lo, hi, q in cs), Fr(0))
+def sumJ(f, n): return sum((f(j) for j in range(1, n + 1)), Fr(0))
+def tideQin(dvol, delt, sumq): return rdiv(dvol, delt) + sumq if rdiv(dvol, delt) + sumq > 0 else Fr(0)
+def tideQou(dvol, delt, sumq): return Fr(0) if rdiv(dvol, delt) + sumq > 0 else -(rdiv(dvol, delt) + sumq)

@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 125 | checked: 125 | passed: 125
-by method: {'exact': 31, 'z3': 79, 'z3+exact': 10, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Loops': (7, 7), 'Quality': (3, 3), 'Rain': (6, 6), 'Sfqual': (2, 2), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 19 of 19
+theorems in Lean files: 149 | checked: 149 | passed: 149
+by method: {'exact': 39, 'z3': 95, 'z3+exact': 10, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Loops': (7, 7), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 23 of 23
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -17,6 +17,13 @@ PASS E7 scale laws
 PASS E8 rain sampling
 PASS E9 SFQUAL
 PASS E10 one-trip rule at SFQU398
+PASS R1 as printed, the port reproduces Table 6-4 largest difference 0.0026 ft over 52 printed stages
+PASS R2 with the division, the port does not differs by 0.345 and 0.396 ft at hour 4
+PASS R3 rain put on the water 6.1225 in as printed, 0.8900 in with the division; 5.25 in fall in the one step
+PASS R4 the last rate on the cards is never used RAIN(15) changed from 0.21 to 99 in/hr: output identical
+PASS R5 the first rate runs from time zero to the second time RAIN(1) = 0.03 in/hr supplies 0.0150 in = 30 minutes of it
+PASS R6 no storm on the first written day NTCYC = NQSWRT = 1: rain applied 0.0 in
+receiving checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -27,6 +34,6 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (15 jobs).
-Lean: build passed; 125 theorems, axioms listed in checks/axioms.txt
+Build completed successfully (16 jobs).
+Lean: build passed; 149 theorems, axioms listed in checks/axioms.txt
 All checks passed.
