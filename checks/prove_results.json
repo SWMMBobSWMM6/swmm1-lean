@@ -1,7 +1,7 @@
 {
- "theorems": 181,
- "checked": 181,
- "passed": 181,
+ "theorems": 189,
+ "checked": 189,
+ "passed": 189,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -9,6 +9,10 @@
   "Loops": {
    "evaluated": 7,
    "in_lean": 7
+  },
+  "Plugs": {
+   "evaluated": 1,
+   "in_lean": 1
   },
   "Quality": {
    "evaluated": 3,
@@ -72,7 +76,9 @@
   "accepted flow never falls when offered flow rises": "refused, as it should be",
   "the time loop counts infiltration once, like the initial condition": "refused, as it should be",
   "ROUTE is called once per conduit per step": "refused, as it should be",
-  "DWDAYS times one day's bed stays under the hourly rule's ceiling": "refused, as it should be"
+  "DWDAYS times one day's bed stays under the hourly rule's ceiling": "refused, as it should be",
+  "PLUG 30-31 is exact with the storage at the end of the step": "refused, as it should be",
+  "a part-plug of exactly zero lets the run go on": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -979,6 +985,46 @@
    "detail": "induction step by z3 over all reals; PCT = 0..1 and 1.5, three loads, up to 60 hours exactly"
   },
   "wslope_without_p2": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "strage_storage_step": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "back_right_with_start_storage": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "back_off_with_end_storage": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "back_right_only_if_balanced": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "outflow_composed": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "front_offset": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "plug_two_step_total": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "part_plug_zero_stops": {
    "kind": "z3",
    "ok": true,
    "detail": "all reals: unsat"

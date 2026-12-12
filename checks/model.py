@@ -200,3 +200,10 @@ def dwBed(p, l, n):
     b = Fr(0)
     for _ in range(n): b = dwHour(p, b, l)[0]
     return b
+
+# ---- Plugs.lean
+def plugBack(sumLP, vokk, vikk, stor): return sumLP + vokk - vikk - stor
+def plugGone(sumLP, sEnd): return sumLP - sEnd
+def plugFront(vokk, mid, back): return vokk - (mid + back)
+def plugCap(back, vokk): return vokk if back > vokk else back
+def plugBranch(back): return 1300 if back < 0 else (1400 if back == 0 else 2000)

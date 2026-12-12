@@ -1,0 +1,162 @@
+{
+ "S1 with the storage at the start of the step every plug releases exactly itself": {
+  "ok": true,
+  "rows": [
+   {
+    "k": 600,
+    "storm": "tails off to 1 cfs",
+    "plugs": 57,
+    "exact_ones": 57,
+    "min": 1.0,
+    "max": 1.0,
+    "water_ratio": 1.0,
+    "flush_ratio": 1.0,
+    "gap": 0.0,
+    "stops": 0
+   },
+   {
+    "k": 1500,
+    "storm": "tails off to 1 cfs",
+    "plugs": 54,
+    "exact_ones": 54,
+    "min": 1.0,
+    "max": 1.0,
+    "water_ratio": 1.0,
+    "flush_ratio": 1.0,
+    "gap": 0.0,
+    "stops": 0
+   },
+   {
+    "k": 6000,
+    "storm": "tails off to 1 cfs",
+    "plugs": 28,
+    "exact_ones": 28,
+    "min": 1.0,
+    "max": 1.0,
+    "water_ratio": 1.0,
+    "flush_ratio": 1.0,
+    "gap": 0.0,
+    "stops": 0
+   },
+   {
+    "k": 600,
+    "storm": "stops (no-inflow branch, PLUG167-187)",
+    "plugs": 20,
+    "exact_ones": 20,
+    "min": 1.0,
+    "max": 1.0,
+    "water_ratio": 1.0,
+    "flush_ratio": 1.0,
+    "gap": 0.0,
+    "stops": 0
+   },
+   {
+    "k": 1500,
+    "storm": "stops (no-inflow branch, PLUG167-187)",
+    "plugs": 20,
+    "exact_ones": 20,
+    "min": 1.0,
+    "max": 1.0,
+    "water_ratio": 1.0,
+    "flush_ratio": 1.0,
+    "gap": 0.0,
+    "stops": 0
+   },
+   {
+    "k": 6000,
+    "storm": "stops (no-inflow branch, PLUG167-187)",
+    "plugs": 13,
+    "exact_ones": 13,
+    "min": 1.0,
+    "max": 1.0,
+    "water_ratio": 1.0,
+    "flush_ratio": 1.0,
+    "gap": 0.0,
+    "stops": 0
+   }
+  ],
+  "note": "192 plugs, two storms on three basins, exact arithmetic"
+ },
+ "S2 with the storage STRAGE passes, plugs release more or less than themselves": {
+  "ok": true,
+  "rows": [
+   {
+    "k": 600,
+    "storm": "tails off to 1 cfs",
+    "plugs": 57,
+    "exact_ones": 1,
+    "min": 0.7290249846153846,
+    "max": 1.3395938461538461,
+    "water_ratio": 0.9601961944987141,
+    "flush_ratio": 0.9178330360502435,
+    "gap": 1438.8,
+    "stops": 0
+   },
+   {
+    "k": 1500,
+    "storm": "tails off to 1 cfs",
+    "plugs": 54,
+    "exact_ones": 5,
+    "min": 0.40771544434712115,
+    "max": 1.2046782579506068,
+    "water_ratio": 0.9270507546798544,
+    "flush_ratio": 0.8258618442609205,
+    "gap": 102.44609132849504,
+    "stops": 0
+   },
+   {
+    "k": 6000,
+    "storm": "tails off to 1 cfs",
+    "plugs": 28,
+    "exact_ones": 5,
+    "min": 0.48393240337413707,
+    "max": 1.04154239949244,
+    "water_ratio": 0.9316729442883224,
+    "flush_ratio": 0.8290125868538045,
+    "gap": 108.02542495667231,
+    "stops": 0
+   },
+   {
+    "k": 600,
+    "storm": "stops (no-inflow branch, PLUG167-187)",
+    "plugs": 20,
+    "exact_ones": 2,
+    "min": 0.7290249846153846,
+    "max": 1.3395938461538461,
+    "water_ratio": 0.9481830444465121,
+    "flush_ratio": 0.9092061365986489,
+    "gap": 1438.8,
+    "stops": 0
+   },
+   {
+    "k": 1500,
+    "storm": "stops (no-inflow branch, PLUG167-187)",
+    "plugs": 20,
+    "exact_ones": 2,
+    "min": 0.40771544434712115,
+    "max": 1.29994797383589,
+    "water_ratio": 0.9143716437854967,
+    "flush_ratio": 0.8128696667251901,
+    "gap": 102.44609132849504,
+    "stops": 0
+   },
+   {
+    "k": 6000,
+    "storm": "stops (no-inflow branch, PLUG167-187)",
+    "plugs": 13,
+    "exact_ones": 1,
+    "min": 0.48393240337413707,
+    "max": 1.061095249775827,
+    "water_ratio": 0.9214513397247579,
+    "flush_ratio": 0.8192278900875305,
+    "gap": 108.02542495667231,
+    "stops": 0
+   }
+  ],
+  "note": "k=600: 73% to 134%, first-flush mass released 91.8%; k=1500: 41% to 120%, first-flush mass released 82.6%; k=6000: 48% to 104%, first-flush mass released 82.9%; k=600: 73% to 134%, first-flush mass released 90.9%; k=1500: 41% to 130%, first-flush mass released 81.3%; k=6000: 48% to 106%, first-flush mass released 81.9%"
+ },
+ "S3 steady flow through a basin holding two whole plugs stops the run": {
+  "ok": true,
+  "note": "STOP 1400 at the second plug back"
+ }
+}

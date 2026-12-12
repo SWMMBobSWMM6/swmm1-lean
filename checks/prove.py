@@ -529,6 +529,21 @@ tSl, tD1, tD2, tDv = RV("tslope td1 td2 tdv")
 Z("wslope_without_p2", [], tSl + 0 * (tD1 - tD2) + tDv == tSl + tDv)
 EX["Trans"] = [M.routeCalls(4, 4, 4) == 4, M.dwBed(Fr(1, 2), Fr(1), 120) <= Fr(1, 2), 5 * M.dwBed(Fr(1, 2), Fr(1), 24) > 2]
 
+# ---------------------------------------------------------------- Plugs
+pSum, pVo, pVi, pSs, pSe, pMid, pBt, pD, pD2, pV = RV("psum pvokk pvikk psstart psend pmid pbt pd pd2 pv")
+pQinl, pQin, pQoul, pStl, pDt, pO2 = RV("pqinl pqin pqoul pstorl pdt po2")
+pTerm = (pQinl + pQin) * (pDt / 2) - (pQoul * (pDt / 2) - pStl)
+Z("strage_storage_step", [pDt != 0, pTerm >= 0], pTerm - pO2 == pStl + z3.Q(1, 2) * (pQin + pQinl) * pDt - z3.Q(1, 2) * (pO2 / (pDt / 2) + pQoul) * pDt)
+Z("back_right_with_start_storage", [], pSum + pVo - pVi - pSs == pSum - (pSs + pVi - pVo))
+Z("back_off_with_end_storage", [], pSum + pVo - pVi - pSe == (pSum - pSe) + (pVo - pVi))
+Z("back_right_only_if_balanced", [], (pSum + pVo - pVi - pSe == pSum - pSe) == (pVo == pVi))
+Z("outflow_composed", [], (pVo - (pMid + pBt)) + pMid + pBt == pVo)
+Z("front_offset", [], pVo - (pMid + (pBt + pD)) == (pVo - (pMid + pBt)) - pD)
+Z("plug_two_step_total", [], (pBt + pD) + ((pV - pBt) - pD2) == pV + pD - pD2)
+pB0 = pSum + pVo - pVi - pSe; pCap = If(pB0 > pVo, pVo, pB0)
+Z("part_plug_zero_stops", [pVo >= 0, pSum - pSe == pVi - pVo], And(Not(pCap < 0), pCap == 0))
+EX["Plugs"] = [M.plugBranch(M.plugCap(M.plugBack(Fr(1200), Fr(600), Fr(600), Fr(1200)), Fr(600))) == 1400]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -565,6 +580,8 @@ ctrl("accepted flow never falls when offered flow rises", refute([tQfull < tQmax
 ctrl("the time loop counts infiltration once, like the initial condition", refute([tB != 0], (tTot / tB + tInf) * tB == tTot + tInf)[0])
 ctrl("ROUTE is called once per conduit per step", all(M.routeCalls(n_, n_, n_) == 1 for n_ in range(1, 9)))
 ctrl("DWDAYS times one day's bed stays under the hourly rule's ceiling", 5 * M.dwBed(Fr(1, 2), Fr(1), 24) * (1 - Fr(1, 2)) <= Fr(1, 4))
+ctrl("PLUG 30-31 is exact with the storage at the end of the step", refute([], pSum + pVo - pVi - pSe == pSum - pSe)[0])
+ctrl("a part-plug of exactly zero lets the run go on", M.plugBranch(M.plugCap(M.plugBack(Fr(1200), Fr(600), Fr(600), Fr(1200)), Fr(600))) == 2000)
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

@@ -181,3 +181,11 @@ open Swmm1
 #print axioms dw_hour_keeps_square
 #print axioms dw_bed_bounded
 #print axioms wslope_without_p2
+#print axioms strage_storage_step
+#print axioms back_right_with_start_storage
+#print axioms back_off_with_end_storage
+#print axioms back_right_only_if_balanced
+#print axioms outflow_composed
+#print axioms front_offset
+#print axioms plug_two_step_total
+#print axioms part_plug_zero_stops
