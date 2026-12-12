@@ -1,7 +1,7 @@
 {
- "theorems": 168,
- "checked": 168,
- "passed": 168,
+ "theorems": 181,
+ "checked": 181,
+ "passed": 181,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -29,6 +29,10 @@
   "Swqual": {
    "evaluated": 1,
    "in_lean": 1
+  },
+  "Trans": {
+   "evaluated": 3,
+   "in_lean": 3
   },
   "Tributary": {
    "evaluated": 1,
@@ -64,7 +68,11 @@
   "advection stays in bounds without the clip at LOOP211": "refused, as it should be",
   "advection is in flux form for any junction volume": "refused, as it should be",
   "BOD keeps decaying when the oxygen is gone": "refused, as it should be",
-  "the restart tape holds the day's records in order": "refused, as it should be"
+  "the restart tape holds the day's records in order": "refused, as it should be",
+  "accepted flow never falls when offered flow rises": "refused, as it should be",
+  "the time loop counts infiltration once, like the initial condition": "refused, as it should be",
+  "ROUTE is called once per conduit per step": "refused, as it should be",
+  "DWDAYS times one day's bed stays under the hourly rule's ceiling": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -909,6 +917,71 @@
    "kind": "exact",
    "ok": true,
    "detail": "tapes of 1..29 records, NQCYC = 0..29"
+  },
+  "surcharge_split_conserves": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "surge_returned_whole": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "accept_not_monotone": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "surge_min": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "infil_initial_once": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "infil_step_per_barrel": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "infil_step_minus_initial": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "route_calls_from": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "NITER = 1..25, every start j, fuel up to 3 spare"
+  },
+  "route_calls_exact": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "NITER = 1..199"
+  },
+  "dw_hour_conserves": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dw_hour_keeps_square": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dw_bed_bounded": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3 over all reals; PCT = 0..1 and 1.5, three loads, up to 60 hours exactly"
+  },
+  "wslope_without_p2": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
   }
  }
 }

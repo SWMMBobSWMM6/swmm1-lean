@@ -3,12 +3,12 @@
 Theorems about EPA SWMM Version 1 (October 1971, report 11024 DOC 10/71, Volume IV program
 listing): the Runoff Block (stages 1 to 9, Fortran cards and the C translation in
 `swmm1-runoff-engine`) and the Transport Block (stage 10, the routing equation; stage 11, quality
-routing, load units, the clock and infiltration), the Storage Block (stage 12, level-pool
+routing, load units, the clock and infiltration; stage 15, the element loop in TRANS), the Storage Block (stage 12, level-pool
 routing) and the Receiving Water Block (stage 13, the flow routine SWFLOW; stage 14, quality).
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 12 December 2026: all fourteen files compile under Lean 4.24.0.** 168 theorems, no `sorry`,
+**Status, 12 December 2026: all fifteen files compile under Lean 4.24.0.** 181 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -31,7 +31,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Storage.lean` | Stage 12. Storage: level-pool routing (SROUTE, INTERP); the DO-loop reading list |
 | `Swmm1/Receiving.lean` | Stage 13. Receiving Water: rain on the water surface, friction, junction continuity over the network, drying |
 | `Swmm1/Swqual.lean` | Stage 14. Receiving Water quality: loads from cards and tape, advection, decay and reaeration, the day mean, the restart tape |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 168 theorems, and its output |
+| `Swmm1/Trans.lean` | Stage 15. Transport element loop: surcharge, infiltration and barrels, the iteration counter, dry-weather deposition |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 181 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -53,7 +54,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 168 statements without Lean (28 false controls
+It builds four engines from `engine/c`, checks all 181 statements without Lean (32 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.

@@ -507,6 +507,28 @@ reg("day_mean_trapezoid", "z3+exact", st_t and ok_t, "induction step by z3; list
 reg("restart_tape_repeats_first", "exact", all(M.restartCopy(list(range(1, m + 1)), n) == [1] * n for m in range(1, 30) for n in range(0, 30)), "tapes of 1..29 records, NQCYC = 0..29")
 EX["Swqual"] = [M.restartCopy([1, 2, 3], 3) == [1, 1, 1]]
 
+# ---------------------------------------------------------------- Trans
+tQi, tQmax, tQfull, tDt, tB, tS, tQ, tTot, tInf = RV("tqi tqmax tqfull tdt tbarrel ts tq ttotal tqinfil")
+tAcc = If(tQi <= tQmax, tQi, tQfull); tSur = If(tQi <= tQmax, 0, (tQi - tQfull) * tDt * tB)
+Z("surcharge_split_conserves", [], tB * tQi * tDt == tB * tAcc * tDt + tSur)
+Z("surge_returned_whole", [tDt != 0], tS / tDt * tDt == tS)
+Z("accept_not_monotone", [tQfull < tQmax, tQmax < tQ], If(tQ <= tQmax, tQ, tQfull) < If(tQmax <= tQmax, tQmax, tQfull))
+Z("surge_min", [tQmax < tQ, tDt > 0, tB > 0], (tQmax - tQfull) * tDt * tB < If(tQ <= tQmax, 0, (tQ - tQfull) * tDt * tB))
+Z("infil_initial_once", [tB != 0], (tTot + tInf) / tB * tB == tTot + tInf)
+Z("infil_step_per_barrel", [tB != 0], (tTot / tB + tInf) * tB == tTot + tB * tInf)
+Z("infil_step_minus_initial", [tB != 0], (tTot / tB + tInf) * tB - (tTot + tInf) / tB * tB == (tB - 1) * tInf)
+reg("route_calls_from", "exact", all(M.routeCalls(n_, f_, n_ + j_) == n_ - j_ for n_ in range(1, 26) for j_ in range(0, n_) for f_ in range(n_ - j_, n_ - j_ + 4)), "NITER = 1..25, every start j, fuel up to 3 spare")
+reg("route_calls_exact", "exact", all(M.routeCalls(n_, n_, n_) == n_ for n_ in range(1, 200)), "NITER = 1..199")
+tP, tL, tBd = RV("tp tl tbed")
+Z("dw_hour_conserves", [], tP * (tS + tP * tL) + ((1 - tP) * tL + (1 - tP) * (tS + tP * tL)) == tS + tL)
+Z("dw_hour_keeps_square", [], tP * (0 + tP * tL) == tP * tP * tL)
+st_dw, _ = refute([tP >= 0, tBd * (1 - tP) <= tP * tP * tL], tP * (tBd + tP * tL) * (1 - tP) <= tP * tP * tL)
+ok_dw = all(M.dwBed(pp_, ll_, n_) * (1 - pp_) <= pp_ * pp_ * ll_ for pp_ in [Fr(k_, 10) for k_ in range(0, 11)] + [Fr(3, 2)] for ll_ in (Fr(0), Fr(1), Fr(37, 3)) for n_ in (0, 1, 2, 5, 24, 60))
+reg("dw_bed_bounded", "z3+exact", st_dw and ok_dw, "induction step by z3 over all reals; PCT = 0..1 and 1.5, three loads, up to 60 hours exactly")
+tSl, tD1, tD2, tDv = RV("tslope td1 td2 tdv")
+Z("wslope_without_p2", [], tSl + 0 * (tD1 - tD2) + tDv == tSl + tDv)
+EX["Trans"] = [M.routeCalls(4, 4, 4) == 4, M.dwBed(Fr(1, 2), Fr(1), 120) <= Fr(1, 2), 5 * M.dwBed(Fr(1, 2), Fr(1), 24) > 2]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -539,6 +561,10 @@ ctrl("advection stays in bounds without the clip at LOOP211", refute([qQ >= 0, q
 ctrl("advection is in flux form for any junction volume", refute([qLen != 0], qVol * (qU / qLen * (qCup - qC) * qDq) == (qU * qAr) * qDq * (qCup - qC))[0])
 ctrl("BOD keeps decaying when the oxygen is gone", refute([qB > 0, qK > 0], qB - If(qB * qK > 0, 0, qB * qK) < qB)[0])
 ctrl("the restart tape holds the day's records in order", M.restartCopy([1, 2, 3], 3) == [1, 2, 3])
+ctrl("accepted flow never falls when offered flow rises", refute([tQfull < tQmax, tQi <= tQ], tAcc <= If(tQ <= tQmax, tQ, tQfull))[0])
+ctrl("the time loop counts infiltration once, like the initial condition", refute([tB != 0], (tTot / tB + tInf) * tB == tTot + tInf)[0])
+ctrl("ROUTE is called once per conduit per step", all(M.routeCalls(n_, n_, n_) == 1 for n_ in range(1, 9)))
+ctrl("DWDAYS times one day's bed stays under the hourly rule's ceiling", 5 * M.dwBed(Fr(1, 2), Fr(1), 24) * (1 - Fr(1, 2)) <= Fr(1, 4))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

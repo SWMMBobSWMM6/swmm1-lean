@@ -185,3 +185,18 @@ def doNew(bod, dox, k, csat, r):
 def trapSum(c0, cs): return Fr(0) if not cs else (c0 + cs[0]) / 2 + trapSum(cs[0], cs[1:])
 def lastOr(c0, cs): return cs[-1] if cs else c0
 def restartCopy(tape, n): return [tape[0]] * n if tape else []
+
+# ---- Trans.lean
+def accept(qi, qmax, qfull): return qi if qi <= qmax else qfull
+def surge(qi, qmax, qfull, dt, barrel): return Fr(0) if qi <= qmax else (qi - qfull) * dt * barrel
+def elemFlowInit(total, qinfil, barrel): return rdiv(total + qinfil, barrel) * barrel
+def elemFlowStep(total, qinfil, barrel): return (rdiv(total, barrel) + qinfil) * barrel
+def routeCalls(niter, fuel, it):
+    if fuel == 0: return 0
+    if 2 * niter <= it + 1: return 1 + routeCalls(niter, fuel - 1, 1) if 1 > niter else 1
+    return 1 + routeCalls(niter, fuel - 1, it + 1) if it + 1 > niter else 1
+def dwHour(p, s, l): return (p * (s + p * l), (1 - p) * l + (1 - p) * (s + p * l))     # (scour, out)
+def dwBed(p, l, n):
+    b = Fr(0)
+    for _ in range(n): b = dwHour(p, b, l)[0]
+    return b

@@ -168,3 +168,16 @@ open Swmm1
 #print axioms bod_stops_without_oxygen
 #print axioms day_mean_trapezoid
 #print axioms restart_tape_repeats_first
+#print axioms surcharge_split_conserves
+#print axioms surge_returned_whole
+#print axioms accept_not_monotone
+#print axioms surge_min
+#print axioms infil_initial_once
+#print axioms infil_step_per_barrel
+#print axioms infil_step_minus_initial
+#print axioms route_calls_from
+#print axioms route_calls_exact
+#print axioms dw_hour_conserves
+#print axioms dw_hour_keeps_square
+#print axioms dw_bed_bounded
+#print axioms wslope_without_p2

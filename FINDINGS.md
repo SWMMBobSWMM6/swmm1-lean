@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.7, 12 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.8, 12 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Fourteen stages are done: 168 theorems in fourteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Fifteen stages are done: 181 theorems in fifteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 105 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 28 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 115 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 32 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -29,7 +29,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The fourteen stages
+### The fifteen stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -47,6 +47,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 12 | Storage | SROU 31-58; INTE 30; STRD318-319; GRAP 65-71; PLUG 51-56 | Level-pool routing conserves for every table value; the TERM reset makes exactly -TERM of water and cannot happen while S is at least O*DT/2; interpolation cannot make storage negative; the DO-loop reading list, read. | None yet, as for stage 10 |
 | 13 | Receiving | SWFL 238-253, 347-351, 358-382, 432-436, 460-492 | The last rain break is not divided by DELT; which days get the storm; friction is implicit and cannot reverse a flow; channel flows cancel over the network; a drying junction is emptied by assignment; the full step has no bed test. | Six checks R1-R6 with a Python port of the routine, against Table 6-4 of the 1971 User's Manual |
 | 14 | Swqual | LOOP 100-133, 155-160, 195-262; INQU346-352; SWQU 68-70, 111-116, 139-149 | A junction's steady load is multiplied by 1440 on the tape path; the restart tape holds the first hour NQCYC times; advection obeys a maximum principle but is not in flux form; oxygen stays between zero and saturation; BOD stops decaying without oxygen; the day mean is the trapezoid average. | None. Three places checked against the listing page images |
+| 15 | Trans | TRAN402-443, 480-481; INIT 55-56; DWLO 96-116; ROUT 56-82; TRAN 40 | Surcharge stores exactly what the conduit refuses, but tests QMAX and grants QFULL; infiltration is counted once per barrel in the time loop and once in the initial condition; ROUTE is called at most NITER times; dry-weather deposition conserves solids hour by hour; SURGE2 shares storage with P2. | None. One place checked against the listing page image |
 
 ## Findings register
 
@@ -536,6 +537,77 @@ The step is not a mass balance. Theorem `advect_mass_one_channel`: for a junctio
 - Theorem `source_mass`: LOOP241 puts exactly MADD * DELTQ of mass into the junction.
 - Theorem `day_mean_trapezoid`: SWQU116, LOOP273 and SWQU 70 together print the trapezoid-rule average of the concentration over the day.
 
+### 33. Transport: surcharge keeps every cubic foot, but tests one capacity and grants another
+
+```fortran
+   90 QI(M) = TOTAL/BARREL(M)                                           TRAN407
+      QI(M)=QI(M)+QINFIL(M)                                             TRAN407A
+      IF(QI(M).LE.QMAX(M)) GO TO 95                                     TRAN408
+      QFULL(M) = P1(M)*SQRT(SLOPE(M))                                   TRAN412
+      NNEED=INUE(M,1)                                                   TRAN413
+      SURGE2(NNEED) = (QI(M)-QFULL(M))*DT*BARREL(M)                     TRAN414
+      QI(M)=QFULL(M)                                                    TRAN416
+      QI(M)=TOTAL+RNOFF(NNEED)+SURGE2(M)/DT+DUMY1                       TRAN429
+```
+
+Theorem `surcharge_split_conserves`: the flow a conduit refuses is stored at the upstream manhole exactly. Theorem `surge_returned_whole`: TRAN429 gives the whole stored volume back as flow in the next time step. No water is lost in the exchange.
+
+The test and the grant use different capacities. TRAN408 compares the offered flow with QMAX = P4*QFULL (FIRS106, ROUT 81), the largest flow the section can carry, and TRAN416 then gives the conduit QFULL. P4 is 1.08 for a circular pipe and between 1.045 and 1.077 for the other tabulated shapes (BLKDATA); the rectangular shapes compute theirs from PSI, and the three user-supplied types have 1.0. Theorem `accept_not_monotone`: where QMAX is above QFULL, an offered flow just above QMAX is cut to QFULL, so more offered flow means less accepted flow. Theorem `surge_min`: a conduit cannot surcharge a little. The first surcharged step stores more than (QMAX - QFULL)*DT per barrel, which for a circular pipe is 8 percent of a full-pipe time step.
+
+![Volume IV program listing, PDF page 50 (printed page 49): cards TRAN390 to TRAN415.](evidence/TRAN390-415_volume_IV_listing_page50.png)
+
+*Volume IV program listing, PDF page 50 (printed page 49): cards TRAN390 to TRAN415.*
+
+### 34. Transport: infiltration is counted once per barrel
+
+```fortran
+      SUM1 = SUM1+QINFIL(M)+QDWF(M)*DVDWF(KDAY)*HVDWF(KHOUR)            INIT 55
+      Q(M,1,1) = SUM1/BARREL(M)                                         INIT 56
+   90 QI(M) = TOTAL/BARREL(M)                                           TRAN407
+      QI(M)=QI(M)+QINFIL(M)                                             TRAN407A
+  116 QI(M) = QI(M)*BARREL(M)                                           TRAN442
+```
+
+INFIL gives each conduit one share QINFIL(M) and does not look at BARREL. The initial condition adds that share before dividing by the number of barrels (theorem `infil_initial_once`: the element carries TOTAL + QINFIL). The time loop adds it after dividing, and TRAN442 multiplies by BARREL again (theorem `infil_step_per_barrel`: the element carries TOTAL + BARREL*QINFIL). Theorem `infil_step_minus_initial`: the two routines differ by (BARREL - 1)*QINFIL. They agree for single-barrel conduits. On a deck with a multi-barrel conduit, the system receives more infiltration than the QINF the user gave, and the first time step starts from an initial flow that the loop does not reproduce. Card TRAN407A carries an inserted-card number, and it is in the 1971 listing.
+
+### 35. Transport: the iteration loop always ends (a property)
+
+```fortran
+      ITER=NITER                                                        TRAN423
+  115 CALL ROUTE(NITER)                                                 TRAN435
+      ITER = ITER+1                                                     TRAN437
+      IF(ITER.GT.NITER) GO TO 115                                       TRAN438
+      IF (ITER-NITER.GE.NITER-1) ITER=0                                 ROUT 79
+```
+
+TRAN438 jumps backwards while ITER is ABOVE the limit, which reads like an endless loop. ITER is in COMMON and ROUTE resets it. Theorem `route_calls_exact`: for a conduit that is not full, needs iterations and never meets the convergence test at ROUT 76, ROUTE is called exactly NITER times per time step, then the loop ends. With the default NITER = 4 that is four calls.
+
+### 36. Transport: dry-weather deposition conserves solids; the DWDAYS multiplier does not follow the hourly rule
+
+```fortran
+      SCOUR(M)=SCOUR(M)+PCT2*SUM2*3600.                                 DWLO102
+      SUM3=(1.0-PCT2)*SUM2+(1.0-PCT1)*SCOUR(M)/3600.                    DWLO103
+      SCOUR(M)=PCT1*SCOUR(M)                                            DWLO106
+      SCOUR(M)=DWDAYS*SCOUR(M)                                          DWLO112
+```
+
+Theorem `dw_hour_conserves`: in each hour, bed plus outflow equals old bed plus load. Theorem `dw_hour_keeps_square`: the hour's load is deposited at PCT and the bed, new deposit included, is then kept at PCT, so PCT squared of an hour's load is still on the bed at the end of that hour.
+
+Theorem `dw_bed_bounded`: under that hourly rule, with a steady load L, the bed can never pass PCT^2*L/(1-PCT), however many hours it runs. DWLO112 instead multiplies one day's bed by DWDAYS, as its comment says (ASSUME SAME BED LOAD ACCUMULATION FOR EACH DWDAY). With PCT = 1/2 and one pound an hour the hourly rule holds the bed below 0.5 lb for ever; five dry days by DWLO112 give 2.5 lb. The cap at DWLO116, half the pipe volume, still applies. This is the stated assumption, with its consequence measured.
+
+### 37. Transport: SURGE2 shares its storage with P2
+
+```fortran
+      EQUIVALENCE (PUMP(1),DIST(1)),(SURGE1(1),P1(1)),(SURGE2(1),P2(1)) TRAN 40
+      NNEED=INUE(M,1)                                                   TRAN413
+      SURGE2(NNEED) = (QI(M)-QFULL(M))*DT*BARREL(M)                     TRAN414
+   95 NNEED=INUE(M,1)                                                   TRAN421
+      SURGE2(NNEED)=0.0                                                 TRAN422
+      WSLOPE = SLOPE(M)+P2(M)*(DEPTH(A1)-DEPTH(A2))+DV                  ROUT 66
+```
+
+On every time step each conduit writes SURGE2 of its first upstream element: zero at TRAN422, or a volume at TRAN414. SURGE2 and P2 are the same storage. For a manhole P2 is unused, and the comment at TRAN410 says a manhole is assumed. No card checks it: SLOP orders the elements and TRCHEK checks treatment options only. If a deck joins two conduits directly, the upstream conduit's P2 (its depth-to-length ratio, FIRS 56) is overwritten on the first step. After that the depth term in its water-surface slope is gone (theorem `wslope_without_p2`), and DEPTH divides by P2*DIST at DEPT 76 and 79 for the round-bottom rectangular shape. This is an observation from the cards; no run was made.
+
 ## What this does not show
 
 - Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.
@@ -544,10 +616,10 @@ The step is not a mass balance. Theorem `advect_mass_one_channel`: for a junctio
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage has one stage, the routing in SROUTE; its plug-flow quality (PLUGS), treatment (TREAT) and cost routines are not modelled. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
+- Transport has three stages. Not modelled there: FILTH, the shape tables behind PSI, the flow divider, lift station and backwater elements, the melt index in INFIL, and the element sequencing in SLOP. Storage has one stage, the routing in SROUTE; its plug-flow quality (PLUGS), treatment (TREAT) and cost routines are not modelled. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Six places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151). The rest rests on the earlier transcription work.
-- Stage 14 has no experiment of any kind: no engine run and no port. Findings 29 and 30 rest on the cards, the listing page images and the algebra.
+- The Fortran is a 2026 transcription of a scanned listing. Seven places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415). The rest rests on the earlier transcription work.
+- Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
 - Stage 13 has no engine experiment either. Its six checks use `checks/swflow_port.py`, a double-precision Python port of the hydraulic core of SWFLOW written for this report. The port is not the engine. Its agreement with the 1971 printed table to 0.003 ft is the evidence that it follows the cards.
 - For Runoff no 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one. For Receiving Water the User's Manual prints one table, used in finding 24.
 
