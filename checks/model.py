@@ -112,3 +112,15 @@ def cNext(c, dt): return Fr(25, 100) if c - Fr(25, 10000) * dt < Fr(25, 100) els
 def sumRat(xs): return sum(xs, Fr(0))
 def printbackF(nustep, ninlts): return nustep + nsub(nustep, 1) * tripsF66(1, nsub(ninlts, 1), 1)
 def printbackC(nustep, ninlts): return nustep + nsub(nustep, 1) * tripsC(1, nsub(ninlts, 1), 1)
+
+# ---- Transport.lean  (Lvl = (a1, a2, q1, q2))
+def box(wd, wt, dxdt, o, n): return wd * (n[3] - n[2]) + (1 - wd) * (o[3] - o[2]) + dxdt * (wt * (n[1] - o[1]) + (1 - wt) * (n[0] - o[0]))
+def routC1(wd, wt, dxdt, afull, qfull): return rdiv(rdiv(afull, qfull) * dxdt * wt, wd)
+def routC2(wd, wt, dxdt, qfull, o, a1n, q1n):
+    return rdiv(rdiv((1 - wd) * o[3] - (1 - wd) * o[2] - wd * q1n + dxdt * ((1 - wt) * a1n - (1 - wt) * o[0] - wt * o[1]), qfull), wd)
+def routCommit(afull, qfull, a1n, q1n, alpha, ps): return (a1n, alpha * afull, q1n, ps * qfull)
+def wvol(wt, l): return wt * l[1] + (1 - wt) * l[0]
+def netOut(wd, o, n): return wd * (n[3] - n[2]) + (1 - wd) * (o[3] - o[2])
+def sumBox(wd, wt, dxdt, o, ls): return sum((box(wd, wt, dxdt, a, b) for a, b in zip([o] + ls, ls)), Fr(0))
+def sumNet(wd, o, ls): return sum((netOut(wd, a, b) for a, b in zip([o] + ls, ls)), Fr(0))
+def lastLvl(o, ls): return ls[-1] if ls else o

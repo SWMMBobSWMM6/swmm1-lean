@@ -1,0 +1,2708 @@
+{
+ "runoff_cards": {
+  "total": 1083,
+  "rows": [
+   {
+    "routine": "RUNOFF.f",
+    "cards": 11,
+    "missing_either_side": 0,
+    "differing": 0
+   },
+   {
+    "routine": "HYDRO.f",
+    "cards": 117,
+    "missing_either_side": 0,
+    "differing": 1
+   },
+   {
+    "routine": "RHYDRO.f",
+    "cards": 242,
+    "missing_either_side": 0,
+    "differing": 1
+   },
+   {
+    "routine": "WSHED.f",
+    "cards": 69,
+    "missing_either_side": 0,
+    "differing": 0
+   },
+   {
+    "routine": "GUTTER.f",
+    "cards": 132,
+    "missing_either_side": 0,
+    "differing": 1
+   },
+   {
+    "routine": "HCURVE.f",
+    "cards": 84,
+    "missing_either_side": 0,
+    "differing": 1
+   },
+   {
+    "routine": "SFQUAL.f",
+    "cards": 428,
+    "missing_either_side": 0,
+    "differing": 3
+   }
+  ],
+  "differing": [
+   {
+    "card": "YDR144",
+    "lean_copy": "3'TOTALSURFACESTORAGEATENDOFSTORM(CUFT)',F10.0//H",
+    "archive": "3'TOTALSURFACESTORAGEATENDOFSTORM(CUFT)',F10.0//",
+    "kind": "FORMAT or continuation text"
+   },
+   {
+    "card": "RHYD140",
+    "lean_copy": "1110FORMAT('1GUTTERGUTTERWIDTHLENGTHSLOPE",
+    "archive": "1110FORMAT('1GUTTERGUTTERWIDTHLENGTHSLOPESI",
+    "kind": "FORMAT or continuation text"
+   },
+   {
+    "card": "GUTT185",
+    "lean_copy": "9000FORMAT('GUTTER',I4,'SURCHARGED,SURCHARGE=',F10.0,'CUFT,FLOW=',",
+    "archive": "9000FORMAT('GUTTER',I4,'SURCHARGED,SURCHARGE='F10.0,'CUFT,FLOW='",
+    "kind": "FORMAT or continuation text"
+   },
+   {
+    "card": "CUR23X",
+    "lean_copy": ".4HINLE,4HTHY,4HDROG,4HRAPH,4H,4H,4H/H",
+    "archive": ".4HINLE,4HTHY,4HDROG,4HRAPH,4H,4H,4H/",
+    "kind": "FORMAT or continuation text"
+   },
+   {
+    "card": "SFQU13",
+    "lean_copy": "*CBASTH(160),ATOT(160),C(160)",
+    "archive": "*CBASTM(160),ATOT(160),C(160)",
+    "kind": "FORMAT or continuation text"
+   },
+   {
+    "card": "SFQU336",
+    "lean_copy": "*-----',T84,'SOLIDS',T95,'FIVEDAYBOD',T125,'CONC.'/'',T9",
+    "archive": "*----',T84,'SOLIDS',T95,'FIVEDAYBOD',T125,'CONC.'/'',T9",
+    "kind": "FORMAT or continuation text"
+   },
+   {
+    "card": "SFQU464",
+    "lean_copy": "*-----------'/'0',5X,'TOTALTRANSFERREDFROMALLINLETAREASDURIN",
+    "archive": "*------------'/'0',5X,'TOTALTRANSFERREDFROMALLINLETAREASDURIN",
+    "kind": "FORMAT or continuation text"
+   }
+  ],
+  "differing_statements": []
+ },
+ "do_loops": {
+  "units": 66,
+  "total": 402,
+  "summary": {
+   "data dependent, no guard seen": 250,
+   "data dependent, guard seen": 7,
+   "literal bounds": 113,
+   "constant set in the routine": 32
+  },
+  "no_guard_by_unit": {
+   "CURVE": 3,
+   "DWLOAD": 5,
+   "FILTH": 3,
+   "FINDA": 1,
+   "FIRST": 1,
+   "GRAPH": 9,
+   "GUTTER": 4,
+   "HCURVE": 3,
+   "HYDRO": 3,
+   "INDATA": 1,
+   "INFIL": 4,
+   "INITAL": 4,
+   "INQUAL": 16,
+   "INTERP": 1,
+   "LOOPQL": 29,
+   "MAIN": 1,
+   "OUTPUT": 3,
+   "PLUGS": 7,
+   "PRINT": 13,
+   "PRTOUT": 6,
+   "QPRINT": 2,
+   "QUAL": 1,
+   "RHYDRO": 15,
+   "ROUTE": 1,
+   "SFQUAL": 15,
+   "SLOP": 4,
+   "SPRINT": 7,
+   "STORAG": 4,
+   "STRAGE": 1,
+   "SWFLOW": 28,
+   "SWQUAL": 11,
+   "TIDCF": 2,
+   "TINTRP": 1,
+   "TPLUGS": 7,
+   "TRANS": 25,
+   "TRIAN": 1,
+   "TRTDAT": 1,
+   "TSTCST": 1,
+   "TSTORG": 4,
+   "TSTRDT": 1,
+   "WSHED": 1
+  },
+  "computed_upper_bound": [
+   {
+    "unit": "GRAPH",
+    "card": "GRAP71",
+    "loop": "DO J=1,MC",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "GRAP65",
+    "bound_is": "MC=NSTEPS/100"
+   },
+   {
+    "unit": "OUTPUT",
+    "card": "OUTP83",
+    "loop": "DO I=1,NCURVE",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "OUTP71",
+    "bound_is": "NCURVE=N-1"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG56",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "PLUG171",
+    "bound_is": "M=LP-1"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG64",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "PLUG171",
+    "bound_is": "M=LP-1"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG99",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "PLUG171",
+    "bound_is": "M=LP-1"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG114",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "PLUG171",
+    "bound_is": "M=LP-1"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG122",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "PLUG171",
+    "bound_is": "M=LP-1"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG157",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "PLUG171",
+    "bound_is": "M=LP-1"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG172",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "PLUG171",
+    "bound_is": "M=LP-1"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU394",
+    "loop": "DO KTSTEP=1,NUSTEP",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "SFQU393",
+    "bound_is": "NUSTEP=NTSTEP/NPRINT"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU398",
+    "loop": "DO N=1,ISKIP",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "SFQU392",
+    "bound_is": "ISKIP=NINLTS-1"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU68",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "TPLU183",
+    "bound_is": "ML=LP-1"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU76",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "TPLU183",
+    "bound_is": "ML=LP-1"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU111",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "TPLU183",
+    "bound_is": "ML=LP-1"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU126",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "TPLU183",
+    "bound_is": "ML=LP-1"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU134",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "TPLU183",
+    "bound_is": "ML=LP-1"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU169",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "TPLU183",
+    "bound_is": "ML=LP-1"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU184",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen",
+    "bound_set_at": "TPLU183",
+    "bound_is": "ML=LP-1"
+   }
+  ],
+  "all": [
+   {
+    "unit": "CURVE",
+    "card": "CURV9",
+    "loop": "DO L=1,NCV",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "CURVE",
+    "card": "CURV12",
+    "loop": "DO N=1,NPTM",
+    "kind": "data dependent, guard seen"
+   },
+   {
+    "unit": "CURVE",
+    "card": "CURV68",
+    "loop": "DO N=1,10",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "CURVE",
+    "card": "CURV72",
+    "loop": "DO N=1,5",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "CURVE",
+    "card": "CURV76",
+    "loop": "DO L=1,NCV",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "CURVE",
+    "card": "CURV81",
+    "loop": "DO N=2,NPOINT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "DWLOAD",
+    "card": "DWLO35",
+    "loop": "DO IK=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "DWLOAD",
+    "card": "DWLO38",
+    "loop": "DO KJ=1,24",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "DWLOAD",
+    "card": "DWLO42",
+    "loop": "DO IK=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "DWLOAD",
+    "card": "DWLO48",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "DWLOAD",
+    "card": "DWLO53",
+    "loop": "DO J=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "DWLOAD",
+    "card": "DWLO110",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "DWLOAD",
+    "card": "DWLO121",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "FILTH",
+    "card": "FILT54",
+    "loop": "DO KK=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "FILTH",
+    "card": "FILT92",
+    "loop": "DO JJ=1,NPF",
+    "kind": "data dependent, guard seen"
+   },
+   {
+    "unit": "FILTH",
+    "card": "FILT171",
+    "loop": "DO I=1,KTNUM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "FILTH",
+    "card": "FILT337",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "FINDA",
+    "card": "FIND35",
+    "loop": "DO I=1,MMM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "FIRST",
+    "card": "FIRS47",
+    "loop": "DO M=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "FIRST",
+    "card": "FIRS132",
+    "loop": "DO I=1,K",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP31A",
+    "loop": "DO JJJ=1,NLP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP52",
+    "loop": "DO M=1,NPLOT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP53",
+    "loop": "DO J=1,NCURVE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP61",
+    "loop": "DO J=1,NCURVE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP69",
+    "loop": "DO K=1,NSTEPS,MC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP71",
+    "loop": "DO J=1,MC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP76",
+    "loop": "DO M=1,5",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP80",
+    "loop": "DO J=1,NLP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP83",
+    "loop": "DO M=1,NCURVE,NPCV",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP85",
+    "loop": "DO MM=1,NPCV",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GRAPH",
+    "card": "GRAP93",
+    "loop": "DO NN=2,N",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "GUTTER",
+    "card": "GUTT25",
+    "loop": "DO N=1,NOG",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GUTTER",
+    "card": "GUTT31",
+    "loop": "DO JK=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GUTTER",
+    "card": "GUTT39",
+    "loop": "DO JK=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GUTTER",
+    "card": "GUTT50",
+    "loop": "DO I=1,30",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "GUTTER",
+    "card": "GUTT175",
+    "loop": "DO N=1,NPRNT",
+    "kind": "data dependent, guard seen"
+   },
+   {
+    "unit": "GUTTER",
+    "card": "GUTT182",
+    "loop": "DO N=1,NOG",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "GUTTER",
+    "card": "GUTT192",
+    "loop": "DO N=1,NSAVE",
+    "kind": "data dependent, guard seen"
+   },
+   {
+    "unit": "HCURVE",
+    "card": "HCUR28",
+    "loop": "DO I=1,18",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "HCURVE",
+    "card": "HCUR30",
+    "loop": "DO I=1,20",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "HCURVE",
+    "card": "HCUR33X",
+    "loop": "DO I=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "HCURVE",
+    "card": "HCUR42",
+    "loop": "DO J=1,NRGAG,NGAGP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "HCURVE",
+    "card": "HCUR43",
+    "loop": "DO K=1,NGAGP",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HCURVE",
+    "card": "HCUR48",
+    "loop": "DO L=1,NHISTO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "HCURVE",
+    "card": "HCUR77",
+    "loop": "DO J=M,NSTEP,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR29",
+    "loop": "DO I=1,NW",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR35",
+    "loop": "DO I=1,NG",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR44",
+    "loop": "DO J=1,NING",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR46",
+    "loop": "DO J=1,NIN",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR48",
+    "loop": "DO I=1,NG",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR51",
+    "loop": "DO I=1,NRANVL",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR54",
+    "loop": "DO J=1,10",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR67",
+    "loop": "DO I=1,NING",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR72",
+    "loop": "DO I=1,NG",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR76",
+    "loop": "DO J=1,NIN",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR83",
+    "loop": "DO I=1,NG",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR94",
+    "loop": "DO II=1,NSTEP,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR96",
+    "loop": "DO IJ=1,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR115",
+    "loop": "DO JK=1,NIN",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR122",
+    "loop": "DO JK=1,NING",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "HYDRO",
+    "card": "HYDR134",
+    "loop": "DO N=1,NOW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA123",
+    "loop": "DO N=1,100",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA159",
+    "loop": "DO I=1,100,5",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA164",
+    "loop": "DO I=1,100",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA215",
+    "loop": "DO I=1,100",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA236",
+    "loop": "DO I=1,225",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA252",
+    "loop": "DO J=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA278",
+    "loop": "DO N=1,NC",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA284",
+    "loop": "DO J=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA298",
+    "loop": "DO J=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA307",
+    "loop": "DO J=1,NQPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INDATA",
+    "card": "INDA330",
+    "loop": "DO J=1,NJ",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI31",
+    "loop": "DO I=1,12",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI42",
+    "loop": "DO I=1,30",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI49",
+    "loop": "DO I=1,15",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI70",
+    "loop": "DO I=1,360",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI78",
+    "loop": "DO I=MFREZ,360",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI85",
+    "loop": "DO I=MLTBE,360",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI108",
+    "loop": "DO K=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INFIL",
+    "card": "INFI117",
+    "loop": "DO K=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INITAL",
+    "card": "INIT37",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INITAL",
+    "card": "INIT41",
+    "loop": "DO K=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INITAL",
+    "card": "INIT43",
+    "loop": "DO J=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INITAL",
+    "card": "INIT53",
+    "loop": "DO K=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INITAL",
+    "card": "INIT61",
+    "loop": "DO K=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU88",
+    "loop": "DO I=1,10",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU95",
+    "loop": "DO I=1,6",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU101",
+    "loop": "DO J=1,100",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU106",
+    "loop": "DO I=1,6",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU109",
+    "loop": "DO L=1,20",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU125",
+    "loop": "DO I=1,NQCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU138",
+    "loop": "DO I=1,NQCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU212",
+    "loop": "DO KC=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU241",
+    "loop": "DO I=1,5",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU246",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU254",
+    "loop": "DO J=1,100",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU271",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU278",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU286",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU292",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU307",
+    "loop": "DO KC=KSTART,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU308",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU319",
+    "loop": "DO K=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU328",
+    "loop": "DO K=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU330",
+    "loop": "DO L=1,NJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU346",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU348",
+    "loop": "DO KC=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INQUAL",
+    "card": "INQU350",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "INTERP",
+    "card": "INTE15",
+    "loop": "DO J=2,L",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP85",
+    "loop": "DO ICYC=1,NQCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP92",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP103",
+    "loop": "DO L=1,MJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP105",
+    "loop": "DO K=1,NCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP109",
+    "loop": "DO L=1,MJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP111",
+    "loop": "DO K=1,NCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP125",
+    "loop": "DO L=1,MJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP126",
+    "loop": "DO K=1,NCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP129",
+    "loop": "DO L=1,MJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP131",
+    "loop": "DO K=1,NCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP135",
+    "loop": "DO K=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP138",
+    "loop": "DO L=1,NJSW",
+    "kind": "data dependent, guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP150",
+    "loop": "DO L=1,NJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP155",
+    "loop": "DO K=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP156",
+    "loop": "DO L=1,NJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP167",
+    "loop": "DO KC=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP170",
+    "loop": "DO KCC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP182",
+    "loop": "DO KCC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP195",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP198",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP204",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP213",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP217",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP227",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP229",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP238",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP240",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP248",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP250",
+    "loop": "DO KC=1,KCONO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP269",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "LOOPQL",
+    "card": "LOOP270",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "MAIN",
+    "card": "MAIN27",
+    "loop": "DO J=1,NSTRMS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "MAIN",
+    "card": "MAIN41",
+    "loop": "DO I=1,6",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "OUTPUT",
+    "card": "OUTP80",
+    "loop": "DO J=N,NDC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "OUTPUT",
+    "card": "OUTP83",
+    "loop": "DO I=1,NCURVE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "OUTPUT",
+    "card": "OUTP90",
+    "loop": "DO J=N,NDC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG56",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG64",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG99",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG114",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG122",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG157",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PLUGS",
+    "card": "PLUG172",
+    "loop": "DO L=NN,M",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PPLOT",
+    "card": "PPLO13",
+    "loop": "DO II=1,6",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PPLOT",
+    "card": "PPLO18",
+    "loop": "DO JJ=1,9",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PPLOT",
+    "card": "PPLO42",
+    "loop": "DO I=1,50",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PPLOT",
+    "card": "PPLO43",
+    "loop": "DO J=1,101",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PPLOT",
+    "card": "PPLO47",
+    "loop": "DO J=1,101",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PPLOT",
+    "card": "PPLO49",
+    "loop": "DO I=1,101,10",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PPLOT",
+    "card": "PPLO51",
+    "loop": "DO I=11,41,10",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN12",
+    "loop": "DO J=1,10",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN14",
+    "loop": "DO N=1,200",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN16",
+    "loop": "DO I=1,4",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN23",
+    "loop": "DO N=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN24",
+    "loop": "DO J=1,NNYN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN27",
+    "loop": "DO JJ=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN33",
+    "loop": "DO I=1,NNYN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN37",
+    "loop": "DO I=1,NNYN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN38",
+    "loop": "DO IP=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN54",
+    "loop": "DO I=1,NNPE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN69",
+    "loop": "DO I=1,NNPE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN70",
+    "loop": "DO IP=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN86",
+    "loop": "DO J=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN106",
+    "loop": "DO I=1,NNPE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN107",
+    "loop": "DO IP=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRINT",
+    "card": "PRIN118",
+    "loop": "DO J=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRTOUT",
+    "card": "PRTO60",
+    "loop": "DO I=1,NHPRT,6",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRTOUT",
+    "card": "PRTO78",
+    "loop": "DO L=1,LTIME",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRTOUT",
+    "card": "PRTO86",
+    "loop": "DO I=1,NQPRT,6",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRTOUT",
+    "card": "PRTO94",
+    "loop": "DO IC=1,6",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "PRTOUT",
+    "card": "PRTO108",
+    "loop": "DO L=1,LTIME",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRTOUT",
+    "card": "PRTO114",
+    "loop": "DO I=1,NHPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "PRTOUT",
+    "card": "PRTO117",
+    "loop": "DO I=1,NQPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "QPRINT",
+    "card": "QPRI52",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "QPRINT",
+    "card": "QPRI56",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "QUAL",
+    "card": "QUAL65",
+    "loop": "DO IP=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "QUAL",
+    "card": "QUAL67",
+    "loop": "DO JP=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD43",
+    "loop": "DO N=1,NRGAG",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD52",
+    "loop": "DO I=1,NHISTO",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD71",
+    "loop": "DO I=1,NW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD114",
+    "loop": "DO J=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD120",
+    "loop": "DO J=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD144",
+    "loop": "DO I=1,NG",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD174",
+    "loop": "DO J=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD181",
+    "loop": "DO J=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD197",
+    "loop": "DO N=1,NG",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD202",
+    "loop": "DO J=1,NING",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD219",
+    "loop": "DO J=1,NG",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD221",
+    "loop": "DO N=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD230",
+    "loop": "DO N=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD241",
+    "loop": "DO N=1,NING",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "RHYDRO",
+    "card": "RHYD249",
+    "loop": "DO N=1,NIN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "ROUTE",
+    "card": "ROUT228",
+    "loop": "DO IP=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "ROUTE",
+    "card": "ROUT231",
+    "loop": "DO J=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU72",
+    "loop": "DO K=1,KTNUM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU89",
+    "loop": "DO IK=1,NCLEAN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU123",
+    "loop": "DO N=1,NINLTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU129",
+    "loop": "DO K=1,KTNUM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU140",
+    "loop": "DO K=1,KTNUM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU165",
+    "loop": "DO KTSTEP=1,NTSTEP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU172",
+    "loop": "DO N=1,NINLTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU175",
+    "loop": "DO I=1,NINLTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU184",
+    "loop": "DO JJ=1,KTNUM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU190",
+    "loop": "DO JKL=1,5",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU290",
+    "loop": "DO J=1,NINLTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU300",
+    "loop": "DO J=1,NINLTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU344",
+    "loop": "DO J=1,NINLTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU354",
+    "loop": "DO KL=LL,KTNUM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU388",
+    "loop": "DO MM=1,KSKIP",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU394",
+    "loop": "DO KTSTEP=1,NUSTEP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SFQUAL",
+    "card": "SFQU398",
+    "loop": "DO N=1,ISKIP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SLOP",
+    "card": "SLOP34",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SLOP",
+    "card": "SLOP38",
+    "loop": "DO N=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SLOP",
+    "card": "SLOP39",
+    "loop": "DO J=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SLOP",
+    "card": "SLOP51",
+    "loop": "DO N=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SLOP",
+    "card": "SLOP56",
+    "loop": "DO J=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SLOP",
+    "card": "SLOP65",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SPRINT",
+    "card": "SPRI14",
+    "loop": "DO K=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SPRINT",
+    "card": "SPRI17",
+    "loop": "DO KDT=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SPRINT",
+    "card": "SPRI22",
+    "loop": "DO KDT=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SPRINT",
+    "card": "SPRI26",
+    "loop": "DO KDT=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SPRINT",
+    "card": "SPRI36",
+    "loop": "DO K=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SPRINT",
+    "card": "SPRI56",
+    "loop": "DO K=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SPRINT",
+    "card": "SPRI64",
+    "loop": "DO KDT=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SROUTE",
+    "card": "SROU43",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STORAG",
+    "card": "STOR41",
+    "loop": "DO I=21,40",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STORAG",
+    "card": "STOR57",
+    "loop": "DO J=1,NOUTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "STORAG",
+    "card": "STOR102",
+    "loop": "DO KDT=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "STORAG",
+    "card": "STOR113",
+    "loop": "DO KRUN=1,NRUNS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "STORAG",
+    "card": "STOR128",
+    "loop": "DO KDT=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "STRAGE",
+    "card": "STRA39",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STRAGE",
+    "card": "STRA56",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STRAGE",
+    "card": "STRA201",
+    "loop": "DO KP=JP,LP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "STRDAT",
+    "card": "STRD134",
+    "loop": "DO MMM=2,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STRDAT",
+    "card": "STRD240",
+    "loop": "DO I=2,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STRDAT",
+    "card": "STRD267",
+    "loop": "DO I=2,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STRDAT",
+    "card": "STRD275",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STRDAT",
+    "card": "STRD313",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "STRDAT",
+    "card": "STRD330",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL65",
+    "loop": "DO I=1,100",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL70",
+    "loop": "DO J=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL75",
+    "loop": "DO I=1,225",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL77",
+    "loop": "DO J=1,2",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL101",
+    "loop": "DO I=1,10",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL103",
+    "loop": "DO I=1,20",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL118A",
+    "loop": "DO I=1,NHPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL118E",
+    "loop": "DO I=1,NQPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL164",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL181",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL186",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL202",
+    "loop": "DO NT=1,NTCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL205",
+    "loop": "DO J=1,NPLT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL216",
+    "loop": "DO NQ=1,NQCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL223",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL226",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL237",
+    "loop": "DO NHH=1,NHCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL255",
+    "loop": "DO L=1,MJSW",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL259",
+    "loop": "DO L=1,MJSW",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL275",
+    "loop": "DO L=1,MJSW",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL278",
+    "loop": "DO L=1,MJSW",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL290",
+    "loop": "DO L=1,NJSW",
+    "kind": "data dependent, guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL304",
+    "loop": "DO L=1,NJSW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL314",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL316",
+    "loop": "DO M=1,2",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL318",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL320",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL331",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL358",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL360",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL376",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "",
+    "loop": "DO ICT=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL385",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL390",
+    "loop": "DO I=1,2",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL392",
+    "loop": "DO J=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL413",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL460",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL464",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL474C",
+    "loop": "DO ICT=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL497",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL508",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL519",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL523",
+    "loop": "DO J=1,NPLT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL540",
+    "loop": "DO N=1,NC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL546",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL570",
+    "loop": "DO I=1,NHPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL574",
+    "loop": "DO I=1,NQPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL585",
+    "loop": "DO I=1,NHPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWFLOW",
+    "card": "SWFL591",
+    "loop": "DO I=1,NQPRT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU56",
+    "loop": "DO NTAG=NSTART,NTC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU68",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU69",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU80",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU91",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU98",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU103",
+    "loop": "DO I=1,NJ,10",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU111",
+    "loop": "DO J=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU113",
+    "loop": "DO KC=1,KCON",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU123",
+    "loop": "DO I=1,NQCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "SWQUAL",
+    "card": "SWQU143",
+    "loop": "DO I=1,NQCYC",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC87",
+    "loop": "DO I=1,4",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC107",
+    "loop": "DO J=1,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC108",
+    "loop": "DO K=1,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC113",
+    "loop": "DO I=1,NI",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC114",
+    "loop": "DO J=1,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC123",
+    "loop": "DO J=1,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC124",
+    "loop": "DO K=1,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC130",
+    "loop": "DO K=1,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC132",
+    "loop": "DO J=1,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC159",
+    "loop": "DO I=1,NI",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TIDCF",
+    "card": "TIDC161",
+    "loop": "DO J=2,NTT",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TINTRP",
+    "card": "TINT15",
+    "loop": "DO J=2,L",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU68",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU76",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU111",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU126",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU134",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU169",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TPLUGS",
+    "card": "TPLU184",
+    "loop": "DO L=NF,ML",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN58",
+    "loop": "DO I=13,NKLAS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN64",
+    "loop": "DO J=NNN,51",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN68",
+    "loop": "DO I=13,NKLAS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN75",
+    "loop": "DO J=2,MMM",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN79",
+    "loop": "DO J=MMM,51",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN89",
+    "loop": "DO I=1,15",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN153",
+    "loop": "DO K=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN197",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN207",
+    "loop": "DO K=1,NEE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN213",
+    "loop": "DO L=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN216",
+    "loop": "DO I=1,2",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN217",
+    "loop": "DO II=1,2",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN230",
+    "loop": "DO I=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN233",
+    "loop": "DO I=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN237",
+    "loop": "DO I=1,24",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN275",
+    "loop": "DO I=1,NINPUT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN294",
+    "loop": "DO III=1,2",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN322",
+    "loop": "DO N=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN344",
+    "loop": "DO ND=1,NINPUT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN345",
+    "loop": "DO NJ=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN350",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN356",
+    "loop": "DO J=1,NNYN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN360",
+    "loop": "DO JJ=2,NPOLS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN387",
+    "loop": "DO J=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN452",
+    "loop": "DO J=1,NOUTS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN455",
+    "loop": "DO JJ=2,NPOLS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN464",
+    "loop": "DO J=1,NNPE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN467",
+    "loop": "DO JJ=2,NPOLS",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN477",
+    "loop": "DO IP=1,NPOLL",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN486",
+    "loop": "DO I=1,NNYN",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN492",
+    "loop": "DO I=1,NNPE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRANS",
+    "card": "TRAN509",
+    "loop": "DO I=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRCHEK",
+    "card": "TRCH37",
+    "loop": "DO I=1,NNCOMB",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TRCHEK",
+    "card": "TRCH38",
+    "loop": "DO K=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRCHEK",
+    "card": "TRCH41",
+    "loop": "DO KK=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRCHEK",
+    "card": "TRCH78",
+    "loop": "DO I=1,NNECON",
+    "kind": "constant set in the routine"
+   },
+   {
+    "unit": "TRCHEK",
+    "card": "TRCH79",
+    "loop": "DO K=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRCHEK",
+    "card": "TRCH82",
+    "loop": "DO KK=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRCOST",
+    "card": "TRCO58",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRCOST",
+    "card": "TRCO106",
+    "loop": "DO L=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRCOST",
+    "card": "TRCO394",
+    "loop": "DO L=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRCOST",
+    "card": "TRCO419",
+    "loop": "DO L=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TREAT",
+    "card": "TREA46",
+    "loop": "DO K=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TREAT",
+    "card": "TREA159",
+    "loop": "DO M=2,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TREAT",
+    "card": "TREA893",
+    "loop": "DO L=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TREAT",
+    "card": "TREA912",
+    "loop": "DO L=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRIAN",
+    "card": "TRIA62",
+    "loop": "DO I=1,NJ",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TRIAN",
+    "card": "TRIA63",
+    "loop": "DO J=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRIAN",
+    "card": "TRIA87",
+    "loop": "DO N=1,3,NB",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRIAN",
+    "card": "TRIA93",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRIAN",
+    "card": "TRIA123",
+    "loop": "DO NN=3,4",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRIAN",
+    "card": "TRIA126",
+    "loop": "DO K=1,8",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRTDAT",
+    "card": "TRTD74",
+    "loop": "DO L=1,7",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRTDAT",
+    "card": "TRTD174",
+    "loop": "DO K=1,19",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TRTDAT",
+    "card": "TRTD208",
+    "loop": "DO KDT=1,NDT",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TSROUT",
+    "card": "TSRO58",
+    "loop": "DO II=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSROUT",
+    "card": "TSRO72",
+    "loop": "DO II=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTCST",
+    "card": "TSTC31",
+    "loop": "DO KSTOR=1,NSTOR",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TSTORG",
+    "card": "TSTO34",
+    "loop": "DO KSTDUM=1,NSTOR",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TSTORG",
+    "card": "TSTO50",
+    "loop": "DO KSTDUM=1,NSTOR",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TSTORG",
+    "card": "TSTO56",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTORG",
+    "card": "TSTO74",
+    "loop": "DO II=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTORG",
+    "card": "TSTO223",
+    "loop": "DO KP=JP,LP",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TSTORG",
+    "card": "TSTO274",
+    "loop": "DO KSTDUM=1,NSTOR",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR34",
+    "loop": "DO KSTOR=1,NSTOR",
+    "kind": "data dependent, guard seen"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR80A",
+    "loop": "DO KK=1,NE",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR245",
+    "loop": "DO II=2,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR271",
+    "loop": "DO II=2,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR279",
+    "loop": "DO II=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR302",
+    "loop": "DO II=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR319",
+    "loop": "DO II=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "TSTRDT",
+    "card": "TSTR373",
+    "loop": "DO II=1,11",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "WSHED",
+    "card": "WSHE28",
+    "loop": "DO N=1,NOW",
+    "kind": "data dependent, no guard seen"
+   },
+   {
+    "unit": "WSHED",
+    "card": "WSHE36",
+    "loop": "DO K=1,3",
+    "kind": "literal bounds"
+   },
+   {
+    "unit": "WSHED",
+    "card": "WSHE63",
+    "loop": "DO I=1,11",
+    "kind": "literal bounds"
+   }
+  ]
+ },
+ "f2c_onetrip_switch_used": false
+}

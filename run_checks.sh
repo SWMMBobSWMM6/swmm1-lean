@@ -8,6 +8,7 @@ python3 prove.py            # every theorem statement, by z3 / sympy / exact eva
 python3 engine_checks.py    # ten experiments on the engine
 python3 cards.py            # Fortran against C, card by card
 python3 doloops.py           # add -v for the table of data-dependent loops
+python3 allblocks.py         # add -v for the lists
 cd ..
 if command -v lake >/dev/null 2>&1; then
   lake build

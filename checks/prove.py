@@ -263,6 +263,47 @@ reg("printback_agree", "exact", all(M.printbackF(u, ni) == M.printbackC(u, ni) f
 reg("printback_one_inlet", "exact", all(M.printbackC(u, 1) == u and M.printbackF(u, 1) == u + M.nsub(u, 1) for u in range(0, 5000)), "NUSTEP = 0..4999")
 EX["Sfqual"] = [[dd // 7 for dd in range(8, 15)] == [1, 1, 1, 1, 1, 1, 2], M.printbackC(6, 1) == 6 and M.printbackF(6, 1) == 11]
 
+# ---------------------------------------------------------------- Transport
+wd_, wt_, dxdt_, afull_, qfull_, a1n_, q1n_, alpha_, ps_, dpsi_, dd_ = RV("wd wt dxdt afull qfull a1n q1n alpha ps dpsi d")
+oa1, oa2, oq1, oq2 = RV("oa1 oa2 oq1 oq2")
+O = (oa1, oa2, oq1, oq2)
+zbox = lambda o, n_: wd_ * (n_[3] - n_[2]) + (1 - wd_) * (o[3] - o[2]) + dxdt_ * (wt_ * (n_[1] - o[1]) + (1 - wt_) * (n_[0] - o[0]))
+zc1 = afull_ / qfull_ * dxdt_ * wt_ / wd_
+zc2 = ((1 - wd_) * oq2 - (1 - wd_) * oq1 - wd_ * q1n_ + dxdt_ * ((1 - wt_) * a1n_ - (1 - wt_) * oa1 - wt_ * oa2)) / qfull_ / wd_
+NEWL = (a1n_, alpha_ * afull_, q1n_, ps_ * qfull_)
+Z("rout_box_residual", [qfull_ != 0, wd_ != 0], zbox(O, NEWL) == qfull_ * wd_ * (ps_ + zc1 * alpha_ + zc2), "all reals, any PSI value")
+Z("rout_box_exact", [qfull_ != 0, wd_ != 0, ps_ + zc1 * alpha_ + zc2 == 0], zbox(O, NEWL) == 0, "all reals, any PSI value")
+Z("rout_newton_exit", [qfull_ != 0, wd_ != 0, dpsi_ + zc1 != 0, dd_ == (ps_ + zc1 * alpha_ + zc2) / (dpsi_ + zc1)], zbox(O, NEWL) == qfull_ * wd_ * (dd_ * (dpsi_ + zc1)), "all reals")
+psi = z3.Function("psi", z3.RealSort(), z3.RealSort()); c1v, c2v = RV("c1 c2")
+Z("rout_root_unique", [Implies(A <= B, psi(A) <= psi(B)), Implies(B <= A, psi(B) <= psi(A)), c1v > 0, psi(A) + c1v * A + c2v == 0, psi(B) + c1v * B + c2v == 0], A == B, "all reals, any non-decreasing PSI")
+Z("rout_keep_old", [], zbox(O, (a1n_, oa2, q1n_, oq2)) == oq2 - wd_ * q1n_ - (1 - wd_) * oq1 + dxdt_ * (1 - wt_) * (a1n_ - oa1))
+Z("rout_set_full", [], zbox(O, (a1n_, afull_, q1n_, qfull_)) == wd_ * (qfull_ - q1n_) + (1 - wd_) * (oq2 - oq1) + dxdt_ * (wt_ * (afull_ - oa2) + (1 - wt_) * (a1n_ - oa1)))
+Z("rout_set_zero", [], zbox(O, (a1n_, z3.RealVal(0), q1n_, z3.RealVal(0))) == -(wd_ * q1n_) + (1 - wd_) * (oq2 - oq1) + dxdt_ * ((1 - wt_) * (a1n_ - oa1) - wt_ * oa2))
+Z("rout_pass_upstream", [], zbox(O, (a1n_, a1n_, q1n_, q1n_)) == (1 - wd_) * (oq2 - oq1) + dxdt_ * (a1n_ - wt_ * oa2 - (1 - wt_) * oa1))
+av, qv = RV("av qv")
+Z("rout_steady_exact", [], zbox((av, av, qv, qv), (av, av, qv, qv)) == 0)
+na1, na2, nq1, nq2 = RV("na1 na2 nq1 nq2"); NN_ = (na1, na2, nq1, nq2)
+zwvol = lambda l: wt_ * l[1] + (1 - wt_) * l[0]
+znet = lambda o, n_: wd_ * (n_[3] - n_[2]) + (1 - wd_) * (o[3] - o[2])
+okbs = refute([], zbox(O, NN_) == znet(O, NN_) + dxdt_ * (zwvol(NN_) - zwvol(O)))[0]
+reg("box_split", "z3", okbs, "all reals: unsat")
+okrr, nr = True, 0
+for trial in range(300):
+    wdv, wtv, dxv = (Fr(55, 100), Fr(55, 100), rfr(0.1, 20)) if trial % 2 else (rfr(0.1, 1), rfr(0, 1), rfr(0.1, 20))
+    lv = [tuple(rfr(0, 30) for _ in range(4)) for _ in range(random.randint(0, 40))]
+    o_ = tuple(rfr(0, 30) for _ in range(4))
+    okrr &= M.sumBox(wdv, wtv, dxv, o_, lv) == M.sumNet(wdv, o_, lv) + dxv * (M.wvol(wtv, M.lastLvl(o_, lv)) - M.wvol(wtv, o_)); nr += 1
+reg("rout_run", "z3+exact", okbs and okrr, "induction step = box_split (z3, all reals); %d random runs of 0 to 40 steps in exact rationals" % nr)
+Sb, Sn, Vd = RV("sumBox sumNet volChange")
+reg("rout_run_conserves", "z3+exact", okbs and okrr and refute([Sb == Sn + dxdt_ * Vd, Sb == 0], dxdt_ * Vd == -Sn)[0], "from rout_run by z3")
+# the definitions against each other in exact arithmetic (model.py mirror of the Lean)
+okm = True
+for trial in range(200):
+    wdv, wtv, dxv, af, qf, a1v, q1v, al, pv = [rfr(0.1, 9) for _ in range(9)]
+    o_ = tuple(rfr(0, 9) for _ in range(4))
+    okm &= M.box(wdv, wtv, dxv, o_, M.routCommit(af, qf, a1v, q1v, al, pv)) == qf * wdv * (pv + M.routC1(wdv, wtv, dxv, af, qf) * al + M.routC2(wdv, wtv, dxv, qf, o_, a1v, q1v))
+R["rout_box_residual"]["ok"] &= okm; R["rout_box_residual"]["detail"] += "; also 200 exact-rational cases through checks/model.py"
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -279,6 +320,8 @@ ctrl("a full gutter row prints the error message", all(M.wire(1, 7, [1] * 10, [0
 ctrl("the stock grows with every dry day", M.totdd(8, 7, Fr(23, 10), Fr(7, 10)) != M.totdd(9, 7, Fr(23, 10), Fr(7, 10)))
 ctrl("one inlet: Fortran and C read the same records", M.printbackF(6, 1) == M.printbackC(6, 1))
 ctrl("Horton does not depend on the start hour", refute([E(dec * t + dec * t0) == E(dec * t) * E(dec * t0), E(dec * (t + t0)) == E(dec * t + dec * t0), E(dec * t) != 0, E(dec * t0) != 0, dec * (t + t0) < 60, dec * t < 60], zh(t + t0) == zh(t))[0])
+ctrl("ROUTE's stored values always satisfy the continuity equation", refute([qfull_ != 0, wd_ != 0], zbox(O, NEWL) == 0)[0])
+ctrl("the pass-upstream substitute conserves", refute([], zbox(O, (a1n_, a1n_, q1n_, q1n_)) == 0)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

@@ -1,14 +1,14 @@
-# SWMM 1 Runoff Block (1971) in Lean 4: findings
+# SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.2, 12 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.3, 12 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Nine stages are done: 85 theorems in nine Lean files, about the Fortran cards of the 1971 Runoff Block and the C translation of them. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Ten stages are done: 97 theorems in ten Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; the tenth starts the Transport Block with the routing equation in ROUTE. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, written before Lean was available. Z3 (an SMT solver) proved 50 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. Twelve deliberately false versions were fed to the same machinery and all twelve were refused. Ten experiments then ran card decks through the C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, written before Lean was available. Z3 (an SMT solver) proved 60 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. Twelve deliberately false versions were fed to the same machinery and all twelve were refused. Ten experiments then ran card decks through the C engine and compared it with the Lean statements; all ten agree.
 
-The first Lean build failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped.
+The first Lean build failed at four proof steps out of 97 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped.
 
 ### Fortran and C: one transcription or two?
 
@@ -27,7 +27,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The nine stages
+### The ten stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 7 | Scale | RHYD105-106, WSHE 50-51 | Width and area enter only as W/A; roughness and slope only as sqrt(S)/n; Horton is read on the clock. | W and A doubled: depths identical to the bit, flows exactly doubled |
 | 8 | Rain | WSHE 24, 32 | When DELT divides the cell width every cell is read the same number of times and the storm keeps its duration. | 30-min storm credited 30, 30, 28, 28, 32 min at DELT 1, 5, 4, 7, 8 min |
 | 9 | Sfqual | SFQU 35-93, 215-306, 392-400 | The dust-and-dirt stock is a step function with a ceiling; a step never removes more than the stock; the tape holds a rate; one loop differs between Fortran and C. | Dry days 8 to 13 print the same quality tables; day 14 differs |
+| 10 | Transport | ROUT 37, 80-136; NEWT 31-56 | What ROUTE stores satisfies the four-point continuity equation exactly at a root of NEWTON's equation; the residual at NEWTON's exit and at each of the four give-up exits; one root at most; what a conduit conserves over a run. | None yet: the 65-unit C needs the f2c runtime, which this session does not have |
 
 ## Findings register
 
@@ -202,6 +203,64 @@ Theorems `tape_rate_times_dt`, `tape_sum`. Engine, test deck 1: 72 tape values t
 
 The two divisions on RHYD105-106 fail at PCIMP = 0 and PCIMP = 100. Lean defines x/0 = 0, which would hide that, so both are written as hypotheses.
 
+### 13. Transport: what ROUTE conserves, and four exits that are never checked
+
+```fortran
+      DATA WT/0.55/,WD/0.55/                                            ROUT 37
+   40 C2 = (1.0-WD)*Q(M,2,1)-(1.0-WD)*Q(M,1,1)-WD*Q(M,1,2)              ROUT 96
+      C2 = C2+DXDT(M)*((1.0-WT)*A(M,1,2)-(1.0-WT)*A(M,1,1)-WT*A(M,2,1)) ROUT 97
+      C2 = C2/QFULL(M)/WD                                               ROUT 98
+      CALL NEWTON(ALPHA,PS,C1(M),C2,KFLAG)                              ROUT100
+   45 A(M,2,2) = ALPHA*AFULL(M)                                         ROUT103
+      Q(M,2,2) = PS*QFULL(M)                                            ROUT104
+```
+
+NEWTON looks for ALPHA with PSI(ALPHA) + C1*ALPHA + C2 = 0. Theorem `rout_box_residual`: for any ALPHA and PS, the values ROUTE stores miss the four-point continuity equation by QFULL*WD*(PS + C1*ALPHA + C2), so an exact root satisfies it exactly (`rout_box_exact`), and there is one root at most when the flow-area curve does not fall (`rout_root_unique`).
+
+What is conserved is not the plain volume. Theorems `rout_run` and `rout_run_conserves`: over any number of steps the quantity that balances against the flows is DIST*(0.55*A_downstream + 0.45*A_upstream), with the flows weighted 0.55 to the new time level.
+
+```fortran
+      D=(PS+C11*ALPHA+C2)/(DPSI(ALPHA)+C11)                             NEWT 37
+      IF (ABS(D).LE.EPSIL) GO TO 20                                     NEWT 38
+```
+
+NEWTON's test is on the step in ALPHA, not on the flow. Theorem `rout_newton_exit`: at the exit the continuity equation is off by QFULL*WD*D*(DPSI + C1), so the same EPSIL allows a larger flow imbalance where the curve is steep or the conduit is large.
+
+```fortran
+      A(M,2,2) = A(M,2,1)                                               ROUT118
+      Q(M,2,2) = Q(M,2,1)                                               ROUT119
+      Q(M,2,2) = QFULL(M)                                               ROUT125
+      A(M,2,2) = AFULL(M)                                               ROUT126
+   65 IF (NPRINT.GE.1) WRITE (6,904)                                    ROUT130
+      Q(M,2,2) = 0.0                                                    ROUT131
+      A(M,2,2)=0.0                                                      ROUT132
+   75 Q(M,2,2) = Q(M,1,2)                                               ROUT134
+      A(M,2,2) = A(M,1,2)                                               ROUT135
+```
+
+When NEWTON reports no convergence, ROUTE stores one of four substitutes: the old downstream values, the full-pipe values, zero, or the new upstream values. None is tested against the continuity equation, and the messages print only when NPRINT is 1 or more. Theorems `rout_keep_old`, `rout_set_full`, `rout_set_zero` and `rout_pass_upstream` give what each one leaves of the equation; only a conduit that was not changing passes for free (`rout_steady_exact`). How often these exits are taken, and how much water they move, has not been measured here.
+
+### 14. The all-blocks C is f2c output, and f2c tests every loop count first
+
+The 65-unit archive's C was made with `f2c -w -E -Nn802 -Nx400`. Without f2c's -onetrip switch a DO loop becomes a test-first `for`, so finding 9 applies to that engine as well: its SFQUAL reads `for (n = 1; n <= i__3; ++n)` at SFQU398.
+
+A census of all 402 DO loops in the 66 Fortran files: 145 have literal or constant bounds, 7 have a data-dependent count with a guard just above, and 250 have a data-dependent count with no guard in the four statements above. That last group is a reading list, not a list of defects. Narrowing it to the SFQU398 pattern, where the routine itself computes the count as X-1, X-Y or X/Y, leaves 18 loops:
+
+| Unit | Count computed as | Set at | Loops |
+|---|---|---|---|
+| GRAPH | MC=NSTEPS/100 | GRAP65 | GRAP71 |
+| OUTPUT | NCURVE=N-1 | OUTP71 | OUTP83 |
+| PLUGS | M=LP-1 | PLUG171 | PLUG56, PLUG64, PLUG99, PLUG114, PLUG122, PLUG157, PLUG172 |
+| SFQUAL | NUSTEP=NTSTEP/NPRINT | SFQU393 | SFQU394 |
+| SFQUAL | ISKIP=NINLTS-1 | SFQU392 | SFQU398 |
+| TPLUGS | ML=LP-1 | TPLU183 | TPLU68, TPLU76, TPLU111, TPLU126, TPLU134, TPLU169, TPLU184 |
+
+`MC=NSTEPS/100` in GRAPH is zero for any run shorter than 100 steps, and `M=LP-1` in PLUGS and TPLUGS is zero when the plug-flow storage holds one plug. Each needs its cards read before anything is claimed.
+
+### 15. The Runoff cards are the same in both archives
+
+The Lean files were written against the Runoff workbench source. The 65-unit archive carries its own copy of the same seven routines. Compared by card number, 1083 non-comment cards: 7 differ, all in FORMAT or continuation text cut at column 72, except SFQU13, a COMMON continuation card that reads CBASTH(160) in the workbench copy and CBASTM(160) in the archive. No executable statement differs, so the Runoff theorems hold for both. SFQU13 should be settled against the listing.
+
 ## What this does not show
 
 - Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.
@@ -209,7 +268,9 @@ The two divisions on RHYD105-106 fail at PCIMP = 0 and PCIMP = 100. Lean defines
 - D**1.6666667 is an unknown non-decreasing function in the theorems, because core Lean has no real powers and this project uses no Mathlib. The results hold for any rating curve of that kind.
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
-- Not modelled: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
+- Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
+- Transport has one stage, the routing equation in ROUTE. The rest of Transport (TRANS, INFIL, QUAL, DWLOAD, FILTH, the shape tables), and all of Storage, Receiving Water and the Executive Block, are not modelled.
+- The Transport stage has no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so stage 10 rests on Lean and Z3 alone.
 - The Fortran is a 2026 transcription of a scanned listing. Two places were compared with the page image for this report (HYDR136-137, SFQU397-400). The rest rests on the earlier transcription work.
 - No 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one.
 
@@ -219,4 +280,4 @@ The two divisions on RHYD105-106 fail at PCIMP = 0 and PCIMP = 100. Lean defines
 
 ## AI use
 
-Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the nine Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files and repaired the four proof steps that failed. Bob is responsible for what is published.
+Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, and added the Transport stage from the 65-unit archive Bob supplied. Bob is responsible for what is published.

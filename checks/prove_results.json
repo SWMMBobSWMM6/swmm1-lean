@@ -1,7 +1,7 @@
 {
- "theorems": 85,
- "checked": 85,
- "passed": 85,
+ "theorems": 97,
+ "checked": 97,
+ "passed": 97,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -36,7 +36,9 @@
   "a full gutter row prints the error message": "refused, as it should be",
   "the stock grows with every dry day": "refused, as it should be",
   "one inlet: Fortran and C read the same records": "refused, as it should be",
-  "Horton does not depend on the start hour": "refused, as it should be"
+  "Horton does not depend on the start hour": "refused, as it should be",
+  "ROUTE's stored values always satisfy the continuity equation": "refused, as it should be",
+  "the pass-upstream substitute conserves": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -466,6 +468,66 @@
    "kind": "exact",
    "ok": true,
    "detail": "NUSTEP = 0..4999"
+  },
+  "rout_box_residual": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any PSI value: unsat; also 200 exact-rational cases through checks/model.py"
+  },
+  "rout_box_exact": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any PSI value: unsat"
+  },
+  "rout_newton_exit": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "rout_root_unique": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any non-decreasing PSI: unsat"
+  },
+  "rout_keep_old": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "rout_set_full": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "rout_set_zero": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "rout_pass_upstream": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "rout_steady_exact": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "box_split": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "rout_run": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step = box_split (z3, all reals); 300 random runs of 0 to 40 steps in exact rationals"
+  },
+  "rout_run_conserves": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "from rout_run by z3"
   }
  }
 }

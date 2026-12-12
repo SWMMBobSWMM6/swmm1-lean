@@ -85,3 +85,15 @@ open Swmm1
 #print axioms tape_sum
 #print axioms printback_agree
 #print axioms printback_one_inlet
+#print axioms rout_box_residual
+#print axioms rout_box_exact
+#print axioms rout_newton_exit
+#print axioms rout_root_unique
+#print axioms rout_keep_old
+#print axioms rout_set_full
+#print axioms rout_set_zero
+#print axioms rout_pass_upstream
+#print axioms rout_steady_exact
+#print axioms box_split
+#print axioms rout_run
+#print axioms rout_run_conserves
