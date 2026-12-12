@@ -60,6 +60,11 @@ must be refused), runs experiments E1 to E10, compares 614 Fortran cards with th
 
 US customary (feet, seconds, cfs, inches per hour on the cards), because the 1971 cards are.
 
+## License
+
+MIT (see `LICENSE`). The 1971 program listing that `engine/src` transcribes and that the two crops
+in `evidence/` come from is a U.S. EPA report (11024 DOC 10/71).
+
 ## AI use
 
 Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson,
