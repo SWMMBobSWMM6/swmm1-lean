@@ -124,3 +124,24 @@ def netOut(wd, o, n): return wd * (n[3] - n[2]) + (1 - wd) * (o[3] - o[2])
 def sumBox(wd, wt, dxdt, o, ls): return sum((box(wd, wt, dxdt, a, b) for a, b in zip([o] + ls, ls)), Fr(0))
 def sumNet(wd, o, ls): return sum((netOut(wd, a, b) for a, b in zip([o] + ls, ls)), Fr(0))
 def lastLvl(o, ls): return ls[-1] if ls else o
+
+# ---- Quality.lean
+def qualMix(c1, cin1, cin2, v1, v2, q11, q12, q21, q22, p3, d1, d2, s):
+    return rdiv(c1 * (v1 * (p3 - d1 - d2) - q21) + cin1 * q11 + cin2 * q12 + d2 * s * (v1 + v2), v2 * (p3 + d1 + d2) + q22)
+def ssStep(pct, t, scour0, dt, ulimit):          # -> (scour, load)
+    bed = scour0 + pct * t * dt
+    base = (1 - pct) * t + rdiv((1 - pct) * bed, dt)
+    if pct * bed > ulimit: return (ulimit, base + rdiv(pct * bed - ulimit, dt))
+    return (pct * bed, base)
+def pct1(c):
+    if c <= 0: return Fr(1)
+    if c <= Fr(59, 100): return 1 - Fr(12471, 10000) * c
+    if c <= 2: return Fr(3527, 10000) - Fr(1501, 10000) * c
+    if c <= 10: return Fr(656, 10000) - Fr(656, 100000) * c
+    return Fr(0)
+def clockStep(m, s): return (s[0] + m - 60, s[1] + 1) if s[0] + m > 60 else (s[0] + m, s[1])
+def clockRun(k0, m, n):
+    s = (k0, 0)
+    for _ in range(n): s = clockStep(m, s)
+    return s
+def qinfil(qinf, w, wsum): return rdiv(qinf * rdiv(w, wsum), Fr(4488, 10))

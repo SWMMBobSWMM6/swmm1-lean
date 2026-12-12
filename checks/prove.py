@@ -304,6 +304,65 @@ for trial in range(200):
     okm &= M.box(wdv, wtv, dxv, o_, M.routCommit(af, qf, a1v, q1v, al, pv)) == qf * wdv * (pv + M.routC1(wdv, wtv, dxv, af, qf) * al + M.routC2(wdv, wtv, dxv, qf, o_, a1v, q1v))
 R["rout_box_residual"]["ok"] &= okm; R["rout_box_residual"]["detail"] += "; also 200 exact-rational cases through checks/model.py"
 
+# ---------------------------------------------------------------- Quality
+c1q, ci1, ci2, v1q, v2q, q11, q12, q21, q22, p3q, d1q, d2q, sq, c2q, dtt = RV("c1 cin1 cin2 v1 v2 q11 q12 q21 q22 p3 d1 d2 s c2 dt")
+def zmix(p3_, d1_, d2_, s_): return (c1q * (v1q * (p3_ - d1_ - d2_) - q21) + ci1 * q11 + ci2 * q12 + d2_ * s_ * (v1q + v2q)) / (v2q * (p3_ + d1_ + d2_) + q22)
+Z("qual_mix_balance", [v2q * (p3q + d1q + d2q) + q22 != 0, c2q == zmix(p3q, d1q, d2q, sq)],
+  p3q * (v2q * c2q - v1q * c1q) == ci1 * q11 + ci2 * q12 - c1q * q21 - c2q * q22 - (d1q + d2q) * (v1q * c1q + v2q * c2q) + d2q * sq * (v1q + v2q))
+Z("qual_mix_conservative", [dtt != 0, v2q * (2 / dtt) + q22 != 0, c2q == zmix(2 / dtt, 0, 0, 0)],
+  v2q * c2q - v1q * c1q == dtt / 2 * (ci1 * q11 + ci2 * q12 - c1q * q21 - c2q * q22))
+Z("qual_mix_nonneg", [c1q >= 0, ci1 >= 0, ci2 >= 0, q11 >= 0, q12 >= 0, v1q >= 0, v2q >= 0, d2q >= 0, sq >= 0, v1q * (p3q - d1q - d2q) - q21 >= 0, v2q * (p3q + d1q + d2q) + q22 > 0], zmix(p3q, d1q, d2q, sq) >= 0)
+tq, qq_ = RV("t q")
+Z("qual_inflow_load", [qq_ != 0], tq / qq_ * qq_ == tq)
+pctv, sc0, ulim = RV("pct scour0 ulimit")
+bed = sc0 + pctv * tq * dtt
+base = (1 - pctv) * tq + (1 - pctv) * bed / dtt
+zscour = If(pctv * bed > ulim, ulim, pctv * bed); zload = If(pctv * bed > ulim, base + (pctv * bed - ulim) / dtt, base)
+Z("ss_conserves", [dtt != 0], zscour - sc0 + zload * dtt == tq * dtt)
+Z("ss_bed_le_cap", [], zscour <= ulim)
+kk, mm, lo_, hi_, cc_ = RV("k m lo hi c")
+Z("dec_piece", [kk >= 0, lo_ <= cc_, cc_ <= hi_], And(mm - kk * hi_ <= mm - kk * cc_, mm - kk * cc_ <= mm - kk * lo_))
+Q = lambda a_, b_: z3.RealVal(a_) / b_
+zp1 = If(cc_ <= 0, 1, If(cc_ <= Q(59, 100), 1 - Q(12471, 10000) * cc_, If(cc_ <= 2, Q(3527, 10000) - Q(1501, 10000) * cc_, If(cc_ <= 10, Q(656, 10000) - Q(656, 100000) * cc_, 0))))
+Z("pct1_range", [], And(zp1 >= 0, zp1 <= 1))
+pop_, dtm = RV("popss dtMin")
+Z("runoff_load_into_transport", [dtm != 0], pop_ / dtm / 60 * (60 * dtm) == pop_)
+Z("transport_tape_units", [], x / 60 * 60 == x)
+okci = all(M.clockRun(k_, m_, n_)[0] + 60 * M.clockRun(k_, m_, n_)[1] == k_ + n_ * m_ and M.clockRun(k_, m_, n_)[0] <= 60 and (k_ + n_ * m_ < 1 or M.clockRun(k_, m_, n_)[0] >= 1)
+           for k_ in range(0, 61, 3) for m_ in range(0, 61) for n_ in range(0, 150))
+reg("clock_invariant", "exact", okci, "start minute 0..60 by 3, minutes per step 0..60, steps 0..149 (192,150 runs)")
+reg("clock_hours", "exact", all(M.clockRun(k_, m_, n_)[1] == (k_ + n_ * m_ - 1) // 60 for k_ in range(0, 61, 3) for m_ in range(0, 61) for n_ in range(0, 150) if k_ + n_ * m_ >= 1), "same runs, those with at least one minute on the clock")
+pI = z3.Int("p")
+Z("clock_lags", [pI >= 1], And((pI - 1) / 60 <= pI / 60, Implies(pI % 60 == 0, (pI - 1) / 60 + 1 == pI / 60)), "all integers")
+reg("clock_frozen", "exact", all(M.clockRun(k_, 0, n_) == (k_, 0) for k_ in range(0, 61) for n_ in range(0, 300)), "start minute 0..60, steps 0..299")
+reg("minutes_under_a_minute", "exact", all(dv // 60 == 0 for dv in range(0, 60)), "DT = 0..59 seconds, the whole range of the theorem")
+qinf_, wsum_, wv, Sv2 = RV("qinf wsum w S")
+zqinf = lambda w_: qinf_ * (w_ / wsum_) / (z3.RealVal(4488) / 10)
+okin = refute([wsum_ != 0], zqinf(wv) + qinf_ * (Sv2 / wsum_) / (z3.RealVal(4488) / 10) == qinf_ * ((wv + Sv2) / wsum_) / (z3.RealVal(4488) / 10))[0]
+okin2 = True
+for trial in range(200):
+    ws_ = [rfr(0, 50) for _ in range(random.randint(0, 30))]; qv_ = rfr(0, 900); W_ = rfr(0.5, 99) if trial % 10 else Fr(0)   # OPINF = 0 too (Lean: x / 0 = 0)
+    okin2 &= M.sumRat([M.qinfil(qv_, w_, W_) for w_ in ws_]) == M.rdiv(qv_ * M.rdiv(M.sumRat(ws_), W_), Fr(4488, 10))
+    if M.sumRat(ws_) != 0: okin2 &= M.sumRat([M.qinfil(qv_, w_, M.sumRat(ws_)) for w_ in ws_]) == qv_ / Fr(4488, 10)
+reg("infil_total", "z3+exact", okin and okin2, "induction step by z3 (all reals with OPINF != 0); 200 random lists of 0 to 30 conduits exactly, OPINF = 0 among them")
+reg("infil_conserves", "z3+exact", okin and okin2 and refute([Sv2 != 0], qinf_ * (Sv2 / Sv2) / (z3.RealVal(4488) / 10) == qinf_ / (z3.RealVal(4488) / 10))[0], "from infil_total by z3; same random lists")
+Z("infil_ulen_cancels", [kk != 0, wsum_ != 0], qinf_ * ((kk * wv) / (kk * wsum_)) / (z3.RealVal(4488) / 10) == zqinf(wv))
+EX["Quality"] = [M.clockRun(0, 5, 12)[1] == 0 and M.clockRun(0, 5, 13)[1] == 1 and M.clockRun(0, 5, 25)[1] == 2,
+                 M.clockRun(0, 60, 1)[1] == 0 and M.clockRun(0, 60, 2)[1] == 1, M.clockRun(2, 5, 11)[1] == 0 and M.clockRun(2, 5, 12)[1] == 1]
+okq = True
+for trial in range(300):
+    a_ = [rfr(0, 9) for _ in range(13)]
+    den = a_[4] * (a_[9] + a_[10] + a_[11]) + a_[8]
+    if den == 0: continue
+    c2_ = M.qualMix(*a_)
+    c1_, i1, i2, v1_, v2_, x11, x12, x21, x22, p3_, e1_, e2_, s_x = a_
+    okq &= p3_ * (v2_ * c2_ - v1_ * c1_) == i1 * x11 + i2 * x12 - c1_ * x21 - c2_ * x22 - (e1_ + e2_) * (v1_ * c1_ + v2_ * c2_) + e2_ * s_x * (v1_ + v2_)
+    pv, tv_, s0_, dv_, ul_ = rfr(0, 1), rfr(0, 5), rfr(0, 40), rfr(0.5, 600), rfr(0, 30)
+    o_s = M.ssStep(pv, tv_, s0_, dv_, ul_)
+    okq &= o_s[0] - s0_ + o_s[1] * dv_ == tv_ * dv_ and o_s[0] <= ul_
+okq &= all(0 <= M.pct1(Fr(i, 100)) <= 1 for i in range(-300, 1500))
+R["qual_mix_balance"]["ok"] &= okq; R["qual_mix_balance"]["detail"] += "; QUAL, the solids step and PCT1 also run 300 times in exact rationals through checks/model.py"
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -322,6 +381,9 @@ ctrl("one inlet: Fortran and C read the same records", M.printbackF(6, 1) == M.p
 ctrl("Horton does not depend on the start hour", refute([E(dec * t + dec * t0) == E(dec * t) * E(dec * t0), E(dec * (t + t0)) == E(dec * t + dec * t0), E(dec * t) != 0, E(dec * t0) != 0, dec * (t + t0) < 60, dec * t < 60], zh(t + t0) == zh(t))[0])
 ctrl("ROUTE's stored values always satisfy the continuity equation", refute([qfull_ != 0, wd_ != 0], zbox(O, NEWL) == 0)[0])
 ctrl("the pass-upstream substitute conserves", refute([], zbox(O, (a1n_, a1n_, q1n_, q1n_)) == 0)[0])
+ctrl("the clip at QUAL142 never acts", refute([c1q >= 0, ci1 >= 0, ci2 >= 0, q11 >= 0, q12 >= 0, q21 >= 0, v1q >= 0, v2q >= 0, d2q >= 0, sq >= 0, d1q >= 0, p3q > 0, v2q * (p3q + d1q + d2q) + q22 > 0], zmix(p3q, d1q, d2q, sq) >= 0)[0])
+ctrl("the Transport hour turns after 60 minutes", M.clockRun(0, 5, 12)[1] == 1)
+ctrl("the solids step conserves even with DT = 0", refute([], zscour - sc0 + zload * dtt == tq * dtt)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

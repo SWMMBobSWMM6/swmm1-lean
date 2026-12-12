@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 97 | checked: 97 | passed: 97
-by method: {'exact': 24, 'z3': 60, 'z3+exact': 8, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Loops': (7, 7), 'Rain': (6, 6), 'Sfqual': (2, 2), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 14 of 14
+theorems in Lean files: 115 | checked: 115 | passed: 115
+by method: {'exact': 28, 'z3': 72, 'z3+exact': 10, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Loops': (7, 7), 'Quality': (3, 3), 'Rain': (6, 6), 'Sfqual': (2, 2), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 17 of 17
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -23,10 +23,10 @@ WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not 
 GUTT: compared 100 | same meaning 100 | structural rewrite 0 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 22
 SFQU: compared 273 | same meaning 261 | structural rewrite 8 | unresolved 4 | not compared (I/O, FORMAT, CONTINUE...) 102
 DO loops: 58 {'dimension constant': 27, 'literal': 5, 'data dependent': 26}
-Runoff cards compared: 1083 | differing: 7 | of those, executable statements or declarations: 0
+Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (13 jobs).
-Lean: build passed; 97 theorems, axioms listed in checks/axioms.txt
+Build completed successfully (14 jobs).
+Lean: build passed; 115 theorems, axioms listed in checks/axioms.txt
 All checks passed.

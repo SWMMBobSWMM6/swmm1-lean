@@ -1,7 +1,7 @@
 {
- "theorems": 97,
- "checked": 97,
- "passed": 97,
+ "theorems": 115,
+ "checked": 115,
+ "passed": 115,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -9,6 +9,10 @@
   "Loops": {
    "evaluated": 7,
    "in_lean": 7
+  },
+  "Quality": {
+   "evaluated": 3,
+   "in_lean": 3
   },
   "Rain": {
    "evaluated": 6,
@@ -38,7 +42,10 @@
   "one inlet: Fortran and C read the same records": "refused, as it should be",
   "Horton does not depend on the start hour": "refused, as it should be",
   "ROUTE's stored values always satisfy the continuity equation": "refused, as it should be",
-  "the pass-upstream substitute conserves": "refused, as it should be"
+  "the pass-upstream substitute conserves": "refused, as it should be",
+  "the clip at QUAL142 never acts": "refused, as it should be",
+  "the Transport hour turns after 60 minutes": "refused, as it should be",
+  "the solids step conserves even with DT = 0": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -528,6 +535,96 @@
    "kind": "z3+exact",
    "ok": true,
    "detail": "from rout_run by z3"
+  },
+  "qual_mix_balance": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; QUAL, the solids step and PCT1 also run 300 times in exact rationals through checks/model.py"
+  },
+  "qual_mix_conservative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "qual_mix_nonneg": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "qual_inflow_load": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ss_conserves": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ss_bed_le_cap": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dec_piece": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "pct1_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "runoff_load_into_transport": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "transport_tape_units": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "clock_invariant": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "start minute 0..60 by 3, minutes per step 0..60, steps 0..149 (192,150 runs)"
+  },
+  "clock_hours": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "same runs, those with at least one minute on the clock"
+  },
+  "clock_lags": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all integers: unsat"
+  },
+  "clock_frozen": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "start minute 0..60, steps 0..299"
+  },
+  "minutes_under_a_minute": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "DT = 0..59 seconds, the whole range of the theorem"
+  },
+  "infil_total": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3 (all reals with OPINF != 0); 200 random lists of 0 to 30 conduits exactly, OPINF = 0 among them"
+  },
+  "infil_conserves": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "from infil_total by z3; same random lists"
+  },
+  "infil_ulen_cancels": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
   }
  }
 }

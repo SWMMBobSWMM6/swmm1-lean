@@ -25,9 +25,9 @@ book = e5["runs"]["book"]; hc = e7["horton_clock"]; x380, x390, x391 = e6["exits
 neg = e4["first_negative_rows"][0]; one = e10["one_inlet"]
 
 h1("SWMM 1 (1971) in Lean 4: findings")
-p("Robert E. Dickinson and Claude (Anthropic). Version 0.3, 12 December 2026. US customary units, as on the 1971 cards.")
+p("Robert E. Dickinson and Claude (Anthropic). Version 0.4, 12 December 2026. US customary units, as on the 1971 cards.")
 h2("Where this stands")
-p("Ten stages are done: %d theorems in ten Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; the tenth starts the Transport Block with the routing equation in ROUTE. "
+p("Eleven stages are done: %d theorems in eleven Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block: the routing equation in ROUTE, then quality routing, load units, the clock and infiltration. "
   "Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (%s); `checks/axioms.txt` lists them theorem by theorem." % (P["theorems"], ", ".join(ax_names)))
 p("Every theorem statement was also checked a second way, written before Lean was available. Z3 (an SMT solver) proved %d of them over all real or integer values, sympy reduced %d to zero symbolically, "
   "and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. Twelve deliberately false versions were fed to the same machinery and all twelve were refused. "
@@ -45,7 +45,7 @@ p("A structural rewrite is a GO TO that became `continue`, `break` or an if/else
 p("The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of %d DO loops, %d have fixed bounds and %d depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9."
   % (len(D["loops"]), D["summary"].get("literal", 0) + D["summary"].get("dimension constant", 0), D["summary"].get("data dependent", 0)))
 
-h2("The ten stages")
+h2("The eleven stages")
 table(["Stage", "Lean file", "Cards", "What is proved", "Engine check"], [
  ["1", "Loops", "HYDR 91-96", "The run is ((NSTEP-1)/M + 1)*M steps long, M = (NSTEP+99)/100. Never short, overshoot less than M, exact up to 100 steps.", "NSTEP 101, 250, 350 ran %d, %d, %d steps" % (e1["runs"]["101"]["engine"], e1["runs"]["250"]["engine"], e1["runs"]["350"]["engine"])],
  ["2", "Tributary", "RHYD112-131", "A subarea aimed at a full gutter falls through to the inlet with no message. The message needs both rows full.", "11 subareas on one gutter: no message, the gutter receives 10"],
@@ -57,6 +57,7 @@ table(["Stage", "Lean file", "Cards", "What is proved", "Engine check"], [
  ["8", "Rain", "WSHE 24, 32", "When DELT divides the cell width every cell is read the same number of times and the storm keeps its duration.", "30-min storm credited 30, 30, 28, 28, 32 min at DELT 1, 5, 4, 7, 8 min"],
  ["9", "Sfqual", "SFQU 35-93, 215-306, 392-400", "The dust-and-dirt stock is a step function with a ceiling; a step never removes more than the stock; the tape holds a rate; one loop differs between Fortran and C.", "Dry days 8 to 13 print the same quality tables; day 14 differs"],
  ["10", "Transport", "ROUT 37, 80-136; NEWT 31-56", "What ROUTE stores satisfies the four-point continuity equation exactly at a root of NEWTON's equation; the residual at NEWTON's exit and at each of the four give-up exits; one root at most; what a conduit conserves over a run.", "None yet: the 65-unit C needs the f2c runtime, which this session does not have"],
+ ["11", "Quality", "QUAL 39-142; TRAN325-346, 457; INFI105-123", "The mixing equation is the trapezoid mass balance of a mixed volume; when its clip can act; solids are conserved between bed and flow; pounds survive the trip from Runoff; the hour turns one step late; infiltration shares add to the whole and ULEN cancels.", "None yet, as for stage 10"],
 ], [800, 1100, 1500, 3560, 2400])
 
 h1("Findings register")
@@ -162,6 +163,33 @@ rc = ALLB["runoff_cards"]
 p("The Lean files were written against the Runoff workbench source. The 65-unit archive carries its own copy of the same seven routines. Compared by card number, %d non-comment cards: %d differ, all in FORMAT or continuation text cut at column 72, except SFQU13, a COMMON continuation card that reads CBASTH(160) in the workbench copy and CBASTM(160) in the archive. No executable statement differs, so the Runoff theorems hold for both. SFQU13 should be settled against the listing."
   % (rc["total"], len(rc["differing"])))
 
+h2("16. Transport quality: the mixing equation is a trapezoid mass balance, with one clip")
+code("      P3=2./DT                                                          QUAL 39\n      CPOLL(M,2,2,IP)=(CPOLL(M,2,1,IP)*(VOL1*(P3-D1-D2)-Q(M,2,1))+      QUAL139\n     1CPOLL(M,1,1,IP)*Q(M,1,1)+CPOLL(M,1,2,IP)*Q(M,1,2)+D2*S*(VOL1      QUAL140\n     2+VOL2))/(VOL2*(P3+D1+D2)+Q(M,2,2))                                QUAL141\n      IF(CPOLL(M,2,2,IP).LE.0.0) CPOLL(M,2,2,IP) =0.0                   QUAL142")
+p("Theorem `qual_mix_balance`: QUAL139-141 is exactly the mass balance of a completely mixed volume averaged over the old and new time levels. With no decay the stored mass changes by DT/2 times the old plus new net loads (`qual_mix_conservative`), so a conservative pollutant is conserved to the last digit.")
+p("The clip at QUAL142 is the one place mass can be made. Theorem `qual_mix_nonneg`: it cannot act while Q(M,2,1) is no more than VOL1*(2/DT - D1 - D2), that is, while half a step of outflow does not exceed the stored volume. Above that the unclipped value can go negative and the card replaces it with zero.")
+p("Two skips sit above it: QUAL135 leaves the inflow concentration alone when Q(M,1,2) is 0.0001 cfs or less, and QUAL138 leaves the outflow concentration alone when Q(M,2,2) is 0.0001 or less. Loads that arrive in those steps are not booked. These are stated here from the cards, not proved.")
+
+h2("17. Solids: the bed and the flow share the load exactly")
+code("      SCOUR(M)=SCOUR(M)+PCT2*(TOTAL1+TOTAL2+TOTAL3)*DT                  QUAL105\n      TOTAL4=(1.-PCT2)*(TOTAL1+TOTAL2+TOTAL3)+(1.-PCT1)*SCOUR(M)/DT     QUAL106\n      CPOLL(M,1,2,2)=TOTAL4/QI(M)                                       QUAL107\n      SCOUR(M)=PCT1*SCOUR(M)                                            QUAL108\n  300 CPOLL(M,1,2,2)=((SCOUR(M)-ULIMIT)/QI(M))/DT + CPOLL(M,1,2,2)      QUAL113\n      SCOUR(M)=ULIMIT                                                   QUAL114")
+p("Theorem `ss_conserves`: the change in the bed plus the load passed on equals the load that came in, with or without the cap at ULIMIT. `ss_bed_le_cap`: the bed never exceeds ULIMIT. `pct1_range`: the deposited fraction PCT1 of QUAL 99-103 lies between 0 and 1 for every CRITD, so the bed cannot go negative. Note that QUAL106 resuspends from the bed that already includes this step's deposit.")
+
+h2("18. Pounds survive the trip from Runoff to Transport")
+code("  440 SS(J)=POPSS(J) /DT                                                SFQU297\n   68 PLUTO(ND,NJ)=PLUTO(ND,NJ)/60.                                     TRAN346\n 6620 OUTTAP(J,JJ)=CPOLL(M,2,2,JJ-1) * QO(M)*60.                        TRAN457")
+p("Runoff writes pounds per minute (its DT is in minutes). Transport divides by 60 at TRAN346 to work in pounds per second, and multiplies by 60 at TRAN457 for its own tape. Theorems `runoff_load_into_transport` and `transport_tape_units`: over a Runoff step the rate carries exactly the pounds Runoff removed, and Transport's tape is back in pounds per minute. So in the listing the divide-by-60 is present. This bears on the earlier observation that the printed August 1971 Transport run looked as if it lacked one: if that run lacks it, it was not made with these cards.")
+
+h2("19. The Transport clock turns the hour one step late")
+code("      KMINS=KMINS+INT(DT)/60                                            TRAN325\n      IF(KMINS.GT.60) KHOUR=KHOUR+1                                     TRAN326\n      IF(KMINS.GT.60) KMINS=KMINS-60                                    TRAN327")
+p("KHOUR picks the hourly dry-weather factors (TRAN379-382). The test is .GT.60, so KMINS has to pass 60 before the hour turns. Theorem `clock_hours`: with p minutes on the clock the hour has turned (p - 1)/60 times, not p/60. Starting on the hour with 5-minute steps it turns at step 13 instead of step 12; with hourly steps at step 2 (kernel-checked examples). `clock_lags`: the clock is never ahead, and it is an hour behind exactly when a step lands on the top of an hour. A start minute that keeps the steps off the hour, such as minute 2 with 5-minute steps, turns on time.")
+p("INT(DT)/60 is integer division. Theorem `clock_frozen`: with DT under 60 seconds it is zero and the hour never turns, so one set of hourly factors serves the whole run. A DT that is not a whole number of minutes loses its odd seconds every step.")
+
+h2("20. Infiltration: the shares add up, and ULEN changes nothing")
+code("      IF(ULEN.LE.0.0)ULEN=6.0                                           INFI105\n      ATERM=SQRT(4.0*3.1416)/ULEN                                       INFI106\n      OPINF=ATERM*SQRT(AFULL(M))*DIST(M)+OPINF                          INFI112\n      OPNFIL=ATERM*SQRT(AFULL(M))*DIST(M)                               INFI121\n      OP=OPNFIL/OPINF                                                   INFI122\n      QINFIL(M)=QINF*OP/448.8                                           INFI123")
+p("Theorem `infil_conserves`: the conduits together receive exactly QINF/448.8 cfs. Theorem `infil_ulen_cancels`: ATERM multiplies each conduit's weight and their sum alike, so it drops out of OP. ULEN, the joint length read at INFI 23 and given a default of 6 ft at INFI105, is used nowhere else: it has no effect on any result.")
+
+h2("21. The dissolved-oxygen branch cannot be reached")
+code("      COMMON A(160,2,2) ,Q(160,2,2) , CPOLL(160,2,2,3), QMAX(160),      QUAL 12\n      GO TO(210,220,240,230),IP                                         QUAL 79\n      CALL QUAL(DUMY2,DUMY3,0.0,DUMY5)                                  TRAN448")
+p("QUAL carries a fourth branch, label 230, with the reaeration constants for dissolved oxygen. It runs only for IP = 4, but CPOLL and PLUTO hold three pollutants, and TRANS passes 0.0 for the fourth load. A run with NPOLL = 4 would write past the arrays. This is read from the cards; there is no theorem.")
+
 h1("What this does not show")
 bullets([
  "Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.",
@@ -170,8 +198,8 @@ bullets([
  "Newton convergence in WSHED and GUTTER is measured, not proved: %s WSHED exits with no convergence message on six decks is evidence about those decks only." % format(e4["newton_exits"], ","),
  "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
  "Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.",
- "Transport has one stage, the routing equation in ROUTE. The rest of Transport (TRANS, INFIL, QUAL, DWLOAD, FILTH, the shape tables), and all of Storage, Receiving Water and the Executive Block, are not modelled.",
- "The Transport stage has no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so stage 10 rests on Lean and Z3 alone.",
+ "Transport has two stages. Not modelled there: the element sequencing and surcharge logic in TRANS, DWLOAD, FILTH, the shape tables behind PSI, the melt index in INFIL. Storage, Receiving Water and the Executive Block are not modelled at all.",
+ "The Transport stages have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so stages 10 and 11 rest on Lean and Z3 alone. How often ROUTE's give-up exits or QUAL's clip act in a real run is not known from this work.",
  "The Fortran is a 2026 transcription of a scanned listing. Two places were compared with the page image for this report (HYDR136-137, SFQU397-400). The rest rests on the earlier transcription work.",
  "No 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one.",
 ])
@@ -181,7 +209,7 @@ p("`sh run_checks.sh` reruns everything in this report: the engine builds, the s
 h1("AI use")
 p("Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. "
   "Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. "
-  "Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, and added the Transport stage from the 65-unit archive Bob supplied. Bob is responsible for what is published.")
+  "Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, and added the two Transport stages from the 65-unit archive Bob supplied. Bob is responsible for what is published.")
 
 def md():
     out = []

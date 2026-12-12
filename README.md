@@ -2,11 +2,12 @@
 
 Theorems about EPA SWMM Version 1 (October 1971, report 11024 DOC 10/71, Volume IV program
 listing): the Runoff Block (stages 1 to 9, Fortran cards and the C translation in
-`swmm1-runoff-engine`) and the start of the Transport Block (stage 10, the routing equation).
+`swmm1-runoff-engine`) and the Transport Block (stage 10, the routing equation; stage 11, quality
+routing, load units, the clock and infiltration).
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 12 December 2026: all ten files compile under Lean 4.24.0.** 97 theorems, no `sorry`,
+**Status, 12 December 2026: all eleven files compile under Lean 4.24.0.** 115 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -25,7 +26,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Rain.lean` | Stage 8. Reading the hyetograph (WSHE 24, 32) |
 | `Swmm1/Sfqual.lean` | Stage 9. Dust-and-dirt stock, washoff cap, tape, and the SFQU398 loop |
 | `Swmm1/Transport.lean` | Stage 10. Transport: the four-point continuity equation in ROUTE (ROUT 80-136) |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 97 theorems, and its output |
+| `Swmm1/Quality.lean` | Stage 11. Transport: QUAL mixing and solids, load units, the clock, INFIL shares |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 115 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -45,7 +47,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 97 statements without Lean (14 false controls
+It builds four engines from `engine/c`, checks all 115 statements without Lean (17 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.
