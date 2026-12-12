@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Check every theorem STATEMENT of Swmm1/*.lean with a prover other than Lean.
+
+This is a check that does not depend on Lean. (The first version of the project was written in a
+session without Lean, and this script was then the only check; the files have since compiled under
+Lean 4.24.0.) For each theorem it either
+
+  z3     asks the Z3 SMT solver to refute the statement over ALL real (or integer) values and gets
+         "unsat" (no counterexample exists). Unknown functions (g, V, E) are uninterpreted in Z3,
+         with exactly the hypotheses the Lean statement gives them.
+  sympy  reduces the difference of the two sides to 0 symbolically.
+  exact  evaluates the statement in exact rational/integer arithmetic over a stated finite range
+         (used for statements about lists and loops, which Z3 does not do by itself), and for
+         statements proved by induction also proves the induction step with z3.
+
+It then compares the set of names checked with the set of `theorem` names in the Lean files and
+fails if they differ. The statements here are re-typed by hand from the Lean; Lean proves its own.
+"""
+import itertools, json, pathlib, random, re, sys, time
+from fractions import Fraction as Fr
+import sympy as sp
+import z3
+import model as M
+
+HERE = pathlib.Path(__file__).parent
+R = {}          # name -> dict(kind, ok, detail)
+
+def reg(name, kind, ok, detail=""):
+    assert name not in R, name
+    R[name] = dict(kind=kind, ok=bool(ok), detail=detail)
+
+def refute(hyps, concl, timeout=60000):
+    s = z3.Solver(); s.set("timeout", timeout)
+    for h in hyps: s.add(h)
+    s.add(z3.Not(concl))
+    r = s.check()
+    return r == z3.unsat, str(r)
+
+def Z(name, hyps, concl, note="all reals"):
+    ok, r = refute(hyps, concl)
+    reg(name, "z3", ok, "%s: %s" % (note, r))
+
+def RV(names): return z3.Reals(names)
+If, And, Or, Not, Implies = z3.If, z3.And, z3.Or, z3.Not, z3.Implies
+
+# ---------------------------------------------------------------- Loops
+rng = range(0, 41)
+reg("trips_agree", "exact", all(M.tripsF66(a, b, s) == M.tripsC(a, b, s) for a in rng for b in rng for s in rng if a <= b), "a,b,s in 0..40 (68,921 triples, those with a<=b)")
+reg("trips_differ", "exact", all(M.tripsF66(a, b, s) == 1 and M.tripsC(a, b, s) == 0 for a in rng for b in rng for s in rng if b < a), "a,b,s in 0..40, those with b<a")
+n = z3.Int("n")
+Z("blockM_pos", [n >= 1], (n + 99) / 100 >= 1, "all integers")
+N = 200000
+reg("steps_F_eq_C", "exact", all(M.stepsF(k) == M.stepsC(k) for k in range(1, N + 1)), "NSTEP = 1..200,000")
+reg("stepsC_eq", "exact", all(M.stepsC(k) == ((k - 1) // M.blockM(k) + 1) * M.blockM(k) for k in range(1, N + 1)), "NSTEP = 1..200,000")
+n, Mm, q, r, p = z3.Ints("n M q r p")
+ok1, _ = refute([n >= 1, Mm >= 1, p + r == n - 1, r >= 0, r < Mm], And(n <= p + Mm, p + Mm < n + Mm))   # p = M*q
+ok2 = all(k <= ((k - 1) // m + 1) * m < k + m for k in range(1, 801) for m in range(1, 801))
+reg("block_bounds", "z3+exact", ok1 and ok2, "z3 on the division identity n-1 = M*q + r (all integers); also n,M = 1..800 exhaustively")
+reg("steps_bounds", "exact", all(k <= M.stepsC(k) < k + M.blockM(k) for k in range(1, N + 1)), "NSTEP = 1..200,000")
+reg("steps_exact_small", "exact", all(M.stepsC(k) == k for k in range(1, 101)), "NSTEP = 1..100, the whole range of the theorem")
+EX = {"Loops": [M.stepsC(101) == 102, M.stepsC(250) == 252, M.stepsC(350) == 352, M.stepsF(101) == 102,
+                M.stepsC(100) == 100, M.stepsC(1000) == 1000, M.stepsC(1002) == 1012]}
+
+# ---------------------------------------------------------------- Tributary
+rows = [list(t) for L in range(0, 6) for t in itertools.product((0, 1, 2), repeat=L)]
+full = lambda row: all(s > 0 for s in row)
+free = lambda row: any(s == 0 for s in row)
+reg("place_full", "exact", all(M.place(7, row) is None for row in rows if full(row)), "all rows of length 0..5 over {0,1,2} (364 rows)")
+reg("place_free", "exact", all(M.place(7, row) is not None for row in rows if free(row)), "same rows")
+pairs = [(g, i) for g in rows for i in rows]
+reg("wire_fallthrough", "exact", all(M.wire(ng, 7, g, i) == M.INLET for g, i in pairs if full(g) and free(i) for ng in (0, 1, 3)), "all pairs of such rows (132,496), NGOTO in {0,1,3}")
+reg("wire_error", "exact", all(M.wire(ng, 7, g, i) == M.ERROR for g, i in pairs if full(g) and full(i) for ng in (0, 1, 3)), "same")
+reg("wire_no_error", "exact", all(M.wire(ng, 7, g, i) != M.ERROR for g, i in pairs if free(i) for ng in (0, 1, 3)), "same")
+reg("wire_gutter", "exact", all(M.wire(ng, 7, g, i) == M.GUTTER for g, i in pairs if free(g) for ng in (1, 3)), "same, NGOTO in {1,3}")
+EX["Tributary"] = [M.feed(list(range(1, 22)), [0] * 10, [0] * 10) == [M.GUTTER] * 10 + [M.INLET] * 10 + [M.ERROR]]
+
+# ---------------------------------------------------------------- Wshed (z3 terms)
+def z285(d, ri, rl, dt): return (d + (ri - rl) * dt, z3.RealVal(0), rl)
+def z280(d, ri, rl, dt, war, de):
+    w = (ri - rl) * war - (d + de - d) * war / dt
+    a = z285(d, ri, rl, dt)
+    return tuple(If(w > 0, x, y) for x, y in zip((d + de, w, rl), a))
+def z220(d, s, ri, rl, dt, war, de):
+    a, b = z285(d, ri, rl, dt), z280(d, ri, rl, dt, war, de)
+    return tuple(If((ri - rl) * dt + d <= s, x, y) for x, y in zip(a, b))
+def z215(d, s, ri, rl, dt, war, de):
+    a = z220(d, s, ri, rl, dt, war, de)
+    b = (z3.RealVal(0), z3.RealVal(0), ri + d / dt)
+    return tuple(If((ri - rl) * dt + d > 0, x, y) for x, y in zip(a, b))
+def zbal(d, war, ri, dt, o): return war * (o[0] - d) + o[1] * dt == (ri - o[2]) * dt * war
+d, s, ri, rl, dt, war, de = RV("d s ri rloss delt war del")
+Z("at285_balance", [], zbal(d, war, ri, dt, z285(d, ri, rl, dt)))
+Z("at280_balance", [dt != 0], zbal(d, war, ri, dt, z280(d, ri, rl, dt, war, de)))
+Z("at220_balance", [dt != 0], zbal(d, war, ri, dt, z220(d, s, ri, rl, dt, war, de)))
+Z("at215_balance", [dt != 0], zbal(d, war, ri, dt, z215(d, s, ri, rl, dt, war, de)))
+Z("at285_wflo", [], z285(d, ri, rl, dt)[1] == 0)
+Z("at280_wflo_nonneg", [], z280(d, ri, rl, dt, war, de)[1] >= 0, "all reals (delt = 0 included: z3 leaves x/0 unconstrained)")
+Z("at220_wflo_nonneg", [], z220(d, s, ri, rl, dt, war, de)[1] >= 0)
+Z("at215_wflo_nonneg", [], z215(d, s, ri, rl, dt, war, de)[1] >= 0)
+Z("at285_rloss", [], z285(d, ri, rl, dt)[2] == rl)
+Z("at280_rloss", [], z280(d, ri, rl, dt, war, de)[2] == rl)
+Z("at220_rloss", [], z220(d, s, ri, rl, dt, war, de)[2] == rl)
+Z("at215_loss_limited", [dt > 0], z215(d, s, ri, rl, dt, war, de)[2] <= rl)
+Z("at215_depth_nonneg_no_newton", [(ri - rl) * dt + d <= s], z215(d, s, ri, rl, dt, war, de)[0] >= 0)
+Z("at280_depth", [(ri - rl) * war - (d + de - d) * war / dt > 0], z280(d, ri, rl, dt, war, de)[0] == d + de)
+a, pp, zz = RV("a p z")
+Z("war_tile", [], a * pp / 10000 * (100 - zz) + a * (100 - pp) / 100 + a * pp / 10000 * zz == a)
+x, y, aa, bb = RV("x y a b")
+zaif = lambda e, n_, z_, p_: If(e < 0, n_, If(e == 0, z_, p_))
+Z("aif_two_way", [], zaif(aa - bb, x, x, y) == If(aa <= bb, x, y))
+
+# ---------------------------------------------------------------- Newton
+zclip = lambda v: If(v < 0, 0, v)
+Z("clip0_nonneg", [], zclip(x) >= 0)
+Z("clip0_mono", [x <= y], zclip(x) <= zclip(y))
+g = z3.Function("g", z3.RealSort(), z3.RealSort())
+wcon, qq, A, B, rr = RV("wcon q a b r")
+def zF(delr): return delr - dt * (wcon * g(zclip(d - s + delr / 2)) + qq)
+def mono(u, v):   # the instances of "g does not decrease" that the proof needs
+    xu, xv = zclip(d - s + u / 2), zclip(d - s + v / 2)
+    return [Implies(xu <= xv, g(xu) <= g(xv)), Implies(xv <= xu, g(xv) <= g(xu))]
+Z("wF_strict_mono", mono(A, B) + [wcon <= 0, dt >= 0, A < B], zF(A) < zF(B), "all reals, g any non-decreasing function")
+Z("wF_root_unique", mono(A, B) + [wcon <= 0, dt >= 0, zF(A) == 0, zF(B) == 0], A == B, "all reals, g any non-decreasing function")
+Z("wF_at_supply", [g(zclip(d - s + qq * dt / 2)) >= 0, wcon <= 0, dt >= 0], zF(qq * dt) >= 0, "all reals, g any non-negative function")
+Z("root_le_supply", mono(rr, qq * dt) + [g(zclip(d - s + qq * dt / 2)) >= 0, wcon <= 0, dt >= 0, zF(rr) == 0], rr <= qq * dt, "all reals, g non-decreasing and non-negative")
+Z("root_when_clipped", [g(0) == 0, d - s + rr / 2 <= 0, zF(rr) == 0], rr == qq * dt, "all reals, g(0) = 0")
+Z("root_negative_depth", mono(rr, -d) + [wcon <= 0, dt >= 0, zF(-d) > 0, zF(rr) == 0], d + rr < 0, "all reals, g any non-decreasing function")
+Z("root_nonneg_depth", mono(rr, -d) + [wcon <= 0, dt >= 0, zF(-d) <= 0, zF(rr) == 0], d + rr >= 0, "all reals, g any non-decreasing function")
+p53 = z3.Function("p53", z3.RealSort(), z3.RealSort()); p23 = z3.Function("p23", z3.RealSort(), z3.RealSort())
+F0 = 0 - dt * (wcon * p53(zclip(d - s + z3.RealVal(1) / 2 * 0)) + qq)
+D0 = 1 - dt * (z3.RealVal(83333333) / 100000000 * wcon * p23(zclip(d - s + z3.RealVal(1) / 2 * 0)))
+Z("pass1_dry", [p53(0) == 0, p23(0) == 0, d <= s], 0 - F0 / D0 == qq * dt, "all reals, any power functions with value 0 at 0")
+Z("planeImperv_balance", [dt != 0], zbal(d, war, ri, dt, z220(d, s, ri, z3.RealVal(0), dt, war, de)), "all reals, for every Newton result")
+Z("planePerv_balance", [dt != 0], zbal(d, war, ri, dt, z215(d, s, ri, rl, dt, war, de)), "all reals, for every Newton result")
+
+# ---------------------------------------------------------------- Ledger
+d1, d2, d3 = RV("d1 d2 d3")
+zw1 = a * pp / 10000 * (100 - zz); zw2 = a * (100 - pp) / 100; zw3 = a * pp / 10000 * zz
+zPr = lambda u, v: u * a * pp / 10000 * (100 - zz) + v * (100 - pp) / 100
+zTr = lambda u, v, w_: u * zw1 + v * zw2 + w_ * zw3
+Z("sumst_defect", [], zTr(d1, d2, d3) - zPr(d1, d2) == d2 * (100 - pp) / 100 * (a - 1) + d3 * zw3)
+Z("sumst_plane1_ok", [], zPr(d1, 0) == zTr(d1, 0, 0))
+ok = True
+for perv in (True, False):
+    o = (z215 if perv else z220)(d, s, ri, rl, dt, war, de)
+    ok &= refute([dt != 0], zbal(d, war, ri, dt, o))[0]
+reg("planeOut_balance", "z3", ok, "all reals, both kinds of plane")
+sr, si, so = RV("sumr sumi sumoff")
+ok = True
+for perv in (True, False):
+    o = (z215 if perv else z220)(d, s, ri, rl, dt, war, de)
+    after = (sr + ri * dt * war) - (si + o[2] * dt * war) - (so + o[1] * dt) - war * o[0]
+    ok &= refute([dt != 0], after == sr - si - so - war * d)[0]
+reg("step_conserves", "z3", ok, "all reals, both kinds of plane, every Newton result")
+random.seed(1971)
+def rfr(lo, hi, den=1000): return Fr(random.randint(int(lo * den), int(hi * den)), den)
+okrun, nruns = True, 0
+for trial in range(400):
+    perv = trial % 2 == 0
+    s_, dt_, war_ = rfr(0, 0.02), rfr(0.1, 600), rfr(1, 5000)
+    L0 = (rfr(0, 0.05), rfr(0, 9), rfr(0, 9), rfr(0, 9)) if trial % 4 < 2 else (Fr(0),) * 4
+    L = L0
+    for k in range(60):
+        L = M.stepLedger(perv, s_, dt_, war_, L, (rfr(0, 0.0001, 10**7), rfr(0, 0.0001, 10**7), rfr(-0.02, 0.02, 10**5)))
+    okrun &= M.unaccounted(war_, L) == M.unaccounted(war_, L0); nruns += 1
+reg("run_conserves", "z3+exact", ok and okrun, "induction step = step_conserves (z3, all reals); plus %d random 60-step runs in exact rationals, difference exactly 0" % nruns)
+reg("run_from_dry", "z3+exact", ok and okrun, "same runs; half of them start dry with empty totals")
+stT, stP = RV("stTrue stPrinted")
+Z("error_is_defect", [sr != 0, sr - si - so == stT], (sr - si - so - stP) * 100 / sr * (sr / 100) == stT - stP)
+
+# ---------------------------------------------------------------- Gutter
+V = z3.Function("V", z3.RealSort(), z3.RealSort())
+g0, qsur, qin, dtr, dele, flow, flow0, flow1, Fv, dfull = RV("g0 qsur qin dtrial del flow flow0 flow1 F dfull")
+zres = lambda o: qin * dt + qsur - o[1] * dt - (V(o[0]) - V(g0)) - o[2]
+Z("at391_exact", [], zres((g0, qin, qsur)) == 0, "all reals, any volume function V")
+fl = (flow0 + flow1) / 2
+Z("at390_residual", [], zres((dfull, flow1, qsur + (qin - fl) * dt)) == -(V(dfull) - V(g0)) - (flow1 - flow0) * dt / 2, "all reals, any volume function V")
+Z("at390_pinned_exact", [g0 == dfull], zres((dfull, flow1, qsur + (qin - (flow1 + flow1) / 2) * dt)) == 0, "all reals, any volume function V")
+Z("at380_residual", [Fv == (V(g0 + dtr) - V(g0)) + dt * (flow - qin) - qsur], zres((g0 + dele, flow, z3.RealVal(0))) == -Fv - (V(g0 + dele) - V(g0 + dtr)), "all reals, any volume function V")
+L_, s_, b_, g0s, qsurs, qins, dts, dtrs, flows, dfl, xs, ys = sp.symbols("L s b g0 qsur qin delt dtrial flow dflow1 x y")
+sA = lambda dd: sp.Rational(1, 2) * s_ * dd * dd + b_ * dd
+sV = lambda dd: L_ * sA(dd)
+sDELV = lambda d0_, dd: L_ * dd * (s_ * (d0_ + dd / 2) + b_)
+sDDELV = lambda d1_: L_ * (s_ * d1_ + b_)
+reg("trapDELV_exact", "sympy", sp.expand(sDELV(g0s, xs) - (sV(g0s + xs) - sV(g0s))) == 0, "polynomial identity, expands to 0")
+reg("trapDDELV_exact", "sympy", sp.expand(sDELV(g0s, ys) - sDELV(g0s, xs) - (sDDELV(g0s + xs) * (ys - xs) + L_ * s_ / 2 * (ys - xs) ** 2)) == 0, "polynomial identity, expands to 0")
+sF = sDELV(g0s, dtrs) + dts * (flows - qins) - qsurs
+sDF = sDDELV(g0s + dtrs) + dts * dfl
+sdel = dtrs - sF / sDF
+sres = qins * dts + qsurs - flows * dts - (sV(g0s + sdel) - sV(g0s)) - 0
+reg("trap380_residual", "sympy", sp.simplify(sres - (-sF * (dts * dfl) / sDF - L_ * s_ * sF * sF / (2 * sDF * sDF))) == 0, "rational-function identity (DF != 0), simplifies to 0")
+
+# ---------------------------------------------------------------- Scale
+nn, n2, rs, rs2, w, k = RV("n n2 rootS rootS2 w k")
+c1 = lambda n_, rs_, w_, a_, p_: -(z3.RealVal(1486) / 1000 / n_) * rs_ * w_ * 100 / (a_ * p_)
+c2 = lambda n_, rs_, w_, a_, p_: -(z3.RealVal(1486) / 1000 / n_) * rs_ * w_ * 100 / (a_ * (100 - p_))
+Z("wcon1_width_area", [k != 0, a != 0, pp != 0, nn != 0], c1(nn, rs, k * w, k * a, pp) == c1(nn, rs, w, a, pp), "all reals with n != 0 (for n = 0 Lean's 1.486/0 = 0 makes both sides 0)")
+Z("wcon2_width_area", [k != 0, a != 0, 100 - pp != 0, nn != 0], c2(nn, rs, k * w, k * a, pp) == c2(nn, rs, w, a, pp), "all reals with n != 0 (n = 0: both sides 0 in Lean)")
+Z("wcon1_factor", [nn != 0, a * pp != 0], c1(nn, rs, w, a, pp) == rs / nn * (-(z3.RealVal(1486) / 1000) * w * 100 / (a * pp)), "all reals with nonzero divisors (zero divisors: both sides 0 in Lean, checked in exact arithmetic below)")
+okf = all(M.wcon1(n_, Fr(3, 7), Fr(40), a_, p_) == M.rdiv(Fr(3, 7), n_) * M.rdiv(-Fr(1486, 1000) * 40 * 100, a_ * p_) for n_ in (Fr(0), Fr(13, 1000)) for a_ in (Fr(0), Fr(5)) for p_ in (Fr(0), Fr(40)))
+R["wcon1_factor"]["ok"] &= okf
+Z("wcon1_n_slope", [nn != 0, n2 != 0, a * pp != 0, rs / nn == rs2 / n2], c1(nn, rs, w, a, pp) == c1(n2, rs2, w, a, pp), "all reals with nonzero divisors")
+o1 = z280(d, ri, rl, dt, k * war, de); o2 = z280(d, ri, rl, dt, war, de)
+Z("at280_area_scale", [k > 0, dt != 0], And(o1[0] == o2[0], o1[1] == k * o2[1]), "all reals with delt != 0")
+okz = all(M.at280(d_, ri_, rl_, Fr(0), k_ * w_, de_)[:2] == (M.at280(d_, ri_, rl_, Fr(0), w_, de_)[0], k_ * M.at280(d_, ri_, rl_, Fr(0), w_, de_)[1])
+          for d_ in (Fr(0), Fr(1, 100)) for ri_ in (Fr(0), Fr(1, 9)) for rl_ in (Fr(0), Fr(1, 5)) for k_ in (Fr(1, 3), Fr(7)) for w_ in (Fr(-2), Fr(0), Fr(9)) for de_ in (Fr(-1, 50), Fr(1, 50)))
+R["at280_area_scale"]["ok"] &= okz; R["at280_area_scale"]["detail"] += "; delt = 0 (Lean's x/0 = 0) on 96 exact cases"
+E = z3.Function("E", z3.RealSort(), z3.RealSort())
+wmin, wmax, dec, t, t0 = RV("wlmin wlmax decay t t0")
+zh = lambda tt: If(dec * tt < 60, wmin + (wmax - wmin) / E(dec * tt), wmin)
+Z("horton_flat", [wmax == wmin, E(dec * t) != 0], zh(t) == wmin, "all reals, any function E with E != 0 (E = 0: Lean's 0/0 = 0, checked in exact arithmetic)")
+R["horton_flat"]["ok"] &= all(M.horton(lambda v: Fr(0), wv, wv, Fr(1, 1000), tv) == wv for wv in (Fr(0), Fr(1, 7)) for tv in (Fr(0), Fr(10), Fr(10**6)))
+Z("horton_cutoff", [60 <= dec * t], zh(t) == wmin, "all reals, any function E")
+Z("horton_clock", [E(dec * t + dec * t0) == E(dec * t) * E(dec * t0), E(dec * (t + t0)) == E(dec * t + dec * t0), E(dec * t) != 0, E(dec * t0) != 0,
+                   dec * (t + t0) < 60, dec * t < 60], zh(t + t0) - wmin == (zh(t) - wmin) / E(dec * t0), "all reals, any E with E(a+b) = E(a)E(b) and E != 0")
+
+# ---------------------------------------------------------------- Rain
+ks, ms, ds_ = range(0, 301), range(1, 13), (1, 7, 60, 240)
+ms0 = range(0, 13)      # ind_aligned and ind_in_range hold for m = 0 too (Lean: x / 0 = 0)
+reg("ind_aligned", "exact", all(M.ind(dd, m * dd, k_) == 1 + M.ndiv(M.nsub(k_, 1), m) for k_ in ks for m in ms0 for dd in ds_), "k = 0..300, m = 0..12, DELT in {1,7,60,240}")
+reg("ind_cell", "exact", all(M.ind(dd, m * dd, (c - 1) * m + j) == c for c in range(1, 30) for m in ms for j in range(1, m + 1) for dd in ds_), "c = 1..29, m = 1..12, j = 1..m")
+reg("rains_aligned", "exact", all(M.rains(dd, m * dd, nh, k_) == (k_ <= nh * m) for k_ in range(1, 301) for m in ms for nh in range(0, 13) for dd in ds_), "k = 1..300, m = 1..12, NHISTO = 0..12")
+reg("rainySteps_aligned", "exact", all(M.rainySteps(dd, m * dd, nh, n_) == min(n_, nh * m) for n_ in range(0, 121) for m in ms for nh in range(0, 13) for dd in (1, 60)), "n = 0..120, m = 1..12, NHISTO = 0..12")
+reg("ind_le_succ", "exact", all(M.ind(dd, h, k_) <= nh + 1 for dd in range(1, 25) for h in range(1, 25) for nh in range(0, 9) for k_ in range(0, 80) if M.rains(dd, h, nh, k_)), "DELT, HISTOG = 1..24, NHISTO = 0..8, k = 0..79")
+reg("ind_in_range", "exact", all(M.ind(dd, m * dd, k_) <= nh for m in ms0 for nh in range(0, 13) for k_ in range(1, nh * m + 1) for dd in ds_), "m = 0..12, NHISTO = 0..12, all rainy k")
+cells = lambda dd: [M.cellSteps(dd, 300, 6, c, 60) for c in range(1, 7)]
+EX["Rain"] = [cells(60) == [5] * 6, cells(300) == [1] * 6, cells(240) == [1, 1, 2, 1, 1, 1],
+              M.rainySteps(240, 300, 6, 60) == 8 and M.cellSteps(240, 300, 6, 7, 60) == 1,
+              cells(480) == [1, 0, 1, 0, 1, 1], cells(420) == [1, 0, 1, 1, 1, 0]]
+
+# ---------------------------------------------------------------- Sfqual
+P, T = RV("P T")
+reff = z3.Real("reff")
+okstep = refute([P >= 0, x >= 0], P * x >= 0)[0]
+grid = [Fr(i, 8) for i in range(0, 17)]
+reg("rpow_nonneg", "z3+exact", okstep and all(M.rpow(xv, n_) >= 0 for xv in grid for n_ in range(0, 13)), "induction step by z3 (all reals); x = 0..2 by eighths, n = 0..12 exactly")
+rsym = sp.symbols("reff")
+def stgs(n_): return sum((1 - rsym) ** i for i in range(0, n_ + 1))
+okc = all(sp.expand(rsym * stgs(n_) - (1 - (1 - rsym) ** (n_ + 1))) == 0 for n_ in range(0, 16))
+okci = refute([reff * T == 1 - P], reff * (T + P) == 1 - P * (1 - reff))[0]
+reg("tgs_closed", "z3+sympy", okc and okci, "induction step by z3 (all reals); symbolic in REFF for NCLEAN = 0..15")
+reg("tgs_ceiling", "z3+exact", refute([reff * T == 1 - P, P >= 0], reff * T <= 1)[0] and all(rv * M.tgs(rv, n_) <= 1 for rv in grid if rv <= 1 for n_ in range(0, 13)), "from tgs_closed and rpow_nonneg by z3; REFF = 0..1 by eighths, NCLEAN = 0..12 exactly")
+dr = range(0, 121)
+reg("nclean_pos", "exact", all(dd // c >= 1 for c in range(1, 61) for dd in dr if c < dd), "CLFREQ = 1..60, DRYDAY up to 120")
+reg("sfqu89_F_eq_C", "exact", all(M.tripsF66(1, dd // c, 1) == M.tripsC(1, dd // c, 1) for c in range(1, 61) for dd in dr if c < dd), "same")
+reg("totdd_flat", "exact", all(M.totdd(a_, c, Fr(23, 10), Fr(7, 10)) == M.totdd(b2, c, Fr(23, 10), Fr(7, 10)) for c in range(1, 16) for a_ in range(c + 1, 61) for b2 in range(c + 1, 61) if a_ // c == b2 // c), "CLFREQ = 1..15, DRYDAY up to 60, DD = 2.3, REFF = 0.7")
+dds, rfs = sp.symbols("dd reff")
+reg("totdd_first_cycle", "sympy+exact", all(sp.expand(c * dds * (1 + (1 - rfs)) - c * dds * (2 - rfs)) == 0 for c in range(1, 16)) and
+    all(M.totdd(dd, c, Fr(23, 10), rv) == c * Fr(23, 10) * (2 - rv) for c in range(1, 16) for dd in range(c + 1, 2 * c) for rv in grid), "symbolic in DD and REFF; CLFREQ = 1..15 exactly")
+reg("totdd_ceiling", "exact", all(rv * M.totdd(dd, c, ddv, rv) <= c * ddv for c in range(1, 12) for dd in range(c + 1, 80) for ddv in (Fr(0), Fr(7, 10), Fr(46, 10)) for rv in grid if rv <= 1), "CLFREQ = 1..11, DRYDAY up to 79, REFF = 0..1 by eighths (rests on tgs_ceiling)")
+raw, c, rem, dtq = RV("raw c remdd dt")
+zpop = If(raw >= c * rem, c * rem, raw)
+Z("popss_le_cap", [], zpop <= c * rem)
+Z("remdd_keeps_tenth", [c <= z3.RealVal(9) / 10, rem >= 0], rem / 10 <= rem - zpop)
+zc = If(c - z3.RealVal(25) / 10000 * dtq < z3.RealVal(25) / 100, z3.RealVal(25) / 100, c - z3.RealVal(25) / 10000 * dtq)
+Z("cNext_range", [dtq >= 0, c <= z3.RealVal(9) / 10], And(zc >= z3.RealVal(25) / 100, zc <= z3.RealVal(9) / 10))
+Z("tape_rate_times_dt", [dtq != 0], raw / dtq * dtq == raw)
+Sv = z3.Real("S")
+okt = refute([dtq != 0, Sv * dtq == T], (x / dtq + Sv) * dtq == x + T)[0]
+okt2 = all(M.sumRat([v / dv for v in vs]) * dv == M.sumRat(vs) for dv in (Fr(1), Fr(5), Fr(3, 2)) for vs in ([], [Fr(1, 3)], [rfr(0, 50) for _ in range(40)]))
+reg("tape_sum", "z3+exact", okt and okt2, "induction step by z3 (all reals); lists of 0, 1 and 40 loads exactly")
+reg("printback_agree", "exact", all(M.printbackF(u, ni) == M.printbackC(u, ni) for u in range(0, 400) for ni in range(2, 60)), "NUSTEP = 0..399, NINLTS = 2..59")
+reg("printback_one_inlet", "exact", all(M.printbackC(u, 1) == u and M.printbackF(u, 1) == u + M.nsub(u, 1) for u in range(0, 5000)), "NUSTEP = 0..4999")
+EX["Sfqual"] = [[dd // 7 for dd in range(8, 15)] == [1, 1, 1, 1, 1, 1, 2], M.printbackC(6, 1) == 6 and M.printbackF(6, 1) == 11]
+
+# ---------------------------------------------------------------- controls: false statements must be refused
+# Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
+CTRL = {}
+def ctrl(name, proved): CTRL[name] = not proved
+ctrl("at280_balance without DELT != 0", refute([], zbal(d, war, ri, dt, z280(d, ri, rl, dt, war, de)))[0])
+ctrl("wF_strict_mono without WCON <= 0", refute(mono(A, B) + [dt >= 0, A < B], zF(A) < zF(B))[0])
+ctrl("printed storage equals true storage", refute([], zTr(d1, d2, d3) == zPr(d1, d2))[0])
+ctrl("surcharge exit conserves on entry", refute([], zres((dfull, flow1, qsur + (qin - fl) * dt)) == 0)[0])
+ctrl("ordinary exit residual is just -F", refute([Fv == (V(g0 + dtr) - V(g0)) + dt * (flow - qin) - qsur], zres((g0 + dele, flow, z3.RealVal(0))) == -Fv)[0])
+ctrl("Newton root always keeps depth >= 0", refute(mono(rr, -d) + [wcon <= 0, dt >= 0, d >= 0, qq >= 0, s == 0, zF(rr) == 0], d + rr >= 0)[0])
+ctrl("the run is always NSTEP steps", all(M.stepsC(k) == k for k in range(1, 300)))
+ctrl("4-minute steps credit a 30-minute storm in full", sum(M.cellSteps(240, 300, 6, cc, 60) for cc in range(1, 7)) * 240 == 1800)
+ctrl("a full gutter row prints the error message", all(M.wire(1, 7, [1] * 10, [0] * 10) == M.ERROR for _ in (0,)))
+ctrl("the stock grows with every dry day", M.totdd(8, 7, Fr(23, 10), Fr(7, 10)) != M.totdd(9, 7, Fr(23, 10), Fr(7, 10)))
+ctrl("one inlet: Fortran and C read the same records", M.printbackF(6, 1) == M.printbackC(6, 1))
+ctrl("Horton does not depend on the start hour", refute([E(dec * t + dec * t0) == E(dec * t) * E(dec * t0), E(dec * (t + t0)) == E(dec * t + dec * t0), E(dec * t) != 0, E(dec * t0) != 0, dec * (t + t0) < 60, dec * t < 60], zh(t + t0) == zh(t))[0])
+ctrl_ok = all(CTRL.values())
+
+# ---------------------------------------------------------------- coverage against the Lean files
+lean_names, lean_examples = [], {}
+for f in sorted((HERE.parent / "Swmm1").glob("*.lean")):
+    txt = f.read_text()
+    lean_names += re.findall(r"^theorem\s+([A-Za-z0-9_']+)", txt, re.M)
+    lean_examples[f.stem] = len(re.findall(r"^example\b", txt, re.M))
+missing = sorted(set(lean_names) - set(R)); extra = sorted(set(R) - set(lean_names))
+bad = sorted(k for k, v in R.items() if not v["ok"])
+ex_ok = all(all(v) for v in EX.values())
+ex_cov = {k: (len(EX.get(k, [])), lean_examples.get(k, 0)) for k in lean_examples if lean_examples[k] or k in EX}
+ex_cov_ok = all(a == b for a, b in ex_cov.values())
+out = dict(theorems=len(lean_names), checked=len(R), passed=len(R) - len(bad), failed=bad, missing=missing, extra=extra,
+           examples={k: dict(evaluated=a, in_lean=b) for k, (a, b) in ex_cov.items()}, examples_ok=ex_ok and ex_cov_ok,
+           controls={k: ("refused, as it should be" if v else "ACCEPTED A FALSE STATEMENT") for k, v in CTRL.items()}, controls_ok=ctrl_ok,
+           z3=z3.get_version_string(), sympy=sp.__version__, results=R)
+(HERE / "prove_results.json").write_text(json.dumps(out, indent=1))
+kinds = {}
+for v in R.values(): kinds[v["kind"]] = kinds.get(v["kind"], 0) + 1
+print("theorems in Lean files:", len(lean_names), "| checked:", len(R), "| passed:", len(R) - len(bad))
+print("by method:", kinds)
+print("worked examples evaluated / in Lean:", ex_cov, "all true:", ex_ok)
+print("controls (false statements refused):", sum(CTRL.values()), "of", len(CTRL))
+print("failed:", bad, "| not checked:", missing, "| checked but not in Lean:", extra)
+sys.exit(0 if not (bad or missing or extra) and ex_ok and ex_cov_ok and ctrl_ok else 1)

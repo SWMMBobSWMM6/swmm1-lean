@@ -1,0 +1,114 @@
+"""Exact-arithmetic mirror of the definitions in Swmm1/*.lean (fractions.Fraction, Python int).
+
+One Python function per Lean definition, same name, same argument order. Lean's conventions are
+kept: natural-number subtraction stops at zero, and x / 0 = 0.
+"""
+from fractions import Fraction as Fr
+
+def nsub(a, b): return a - b if a >= b else 0          # Nat subtraction
+def ndiv(a, b): return a // b if b != 0 else 0         # Nat division
+def rdiv(a, b): return Fr(a) / Fr(b) if b != 0 else Fr(0)   # Rat division
+
+# ---- Loops.lean
+def tripsF66(a, b, s): return ndiv(nsub(b, a), s) + 1
+def tripsC(a, b, s): return ndiv(nsub(b, a), s) + 1 if a <= b else 0
+def blockM(n): return (n + 99) // 100
+def stepsF(n): return tripsF66(1, n, blockM(n)) * tripsF66(1, blockM(n), 1)
+def stepsC(n): return tripsC(1, n, blockM(n)) * tripsC(1, blockM(n), 1)
+
+# ---- Tributary.lean
+def place(n, row):
+    if not row: return None
+    s, rest = row[0], row[1:]
+    if s > 0:
+        r = place(n, rest)
+        return None if r is None else [s] + r
+    return [n] + rest
+GUTTER, INLET, ERROR = "gutter", "inlet", "error"
+def wire(ngoto, n, toG, toI):
+    if ngoto != 0 and place(n, toG) is not None: return GUTTER
+    if place(n, toI) is not None: return INLET
+    return ERROR
+def wireTables(ngoto, n, toG, toI):
+    if ngoto != 0 and place(n, toG) is not None: return (place(n, toG), toI)
+    r = place(n, toI)
+    return (toG, r if r is not None else toI)
+def feed(cards, toG, toI):
+    out = []
+    for n in cards:
+        out.append(wire(1, n, toG, toI))
+        toG, toI = wireTables(1, n, toG, toI)
+    return out
+
+# ---- Wshed.lean  (PlaneOut = (depth, wflo, rloss))
+def at285(d, ri, rloss, delt): return (d + (ri - rloss) * delt, Fr(0), rloss)
+def at280(d, ri, rloss, delt, war, dele):
+    w = (ri - rloss) * war - rdiv((d + dele - d) * war, delt)
+    return (d + dele, w, rloss) if w > 0 else at285(d, ri, rloss, delt)
+def at220(d, s, ri, rloss, delt, war, dele):
+    return at285(d, ri, rloss, delt) if (ri - rloss) * delt + d <= s else at280(d, ri, rloss, delt, war, dele)
+def at215(d, s, ri, rloss, delt, war, dele):
+    if (ri - rloss) * delt + d > 0: return at220(d, s, ri, rloss, delt, war, dele)
+    return (Fr(0), Fr(0), ri + rdiv(d, delt))
+def balance(d, war, ri, delt, o): return war * (o[0] - d) + o[1] * delt == (ri - o[2]) * delt * war
+def war1(a, p, z): return a * p / 10000 * (100 - z)
+def war2(a, p): return a * (100 - p) / 100
+def war3(a, p, z): return a * p / 10000 * z
+def aif(e, n, z, p): return n if e < 0 else (z if e == 0 else p)
+
+# ---- Newton.lean
+def clip0(x): return Fr(0) if x < 0 else x
+def wF(g, d, s, wcon, q, delt, delr): return delr - delt * (wcon * g(clip0(d - s + Fr(1, 2) * delr)) + q)
+def wDF(p23, d, s, wcon, delt, delr): return 1 - delt * (Fr(83333333, 100000000) * wcon * p23(clip0(d - s + Fr(1, 2) * delr)))
+def wPass(p53, p23, d, s, wcon, q, delt, delr): return delr - rdiv(wF(p53, d, s, wcon, q, delt, delr), wDF(p23, d, s, wcon, delt, delr))
+def rabs(x): return -x if x < 0 else x
+def do260(p53, p23, d, s, wcon, q, delt, left, i, delr):
+    if left == 0: return delr
+    nd = wPass(p53, p23, d, s, wcon, q, delt, delr)
+    if i != 1 and rabs(nd - delr) < rabs(Fr(1, 100) * delr): return nd
+    return do260(p53, p23, d, s, wcon, q, delt, left - 1, i + 1, nd)
+def wNewton(p53, p23, d, s, wcon, q, delt): return do260(p53, p23, d, s, wcon, q, delt, 11, 1, Fr(0))
+
+# ---- Ledger.lean  (Ledger = (depth, sumr, sumi, sumoff); StepIn = (ri, rloss, del))
+def sumstPrinted(d1, d2, a, p, z): return d1 * a * p / 10000 * (100 - z) + d2 * (100 - p) / 100
+def storageTrue(d1, d2, d3, a, p, z): return d1 * war1(a, p, z) + d2 * war2(a, p) + d3 * war3(a, p, z)
+def planeOut(perv, s, delt, war, d, x):
+    return at215(d, s, x[0], x[1], delt, war, x[2]) if perv else at220(d, s, x[0], x[1], delt, war, x[2])
+def stepLedger(perv, s, delt, war, L, x):
+    o = planeOut(perv, s, delt, war, L[0], x)
+    return (o[0], L[1] + x[0] * delt * war, L[2] + o[2] * delt * war, L[3] + o[1] * delt)
+def unaccounted(war, L): return L[1] - L[2] - L[3] - war * L[0]
+
+# ---- Gutter.lean  (GOut = (depth, gflow, qsur))
+def at380(g0, dele, flow): return (g0 + dele, flow, Fr(0))
+def at390(dfull, flow, flow1, qsur, qin, delt): return (dfull, flow1, qsur + (qin - flow) * delt)
+def at391(g0, qin, qsur): return (g0, qin, qsur)
+def gResidual(V, g0, qsur, qin, delt, o): return qin * delt + qsur - o[1] * delt - (V(o[0]) - V(g0)) - o[2]
+def trapA(s, b, d): return Fr(1, 2) * s * (d * d) + b * d
+def trapV(L, s, b, d): return L * trapA(s, b, d)
+def trapDELV(L, s, b, d0, deld): return L * deld * (s * (d0 + Fr(1, 2) * deld) + b)
+def trapDDELV(L, s, b, d1): return L * (s * d1 + b)
+
+# ---- Scale.lean
+def wcon1(n, rootS, w, a, p): return rdiv(-(rdiv(Fr(1486, 1000), n)) * rootS * w * 100, a * p)
+def wcon2(n, rootS, w, a, p): return rdiv(-(rdiv(Fr(1486, 1000), n)) * rootS * w * 100, a * (100 - p))
+def horton(E, wlmin, wlmax, decay, time2):
+    return wlmin + rdiv(wlmax - wlmin, E(decay * time2)) if decay * time2 < 60 else wlmin
+
+# ---- Rain.lean
+def ind(delt, histog, k): return 1 + ndiv(nsub(2 * k, 1) * delt, 2 * histog)
+def rains(delt, histog, nhisto, k): return nsub(2 * k, 1) * delt <= 2 * (nhisto * histog)
+def rainySteps(delt, histog, nhisto, n): return sum(1 for k in range(1, n + 1) if rains(delt, histog, nhisto, k))
+def cellSteps(delt, histog, nhisto, c, n):
+    return sum(1 for k in range(1, n + 1) if rains(delt, histog, nhisto, k) and ind(delt, histog, k) == c)
+
+# ---- Sfqual.lean
+def rpow(x, n): return Fr(1) if n == 0 else rpow(x, n - 1) * x
+def tgs(reff, n): return Fr(1) if n == 0 else tgs(reff, n - 1) + rpow(1 - reff, n)
+def totdd(dryday, clfreq, dd, reff):
+    return Fr(dryday) * dd if dryday <= clfreq else Fr(clfreq) * dd * tgs(reff, ndiv(dryday, clfreq))
+def popss(raw, c, remdd): return c * remdd if raw >= c * remdd else raw
+def cNext(c, dt): return Fr(25, 100) if c - Fr(25, 10000) * dt < Fr(25, 100) else c - Fr(25, 10000) * dt
+def sumRat(xs): return sum(xs, Fr(0))
+def printbackF(nustep, ninlts): return nustep + nsub(nustep, 1) * tripsF66(1, nsub(ninlts, 1), 1)
+def printbackC(nustep, ninlts): return nustep + nsub(nustep, 1) * tripsC(1, nsub(ninlts, 1), 1)

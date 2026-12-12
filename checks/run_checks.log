@@ -1,0 +1,28 @@
+probe points: 12 all found once
+one-trip variant written; 2 loop lines changed, 2 counters added
+decks/test1: stock build reproduces the reference printout
+decks/test2: stock build reproduces the reference printout
+theorems in Lean files: 85 | checked: 85 | passed: 85
+by method: {'exact': 24, 'z3': 50, 'z3+exact': 6, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Loops': (7, 7), 'Rain': (6, 6), 'Sfqual': (2, 2), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 12 of 12
+failed: [] | not checked: [] | checked but not in Lean: []
+PASS E1 step count
+PASS E2 tributary fall-through
+PASS E3 plane step balance
+PASS E4 Newton, measured
+PASS E5 printed error is the storage defect
+PASS E6 gutter exits
+PASS E7 scale laws
+PASS E8 rain sampling
+PASS E9 SFQUAL
+PASS E10 one-trip rule at SFQU398
+HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
+RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
+WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
+GUTT: compared 100 | same meaning 100 | structural rewrite 0 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 22
+SFQU: compared 273 | same meaning 261 | structural rewrite 8 | unresolved 4 | not compared (I/O, FORMAT, CONTINUE...) 102
+DO loops: 58 {'dimension constant': 27, 'literal': 5, 'data dependent': 26}
+Build completed successfully (12 jobs).
+Lean: build passed; 85 theorems, axioms listed in checks/axioms.txt
+All checks passed.

@@ -1,0 +1,379 @@
+{
+ "E1 step count": {
+  "ok": true,
+  "runs": {
+   "36": {
+    "engine": 36,
+    "lean_stepsC": 36
+   },
+   "100": {
+    "engine": 100,
+    "lean_stepsC": 100
+   },
+   "101": {
+    "engine": 102,
+    "lean_stepsC": 102
+   },
+   "250": {
+    "engine": 252,
+    "lean_stepsC": 252
+   },
+   "350": {
+    "engine": 352,
+    "lean_stepsC": 352
+   }
+  }
+ },
+ "E2 tributary fall-through": {
+  "ok": true,
+  "runs": {
+   "10": {
+    "messages": 0,
+    "lean_errors": 0,
+    "lean_to_gutter": 10,
+    "lean_to_inlet": 0,
+    "qin_vs_first10_rel": 1.7121034976255468e-07,
+    "qin_vs_all_rel": 1.7121034976255468e-07,
+    "ran": 30
+   },
+   "11": {
+    "messages": 0,
+    "lean_errors": 0,
+    "lean_to_gutter": 10,
+    "lean_to_inlet": 1,
+    "qin_vs_first10_rel": 1.7121034976255468e-07,
+    "qin_vs_all_rel": 0.09090924655486342,
+    "ran": 30
+   },
+   "20": {
+    "messages": 0,
+    "lean_errors": 0,
+    "lean_to_gutter": 10,
+    "lean_to_inlet": 10,
+    "qin_vs_first10_rel": 1.7121034976255468e-07,
+    "qin_vs_all_rel": 0.5000000856051748,
+    "ran": 30
+   },
+   "21": {
+    "messages": 1,
+    "lean_errors": 1,
+    "lean_to_gutter": 10,
+    "lean_to_inlet": 10,
+    "qin_vs_first10_rel": 0.0,
+    "qin_vs_all_rel": 0.0,
+    "ran": 0
+   }
+  }
+ },
+ "E3 plane step balance": {
+  "ok": true,
+  "records": 1962,
+  "worst_relative_residual": 3.978826280905766e-08,
+  "branch_counts": {
+   "WSHE55 loss exceeds water": 168,
+   "WSHE62 below detention": 181,
+   "Newton, WFLO>0": 1600,
+   "Newton then WSHE82 into 285": 13
+  },
+  "negative_wflo": 0,
+  "tolerance": "5e-6 of the terms' size (4-byte floats)"
+ },
+ "E4 Newton, measured": {
+  "ok": true,
+  "sign_of_F_at_emptying_trial_predicts_sign_of_stored_depth": "1600 of 1600 Newton exits",
+  "newton_exits": 1600,
+  "worst_relative_F_at_committed_DEL": 5.7731646447499445e-06,
+  "committed_DEL_above_supply": 0,
+  "no_convergence_messages": 0,
+  "negative_depths_stored": 10,
+  "lowest_depth_ft": -0.00019168650032952428,
+  "first_negative_rows": [
+   [
+    "bigstep",
+    1800.0,
+    1,
+    3,
+    2,
+    0.0007834536954760551,
+    -0.00019168650032952428
+   ],
+   [
+    "bigstep",
+    2400.0,
+    1,
+    3,
+    10,
+    -0.00019168650032952428,
+    -0.00019168650032952428
+   ],
+   [
+    "bigstep",
+    3000.0,
+    1,
+    3,
+    10,
+    -0.00019168650032952428,
+    -0.00019168650032952428
+   ],
+   [
+    "bigstep",
+    3600.0,
+    1,
+    3,
+    10,
+    -0.00019168650032952428,
+    -0.00019168650032952428
+   ],
+   [
+    "bigstep",
+    4200.0,
+    1,
+    3,
+    10,
+    -0.00019168650032952428,
+    -0.00019168650032952428
+   ],
+   [
+    "bigstep",
+    4800.0,
+    1,
+    3,
+    10,
+    -0.00019168650032952428,
+    -0.00019168650032952428
+   ]
+  ]
+ },
+ "E5 printed error is the storage defect": {
+  "ok": true,
+  "runs": {
+   "book": {
+    "printed": {
+     "sumr": 21780.0,
+     "sumi": 12223.0,
+     "sumoff": 5727.0,
+     "sumst": 2406.0,
+     "error": 6.53648
+    },
+    "true_storage_ft3": 3829.71141949296,
+    "printed_storage_from_HYDR136_137": 2406.0530779187566,
+    "defect_formula_ft3": 1423.6583415742034,
+    "unaccounted_true_ft3": -0.0001330609666183591,
+    "error_from_defect_pct": 6.53653960397819,
+    "ok": true
+   },
+   "bigstep": {
+    "printed": {
+     "sumr": 7260.0,
+     "sumi": 2742.0,
+     "sumoff": 4433.0,
+     "sumst": 88.0,
+     "error": -0.0345
+    },
+    "true_storage_ft3": 85.54297589444997,
+    "printed_storage_from_HYDR136_137": 88.04793544187578,
+    "defect_formula_ft3": -2.5049589991123753,
+    "unaccounted_true_ft3": -0.00021648206512736579,
+    "error_from_defect_pct": -0.03450357613175159,
+    "ok": true
+   }
+  }
+ },
+ "E6 gutter exits": {
+  "ok": true,
+  "exits": {
+   "380": {
+    "n": 312,
+    "worst_abs_ft3": 0.05948344237367564,
+    "worst_formula_gap_ft3": 0.0016714383655198617,
+    "worst_trap_closed_gap_ft3": 0.00023756872567382709,
+    "ntrap": 132,
+    "worst_F": 0.09905481338500977
+   },
+   "390": {
+    "n": 116,
+    "entries": [
+     {
+      "deck": "pipe1",
+      "time": 180.0,
+      "residual_ft3": -279.06193435836485,
+      "formula_ft3": -279.06194556403807
+     },
+     {
+      "deck": "trapcap",
+      "time": 180.0,
+      "residual_ft3": -259.6832382092133,
+      "formula_ft3": -259.68324959370045
+     }
+    ],
+    "pinned_worst_abs_ft3": 0.0019207000732421875,
+    "worst_formula_gap_ft3": 0.0019207000732421875
+   },
+   "391": {
+    "n": 46,
+    "worst_abs_ft3": 0.0
+   }
+  },
+  "tolerance": "0.05 cu ft: volumes near 1e3 cu ft carried in 4-byte floats"
+ },
+ "E7 scale laws": {
+  "ok": true,
+  "width_area_doubled": {
+   "depths_bit_identical": true,
+   "flows_exactly_doubled": true,
+   "plane_steps": 90
+  },
+  "slope_x4_n_x2_depth_relative_gap": 0.0,
+  "horton_clock": {
+   "steps_compared": 11,
+   "ratio_min": 0.01592280405585426,
+   "ratio_max": 0.015922882608537598,
+   "exp_minus_k_3600": 0.015922851504511698,
+   "infiltration_ft3_start_0h": 12223.0,
+   "infiltration_ft3_start_1h": 5844.0
+  }
+ },
+ "E8 rain sampling": {
+  "ok": true,
+  "runs": {
+   "1.0": {
+    "engine_credited_minutes": 30.0,
+    "lean_real_cell_steps": 30,
+    "lean_credited_minutes": 30.0,
+    "lean_rainy_steps": 30,
+    "lean_cells": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "lean_reads_cell_7": 0
+   },
+   "5.0": {
+    "engine_credited_minutes": 30.0,
+    "lean_real_cell_steps": 6,
+    "lean_credited_minutes": 30.0,
+    "lean_rainy_steps": 6,
+    "lean_cells": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "lean_reads_cell_7": 0
+   },
+   "4.0": {
+    "engine_credited_minutes": 28.0,
+    "lean_real_cell_steps": 7,
+    "lean_credited_minutes": 28.0,
+    "lean_rainy_steps": 8,
+    "lean_cells": [
+     1,
+     1,
+     2,
+     1,
+     1,
+     1
+    ],
+    "lean_reads_cell_7": 1
+   },
+   "8.0": {
+    "engine_credited_minutes": 32.0,
+    "lean_real_cell_steps": 4,
+    "lean_credited_minutes": 32.0,
+    "lean_rainy_steps": 4,
+    "lean_cells": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "lean_reads_cell_7": 0
+   },
+   "7.0": {
+    "engine_credited_minutes": 28.0,
+    "lean_real_cell_steps": 4,
+    "lean_credited_minutes": 28.0,
+    "lean_rainy_steps": 4,
+    "lean_cells": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "lean_reads_cell_7": 0
+   },
+   "2.5": {
+    "engine_credited_minutes": 30.0,
+    "lean_real_cell_steps": 12,
+    "lean_credited_minutes": 30.0,
+    "lean_rainy_steps": 12,
+    "lean_cells": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "lean_reads_cell_7": 0
+   }
+  },
+  "true_storm_minutes": 30
+ },
+ "E9 SFQUAL": {
+  "ok": true,
+  "dry_days_8_to_13_print_identical_quality": true,
+  "day_14_differs_from_13": true,
+  "day_21_differs_from_20": true,
+  "tape": {
+   "values_compared": 72,
+   "DT_minutes": 5.0,
+   "worst_gap_lb_rate_times_DT_vs_printed": 0.004959873836487532,
+   "printed_precision_lb": 0.005,
+   "sum_of_tape_rates": 114.80821777914025,
+   "sum_of_printed_loads_lb": 574.0499999999996,
+   "ratio": 5.000077617303628
+  }
+ },
+ "E10 one-trip rule at SFQU398": {
+  "ok": true,
+  "one_inlet": {
+   "printed_steps": 6,
+   "C_reads": 6,
+   "lean_printbackC": 6,
+   "fortran_rule_reads": 11,
+   "lean_printbackF": 11,
+   "records_in_scratch_file": 7,
+   "C_rows": [
+    "  0: 0      0.01      0.00     10.29      0.00      0.00      0.00     27.90  1.34E+03",
+    "  0: 5      0.56      0.67    420.71      0.03      0.03      0.07     43.13  5.47E+04",
+    "  0:10      2.54      8.45    959.67      0.02      0.43      0.44     50.45  1.25E+05",
+    "  0:15      3.89      3.95    277.78      0.00      0.21      0.21     14.52  3.61E+04",
+    "  0:20      4.49      1.08     64.57      0.00      0.06      0.06      3.77  8.39E+03",
+    "  0:25      4.71      0.28     15.67      0.00      0.02      0.02      1.23  2.04E+03"
+   ],
+   "fortran_rule_rows": [
+    "  0: 0      0.01      0.00     10.29      0.00      0.00      0.00     27.90  1.34E+03",
+    "  0: 5      2.54      8.45    959.67      0.02      0.43      0.44     50.45  1.25E+05",
+    "  0:10      4.49      1.08     64.57      0.00      0.06      0.06      3.77  8.39E+03",
+    "  0:15      4.80      0.07      3.98      0.00      0.01      0.01      0.57  5.17E+02",
+    "  0:20      4.80      0.07      3.98      0.00      0.01      0.01      0.57  5.17E+02",
+    "  0:25      4.80      0.07      3.98      0.00      0.01      0.01      0.57  5.17E+02"
+   ]
+  },
+  "two_inlets_test1": {
+   "printouts_identical": true,
+   "reads_C": 142,
+   "reads_fortran_rule": 142
+  }
+ }
+}

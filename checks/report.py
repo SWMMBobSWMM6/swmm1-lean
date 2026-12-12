@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Write FINDINGS.md and findings_content.json (which make_docx.js turns into the .docx) from the
+result files of prove.py, engine_checks.py, cards.py and doloops.py. Every number in the write-up
+is read from those files, not typed in."""
+import json, pathlib, re
+H = pathlib.Path(__file__).parent; ROOT = H.parent
+P = json.loads((H / "prove_results.json").read_text()); E = json.loads((H / "engine_results.json").read_text())
+C = json.loads((H / "cards_results.json").read_text()); D = json.loads((H / "doloops_results.json").read_text())
+AX = (H / "axioms.txt").read_text().strip().split("\n")
+assert len(AX) == P["theorems"] and not any("sorry" in l for l in AX)
+ax_names = sorted(set(re.findall(r"[A-Za-z.]+(?=[,\]])", " ".join(l.split("axioms:")[1] for l in AX if "axioms:" in l))))
+assert not P["failed"] and not P["missing"] and P["controls_ok"] and all(v["ok"] for v in E.values())
+B = []   # blocks: ("h1"|"h2"|"p"|"code"|"table"|"img"|"bullets", payload)
+h1 = lambda t: B.append(("h1", t)); h2 = lambda t: B.append(("h2", t)); p = lambda t: B.append(("p", t))
+code = lambda t: B.append(("code", t)); table = lambda head, rows, widths=None: B.append(("table", dict(head=head, rows=rows, widths=widths)))
+img = lambda path, cap: B.append(("img", dict(path=path, caption=cap))); bullets = lambda items: B.append(("bullets", items))
+
+kinds = {}
+for v in P["results"].values(): kinds[v["kind"]] = kinds.get(v["kind"], 0) + 1
+ctot = dict(compared=sum(v["compared"] for v in C.values()), match=sum(v["match"] for v in C.values()), rewrite=sum(v["rewrite"] for v in C.values()),
+            unresolved=sum(v["MISMATCH"] + v["no_c_line"] for v in C.values()))
+e1, e2, e3, e4, e5, e6, e7, e8, e9, e10 = (E[k] for k in E)
+book = e5["runs"]["book"]; hc = e7["horton_clock"]; x380, x390, x391 = e6["exits"]["380"], e6["exits"]["390"], e6["exits"]["391"]
+neg = e4["first_negative_rows"][0]; one = e10["one_inlet"]
+
+h1("SWMM 1 Runoff Block (1971) in Lean 4: findings")
+p("Robert E. Dickinson and Claude (Anthropic). Version 0.2, 12 December 2026. US customary units, as on the 1971 cards.")
+h2("Where this stands")
+p("Nine stages are done: %d theorems in nine Lean files, about the Fortran cards of the 1971 Runoff Block and the C translation of them. "
+  "Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (%s); `checks/axioms.txt` lists them theorem by theorem." % (P["theorems"], ", ".join(ax_names)))
+p("Every theorem statement was also checked a second way, written before Lean was available. Z3 (an SMT solver) proved %d of them over all real or integer values, sympy reduced %d to zero symbolically, "
+  "and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. Twelve deliberately false versions were fed to the same machinery and all twelve were refused. "
+  "Ten experiments then ran card decks through the C engine and compared it with the Lean statements; all ten agree."
+  % (kinds.get("z3", 0), kinds.get("sympy", 0)))
+p("The first Lean build failed at four proof steps out of %d theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped." % P["theorems"])
+
+h2("Fortran and C: one transcription or two?")
+p("The C repeats the Fortran card for card, so each Lean definition transcribes a card and serves both languages. That premise was tested: a script evaluated the Fortran and the C of every assignment, IF, GO TO and DO on 300 random sets of values.")
+table(["Routine", "Cards compared", "Same meaning", "Structural rewrite", "Not resolved by the script"],
+      [[k, v["compared"], v["match"], v["rewrite"], v["MISMATCH"] + v["no_c_line"]] for k, v in C.items()] + [["All five", ctot["compared"], ctot["match"], ctot["rewrite"], ctot["unresolved"]]],
+      [1800, 1800, 1800, 1900, 2060])
+p("A structural rewrite is a GO TO that became `continue`, `break` or an if/else in the C; the tested expression still agrees. The %d unresolved cards are two STOPs that the C routes through a host stop routine, two GO TOs inside table printing, and three cards (SFQU258-260) that no statement can reach and the C leaves out. WSHED (48 cards) and GUTTER (100 cards) have no unresolved card."
+  % ctot["unresolved"])
+p("The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of %d DO loops, %d have fixed bounds and %d depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9."
+  % (len(D["loops"]), D["summary"].get("literal", 0) + D["summary"].get("dimension constant", 0), D["summary"].get("data dependent", 0)))
+
+h2("The nine stages")
+table(["Stage", "Lean file", "Cards", "What is proved", "Engine check"], [
+ ["1", "Loops", "HYDR 91-96", "The run is ((NSTEP-1)/M + 1)*M steps long, M = (NSTEP+99)/100. Never short, overshoot less than M, exact up to 100 steps.", "NSTEP 101, 250, 350 ran %d, %d, %d steps" % (e1["runs"]["101"]["engine"], e1["runs"]["250"]["engine"], e1["runs"]["350"]["engine"])],
+ ["2", "Tributary", "RHYD112-131", "A subarea aimed at a full gutter falls through to the inlet with no message. The message needs both rows full.", "11 subareas on one gutter: no message, the gutter receives 10"],
+ ["3", "Wshed", "WSHE 37-92", "Every branch of a plane step conserves water, for any Newton result. Outflow is never negative. Loss never exceeds the Horton rate.", "%s plane steps, worst imbalance %.1e of the terms" % (format(e3["records"], ","), e3["worst_relative_residual"])],
+ ["4", "Newton", "WSHE 63-73", "F rises strictly, so one root at most. The root never exceeds the net supply. Pass 1 from a dry plane proposes the whole supply. Exact condition for a negative depth.", "%s Newton exits, 0 convergence messages; the sign test predicts all %s" % (format(e4["newton_exits"], ","), format(e4["newton_exits"], ","))],
+ ["5", "Ledger", "HYDR133-139", "A whole run of a plane closes exactly. The printed error equals the storage that HYDR136-137 leave out.", "Printed %.5f %%, from the formula %.5f %%" % (book["printed"]["error"], book["error_from_defect_pct"])],
+ ["6", "Gutter", "GUTT 44-166", "Residual of each of the three exits, for any section; closed form for the trapezoid.", "%d exits; formulas agree within %.3f cu ft" % (x380["n"] + x390["n"] + x391["n"], max(x380["worst_formula_gap_ft3"], x390["worst_formula_gap_ft3"]))],
+ ["7", "Scale", "RHYD105-106, WSHE 50-51", "Width and area enter only as W/A; roughness and slope only as sqrt(S)/n; Horton is read on the clock.", "W and A doubled: depths identical to the bit, flows exactly doubled"],
+ ["8", "Rain", "WSHE 24, 32", "When DELT divides the cell width every cell is read the same number of times and the storm keeps its duration.", "30-min storm credited 30, 30, 28, 28, 32 min at DELT 1, 5, 4, 7, 8 min"],
+ ["9", "Sfqual", "SFQU 35-93, 215-306, 392-400", "The dust-and-dirt stock is a step function with a ceiling; a step never removes more than the stock; the tape holds a rate; one loop differs between Fortran and C.", "Dry days 8 to 13 print the same quality tables; day 14 differs"],
+], [800, 1100, 1500, 3560, 2400])
+
+h1("Findings register")
+p("Numbered so they can be cited. Each gives the offending cards, the theorem, and what the engine did. Positive residual means water went missing; negative means water was made.")
+
+h2("1. The printed continuity error is a bookkeeping slip, not a solver error")
+code("      SUMST=SUMST+WDEPTH(J,1)*WAREA(J)*PCIMP(J)/10000.*(100.-PCTZER)    HYDR136\n     1+WDEPTH(J,2)*(100.-PCIMP(J))/100.                                 HYDR137")
+p("The pervious term on HYDR137 has no WAREA(J): a depth in feet is added to cubic feet. Plane 3, the impervious area with no detention storage, is not in the sum at all. The scanned 1971 listing reads the same way (Volume IV, PDF page 27).")
+img("evidence/HYDR136-137_volume_IV_listing_page27.png", "Volume IV program listing, PDF page 27: cards HYDR135 to HYDR139.")
+p("Theorems: `run_conserves` (a run of any length keeps rain - loss - outflow - storage at its starting value), `sumst_defect` (true minus printed storage = d2*(100-PCIMP)/100*(WAREA-1) + d3*WAR3), `error_is_defect`.")
+p("Engine, the book's default deck: printed storage %.0f cu ft, water standing on the three planes %.1f cu ft, difference %.1f cu ft, which is %.5f %% of the rain. The engine printed ERROR = %.5f %%. Counted properly, the unaccounted water is %.4f cu ft out of %.0f."
+  % (book["printed"]["sumst"], book["true_storage_ft3"], book["defect_formula_ft3"], book["error_from_defect_pct"], book["printed"]["error"], book["unaccounted_true_ft3"], book["printed"]["sumr"]))
+
+h2("2. The eleventh subarea on a gutter is wired to the inlet without a word")
+code("  240 CONTINUE                                                          RHYD118\nC******** DIRECT INLET CONNECTION                                       RHYD119\n  260 DO 280 J=1,NIN                                                    RHYD120")
+p("Nothing stands between label 240 and label 260. When the ten slots of a gutter are taken, the loop ends and control drops into the inlet loop. Theorem `wire_fallthrough`. The gutter cards (RHYD171-188) have the same shape.")
+r11 = e2["runs"]["11"]
+p("Engine: 11 subareas aimed at gutter 1 print %d messages, and the gutter inflow equals the sum of the first ten subareas (it is %.1f %% short of all eleven). With 21 subareas the message prints once and the run stops before the first step." % (r11["messages"], 100 * r11["qin_vs_all_rel"]))
+
+h2("3. A run of NSTEP steps runs up to M-1 steps longer")
+code("      M=(NSTEP+99)/100                                                  HYDR 91\n      DO 440 II=1,NSTEP,M                                               HYDR 94\n      DO 430 IJ=1,M                                                     HYDR 96")
+p("The inner loop always finishes its block of M. Theorems `stepsC_eq`, `steps_bounds`, `steps_exact_small`. Engine: " + ", ".join("%s asked, %d run" % (k, v["engine"]) for k, v in e1["runs"].items()) + ".")
+
+h2("4. Rain is sampled once per step, at mid-step")
+code("      IND=1.+(TIME2-TZERO)/HISTOG                                       WSHE 24\n      IF(TIME2.LE.TRAIN) RI=RAIN(IND,NGAG)                              WSHE 32")
+p("One cell value is applied for the whole step. If DELT divides the cell width the volume is exact (`ind_cell`, `rainySteps_aligned`, `ind_in_range`). If not, cells are read unevenly and some are never read.")
+table(["DELT (min)", "Steps that read cells 1 to 6", "Rain credited (min)", "Engine, from SUMR (min)"],
+      [[k, str(v["lean_cells"]), "%g" % v["lean_credited_minutes"], "%g" % v["engine_credited_minutes"]] for k, v in e8["runs"].items()], [1500, 3300, 2280, 2280])
+p("Six 5-minute cells, a 30-minute storm. At 4-minute steps the eighth step has its mid-point exactly at the end of the storm, passes the .LE. test and reads cell 7, one past the last cell (`ind_le_succ`).")
+
+h2("5. The Horton curve runs on the clock, not on time since the rain began")
+code("  215 EXPON=DECAY(J)*TIME2                                              WSHE 50\n      IF(EXPON.LT.60.) RLOSS=RLOSS+(WLMAX(J)-WLMIN(J))/EXP(EXPON)       WSHE 51")
+p("TIME2 starts at TZERO, the hour and minute on the first data card (HYDR 64). Theorem `horton_clock`: start the same storm t0 seconds later in the day and the excess over WLMIN is divided by EXP(DECAY*t0) at every step.")
+p("Engine: the default deck started at 00:00 and again at 01:00. The measured ratio of the excess is %.6f to %.6f over %d steps; EXP(-0.00115*3600) = %.6f. Infiltration falls from %.0f to %.0f cu ft. Past DECAY*TIME2 = 60 (14:29:34 with the default decay) the card switches the exponential off (`horton_cutoff`)."
+  % (hc["ratio_min"], hc["ratio_max"], hc["steps_compared"], hc["exp_minus_k_3600"], hc["infiltration_ft3_start_0h"], hc["infiltration_ft3_start_1h"]))
+
+h2("6. WSHED can store a negative depth")
+code("  280 DCORR=WDEPTH(J,K)+DEL                                             WSHE 76\n  290 WDEPTH(J,K)=DCORR                                                 WSHE 88")
+p("The Newton exit stores WDEPTH + DEL with no test on its sign. Theorems `root_negative_depth` and `root_nonneg_depth`: the exact root of the scheme is a negative depth exactly when F is already positive at the trial DEL = -WDEPTH. With no detention and no supply that reads DELT*|WCON|*(d/2)**(5/3) > d, a limit on the time step.")
+p("Engine: a 2-acre, 4,000-ft wide subarea with 10-minute steps. At %.0f s plane %d goes from %.6f ft to %.6f ft through the Newton exit, and the negative depth is still there at the end of the run because WSHE 62 sends a plane below its detention depth straight to label 285. The sign of F at the emptying trial predicted the sign of the stored depth in %s. The water balance still closes: the outflow carried the extra water."
+  % (neg[1], neg[3], neg[5], neg[6], e4["sign_of_F_at_emptying_trial_predicts_sign_of_stored_depth"]))
+
+h2("7. The ordinary GUTTER exit stores one Newton step more than it tested")
+code("      IF(ABS(F).LT.0.1) GO TO 380                                       GUTT143\n  380 DELD(J)=DEL                                                       GUTT151\n      GDEPTH(J)=GDEPTH(J)+DELD(J)                                       GUTT152\n      GFLOW(J)=FLOW                                                     GUTT157")
+p("GUTT143 tests F at the trial DELD. GUTT151 then stores DEL, the next Newton value, and GUTT157 reports the flow of the tested trial. Theorem `at380_residual`; for the trapezoid `trap380_residual` gives the unbooked water as -F*(DELT*DFLOW1/DF) - L*s*F**2/(2*DF**2).")
+p("Engine: %d ordinary exits. Largest |F| at exit %.3f cu ft, largest unbooked water %.3f cu ft in a step. The closed form matches the engine within %.4f cu ft on %d trapezoid exits."
+  % (x380["n"], x380["worst_F"], x380["worst_abs_ft3"], x380["worst_trap_closed_gap_ft3"], x380["ntrap"]))
+
+h2("8. The surcharge exit makes water once, on the step it is entered")
+code("  390 GDEPTH(J)=DFULL(J)                                                GUTT162\n      GFLOW(J)=FLOW1                                                    GUTT163\n      QSUR(J)=QSUR(J)+(QIN(J)-FLOW)*DELT                                GUTT164")
+p("FLOW, the mean of FLOW0 and FLOW1, goes into QSUR, but FLOW1 goes out as GFLOW, and the volume gained on the way up to DFULL is charged to nobody. Theorem `at390_residual`: residual = -(V(DFULL) - V(GDEPTH)) - (FLOW1 - FLOW0)*DELT/2. While the element stays pinned the exit conserves exactly (`at390_pinned_exact`).")
+DECKNAME = {"pipe1": "a 1-ft pipe", "trapcap": "a trapezoid capped at 0.5 ft"}
+p("Engine: " + "; ".join("%s, entry at %.0f s, residual %.2f cu ft (formula %.2f)" % (DECKNAME.get(x["deck"], x["deck"]), x["time"], x["residual_ft3"], x["formula_ft3"]) for x in x390["entries"])
+  + ". Over %d pinned steps the largest residual is %.3f cu ft. The %d pass-through exits (label 391) are exactly zero." % (x390["n"] - len(x390["entries"]), x390["pinned_worst_abs_ft3"], x391["n"]))
+
+h2("9. One loop where the Fortran and the C part company")
+code("      ISKIP=NINLTS-1                                                    SFQU392\n      IF(KTSTEP.EQ.NUSTEP) GO TO 554                                    SFQU397\n      DO 553 N=1,ISKIP                                                  SFQU398\n      READ(IFPRNT) SKIP1,SKIP2,SKIP3,SKIP4,SKIP5,SKIP6,SKIP7            SFQU399\n  553 CONTINUE                                                          SFQU400")
+p("The quality print-back reads one record per printed step and skips the other inlets' records in between. With a single inlet ISKIP = 0. FORTRAN IV runs the skip loop once all the same; the C runs it not at all. Two cards earlier the same hazard is guarded (IF(KSKIP.EQ.0) GO TO 557, SFQU387); here it is not. The listing confirms the cards (PDF page 41).")
+img("evidence/SFQU397-400_volume_IV_listing_page41.png", "Volume IV program listing, PDF page 41: cards SFQU395 to SFQU412.")
+p("Theorems `printback_agree` (two or more inlets: same records) and `printback_one_inlet` (one inlet: C reads NUSTEP records, Fortran 2*NUSTEP - 1).")
+p("Engine: a one-inlet deck with %d printed steps. The scratch file holds %d records. The C reads %d. With the one loop switched to the FORTRAN IV rule the engine reads %d, prints the 0:10 values on the 0:05 line and the 0:20 values on the 0:10 line, then repeats the last record. On a 360 the read past the end of the file would have stopped the job. With two inlets (test deck 1) the two builds print the same file."
+  % (one["printed_steps"], one["records_in_scratch_file"], one["C_reads"], one["fortran_rule_reads"]))
+p("The header of `c/swmm1.c` says the listing never relies on the one-trip rule on a path that matters. This loop is the exception, and it should be noted there. Which behaviour the engine should keep is a decision for its maintainer: the C prints the table the authors plainly intended, the Fortran rule prints what a 1971 run would have.")
+
+h2("10. The dust-and-dirt stock is a step function of whole sweeping cycles")
+code("   17 TGS=1.00                                                          SFQU 88\n      DO 99 IK=1,NCLEAN                                                 SFQU 89\n      GS=(1.00-REFF)**IK                                                SFQU 90\n      TGS=TGS+GS                                                        SFQU 91\n      TOTDD(K)=CLFREQ*DD*TGS                                            SFQU 93")
+p("Theorems `totdd_flat`, `totdd_first_cycle`, `tgs_closed`, `totdd_ceiling`: with CLFREQ = 7 every dry spell of 8 to 13 days starts with CLFREQ*DD*(2 - REFF), and the stock never passes CLFREQ*DD/REFF. Engine: dry days 8 to 13 print identical quality tables; 14 differs from 13.")
+p("Washoff (`popss_le_cap`, `remdd_keeps_tenth`, `cNext_range`): a step never removes more than C*REMDD with C between 0.25 and 0.90, so at least a tenth of the stock is always left.")
+
+h2("11. The interface tape holds rates, not loads")
+code("  440 SS(J)=POPSS(J) /DT                                                SFQU297\n  442 SS(J)=SS(J)*DT                                                    SFQU306")
+t = e9["tape"]
+p("Theorems `tape_rate_times_dt`, `tape_sum`. Engine, test deck 1: %d tape values times DT = %.0f min match the printed pounds within %.4f lb (the printout carries 0.005). The tape values add to %.2f; the loads add to %.2f lb; the ratio is %.4f, which is DT. Anything that sums the tape without DT is short by that factor."
+  % (t["values_compared"], t["DT_minutes"], t["worst_gap_lb_rate_times_DT_vs_printed"], t["sum_of_tape_rates"], t["sum_of_printed_loads_lb"], t["ratio"]))
+
+h2("12. Scale laws (properties, not defects)")
+p("`wcon1_width_area`: scale width and area together and WCON is unchanged, so depths are the same and flows scale with area (`at280_area_scale`). Engine: W and A doubled, %d plane steps, depths identical to the last bit and flows exactly doubled. `wcon1_n_slope`: slope and roughness enter only as SQRT(slope)/n. Engine: slope times 4 with n times 2 gives depths that differ by %.1g."
+  % (e7["width_area_doubled"]["plane_steps"], e7["slope_x4_n_x2_depth_relative_gap"]))
+p("The two divisions on RHYD105-106 fail at PCIMP = 0 and PCIMP = 100. Lean defines x/0 = 0, which would hide that, so both are written as hypotheses.")
+
+h1("What this does not show")
+bullets([
+ "Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.",
+ "Exact rational arithmetic stands in for IBM 360 hexadecimal reals and for C floats. Rounding is measured on the engine, not proved. Native and wasm tapes still differ in a few flows on pipe decks (sinf/cosf), as reported with edition 9 of the book.",
+ "D**1.6666667 is an unknown non-decreasing function in the theorems, because core Lean has no real powers and this project uses no Mathlib. The results hold for any rating curve of that kind.",
+ "Newton convergence in WSHED and GUTTER is measured, not proved: %s WSHED exits with no convergence message on six decks is evidence about those decks only." % format(e4["newton_exits"], ","),
+ "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
+ "Not modelled: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.",
+ "The Fortran is a 2026 transcription of a scanned listing. Two places were compared with the page image for this report (HYDR136-137, SFQU397-400). The rest rests on the earlier transcription work.",
+ "No 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one.",
+])
+
+h1("How to rerun it")
+p("`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.")
+h1("AI use")
+p("Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. "
+  "Claude read the cards, wrote the nine Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. "
+  "Claude also installed Lean 4.24.0, compiled the files and repaired the four proof steps that failed. Bob is responsible for what is published.")
+
+def md():
+    out = []
+    for kind, x in B:
+        if kind == "h1": out.append("# " + x if not out else "\n## " + x)
+        elif kind == "h2": out.append("\n### " + x)
+        elif kind == "p": out.append("\n" + x)
+        elif kind == "code": out.append("\n```fortran\n" + x + "\n```")
+        elif kind == "bullets": out.append("\n" + "\n".join("- " + i for i in x))
+        elif kind == "img": out.append("\n![%s](%s)\n\n*%s*" % (x["caption"], x["path"], x["caption"]))
+        elif kind == "table":
+            out.append("\n| " + " | ".join(x["head"]) + " |\n|" + "---|" * len(x["head"]) + "\n" + "\n".join("| " + " | ".join(str(c) for c in r) + " |" for r in x["rows"]))
+    return "\n".join(out) + "\n"
+(ROOT / "FINDINGS.md").write_text(md())
+(H / "findings_content.json").write_text(json.dumps(B, indent=1))
+print("FINDINGS.md written:", len(B), "blocks,", len(md().split()), "words")

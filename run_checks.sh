@@ -1,0 +1,20 @@
+#!/bin/sh
+# Every check. Needs: python3 with z3-solver and sympy, a C compiler, and Lean 4.24.0 (lake) for the last step.
+set -e
+cd "$(dirname "$0")"
+sh engine/build.sh
+cd checks
+python3 prove.py            # every theorem statement, by z3 / sympy / exact evaluation
+python3 engine_checks.py    # ten experiments on the engine
+python3 cards.py            # Fortran against C, card by card
+python3 doloops.py           # add -v for the table of data-dependent loops
+cd ..
+if command -v lake >/dev/null 2>&1; then
+  lake build
+  lake env lean check_axioms.lean > checks/axioms.txt
+  echo "Lean: build passed; $(grep -c . checks/axioms.txt) theorems, axioms listed in checks/axioms.txt"
+  if grep -q sorryAx checks/axioms.txt; then echo "A THEOREM DEPENDS ON sorry"; exit 1; fi
+else
+  echo "lake not found: the Lean build was skipped (install Lean 4.24.0 with elan)"
+fi
+echo "All checks passed."

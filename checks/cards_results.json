@@ -1,0 +1,284 @@
+{
+ "HYDR": {
+  "fortran_file": "hydro.f",
+  "c_file": "swmm1.c",
+  "compared": 80,
+  "match": 77,
+  "rewrite": 3,
+  "MISMATCH": 0,
+  "skip": 26,
+  "no_c_line": 0,
+  "rewrites": [
+   {
+    "card": "HYDR75",
+    "fortran": "IF(ISUB.LE.0)GOTO2260",
+    "c": "if (ISUB <= 0) continue;",
+    "note": "GO TO 2260 became `continue`"
+   },
+   {
+    "card": "HYDR77",
+    "fortran": "IF(NGTOG(ISUB,J).EQ.0)GOTO2260",
+    "c": "if (NGTOG(ISUB,J) == 0) break;",
+    "note": "GO TO 2260 became `break`"
+   },
+   {
+    "card": "HYDR84",
+    "fortran": "IF(NGUT(I).EQ.0)GOTO2280",
+    "c": "if (NGUT(I) == 0) continue;",
+    "note": "GO TO 2280 became `continue`"
+   }
+  ],
+  "unresolved": []
+ },
+ "RHYD": {
+  "fortran_file": "rhydro.f",
+  "c_file": "swmm1.c",
+  "compared": 113,
+  "match": 93,
+  "rewrite": 17,
+  "MISMATCH": 3,
+  "skip": 100,
+  "no_c_line": 0,
+  "rewrites": [
+   {
+    "card": "RHYD115",
+    "fortran": "IF(NWTOG(NGOTO,J).GT.0)GOTO240",
+    "c": "if (NWTOG(NGOTO,J) > 0) continue;",
+    "note": "GO TO 240 became `continue`"
+   },
+   {
+    "card": "RHYD121",
+    "fortran": "IF(NWTOI(J).GT.0)GOTO280",
+    "c": "if (NWTOI(J) > 0) continue;",
+    "note": "GO TO 280 became `continue`"
+   },
+   {
+    "card": "RHYD175",
+    "fortran": "IF(NGTOG(NGOTO,J).GT.0)GOTO380",
+    "c": "if (NGTOG(NGOTO,J) > 0) continue;",
+    "note": "GO TO 380 became `continue`"
+   },
+   {
+    "card": "RHYD182",
+    "fortran": "IF(NGTOI(J).GT.0)GOTO420",
+    "c": "if (NGTOI(J) > 0) continue;",
+    "note": "GO TO 420 became `continue`"
+   },
+   {
+    "card": "RHYD198",
+    "fortran": "IF(NWTOG(N,1).EQ.0.AND.NGTOG(N,1).EQ.0)GOTO540",
+    "c": "if (NWTOG(N,1) == 0 && NGTOG(N,1) == 0) continue;",
+    "note": "GO TO 540 became `continue`"
+   },
+   {
+    "card": "RHYD199",
+    "fortran": "IF(NPG(N).NE.0)GOTO540",
+    "c": "if (NPG(N) != 0) continue;",
+    "note": "GO TO 540 became `continue`"
+   },
+   {
+    "card": "RHYD203",
+    "fortran": "IF(NGTOI(J).GT.0)GOTO520",
+    "c": "if (NGTOI(J) > 0) continue;",
+    "note": "GO TO 520 became `continue`"
+   },
+   {
+    "card": "RHYD205",
+    "fortran": "GOTO540",
+    "c": "break;",
+    "note": "GO TO 540 became `break`"
+   },
+   {
+    "card": "RHYD220",
+    "fortran": "IF(GLEN(J).LE.0.)GOTO620",
+    "c": "if (GLEN(J) <= 0.f) continue;",
+    "note": "GO TO 620 became `continue`"
+   },
+   {
+    "card": "RHYD222",
+    "fortran": "IF(NGTOG(J,N))605,606,605",
+    "c": "if (NGTOG(J,N) == 0) break;",
+    "note": "three-way IF 605,606,605 became a one-way test `== 0` with fall-through"
+   },
+   {
+    "card": "RHYD225",
+    "fortran": "IF(N)607,607,608",
+    "c": "if (N <= 0)",
+    "note": "three-way IF 607,607,608 became a one-way test `<= 0` with fall-through"
+   },
+   {
+    "card": "RHYD231",
+    "fortran": "IF(NWTOG(J,N))610,615,610",
+    "c": "if (NWTOG(J,N) == 0) break;",
+    "note": "three-way IF 610,615,610 became a one-way test `== 0` with fall-through"
+   },
+   {
+    "card": "RHYD234",
+    "fortran": "IF(N)620,620,616",
+    "c": "if (N <= 0) continue;",
+    "note": "three-way IF 620,620,616 became a one-way test `<= 0` with fall-through"
+   },
+   {
+    "card": "RHYD242",
+    "fortran": "IF(NGTOI(N))628,630,628",
+    "c": "if (NGTOI(N) == 0) break;",
+    "note": "three-way IF 628,630,628 became a one-way test `== 0` with fall-through"
+   },
+   {
+    "card": "RHYD245",
+    "fortran": "IF(N)634,634,633",
+    "c": "if (N > 0)",
+    "note": "three-way IF 634,634,633 became a one-way test `> 0` with fall-through"
+   },
+   {
+    "card": "RHYD250",
+    "fortran": "IF(NWTOI(N))636,638,636",
+    "c": "if (NWTOI(N) == 0) break;",
+    "note": "three-way IF 636,638,636 became a one-way test `== 0` with fall-through"
+   },
+   {
+    "card": "RHYD253",
+    "fortran": "IF(N)640,640,639",
+    "c": "if (N > 0)",
+    "note": "three-way IF 640,640,639 became a one-way test `> 0` with fall-through"
+   }
+  ],
+  "unresolved": [
+   {
+    "card": "RHYD227",
+    "fortran": "GOTO609",
+    "c": "else { LB();",
+    "note": "GO TO"
+   },
+   {
+    "card": "RHYD247",
+    "fortran": "GOTO635",
+    "c": "else { LB();",
+    "note": "GO TO"
+   },
+   {
+    "card": "RHYD288",
+    "fortran": "IF(NSTOP.EQ.1)STOP",
+    "c": "return;",
+    "note": "C is not an if"
+   }
+  ]
+ },
+ "WSHE": {
+  "fortran_file": "wshed.f",
+  "c_file": "swmm1.c",
+  "compared": 48,
+  "match": 47,
+  "rewrite": 1,
+  "MISMATCH": 0,
+  "skip": 15,
+  "no_c_line": 0,
+  "rewrites": [
+   {
+    "card": "WSHE35",
+    "fortran": "IF(WAREA(J).EQ.0.)GOTO320",
+    "c": "if (WAREA(J) == 0.f) continue;",
+    "note": "GO TO 320 became `continue`"
+   }
+  ],
+  "unresolved": []
+ },
+ "GUTT": {
+  "fortran_file": "gutter.f",
+  "c_file": "swmm1.c",
+  "compared": 100,
+  "match": 100,
+  "rewrite": 0,
+  "MISMATCH": 0,
+  "skip": 22,
+  "no_c_line": 0,
+  "rewrites": [],
+  "unresolved": []
+ },
+ "SFQU": {
+  "fortran_file": "sfqual.f",
+  "c_file": "sfqual.c",
+  "compared": 273,
+  "match": 261,
+  "rewrite": 8,
+  "MISMATCH": 4,
+  "skip": 102,
+  "no_c_line": 0,
+  "rewrites": [
+   {
+    "card": "SFQU35",
+    "fortran": "IF(DRYDAY-CLFREQ)10,10,11",
+    "c": "if (DRYDAY - CLFREQ <= 0.f) goto L10;",
+    "note": "three-way IF 10,10,11 became a one-way test `<= 0` with fall-through"
+   },
+   {
+    "card": "SFQU83",
+    "fortran": "IF(DRYDAY-CLFREQ)16,16,17",
+    "c": "if (DRYDAY - CLFREQ <= 0.f) goto L16; else goto L17;",
+    "note": "three-way IF with two equal labels became if/else"
+   },
+   {
+    "card": "SFQU133",
+    "fortran": "IF(JN(N)-INPUT(K))1240,1250,1240",
+    "c": "if (JN(N) - INPUT(K) == 0) goto L1250;",
+    "note": "three-way IF 1240,1250,1240 became a one-way test `== 0` with fall-through"
+   },
+   {
+    "card": "SFQU134",
+    "fortran": "IF(K.EQ.KTNUM)GOTO1245",
+    "c": "if (K == KTNUM) continue;",
+    "note": "GO TO 1245 became `continue`"
+   },
+   {
+    "card": "SFQU142",
+    "fortran": "IF(K.EQ.KTNUM)GOTO1270",
+    "c": "if (K == KTNUM) continue;",
+    "note": "GO TO 1270 became `continue`"
+   },
+   {
+    "card": "SFQU287",
+    "fortran": "IF(JJ.EQ.KTNUM)GOTO333",
+    "c": "if (JJ == KTNUM) continue;",
+    "note": "GO TO 333 became `continue`"
+   },
+   {
+    "card": "SFQU368",
+    "fortran": "IF(KK.EQ.KTNUM)GOTO334",
+    "c": "if (KK == KTNUM) continue;",
+    "note": "GO TO 334 became `continue`"
+   },
+   {
+    "card": "SFQU418",
+    "fortran": "IF(KTSTEP.NE.NUSTEP)GOTO555",
+    "c": "if (KTSTEP != NUSTEP) continue;",
+    "note": "GO TO 555 became `continue`"
+   }
+  ],
+  "unresolved": [
+   {
+    "card": "SFQU122",
+    "fortran": "IF(NOW.NE.NINLTS)STOP",
+    "c": "return;",
+    "note": "C is not an if"
+   },
+   {
+    "card": "SFQU258",
+    "fortran": "POP(JJ)=0.0",
+    "c": ";",
+    "note": "C is not an assignment"
+   },
+   {
+    "card": "SFQU259",
+    "fortran": "POPSS(JJ)=0.0",
+    "c": ";",
+    "note": "C is not an assignment"
+   },
+   {
+    "card": "SFQU260",
+    "fortran": "CBINC(JJ)=0.0",
+    "c": ";",
+    "note": "C is not an assignment"
+   }
+  ]
+ }
+}

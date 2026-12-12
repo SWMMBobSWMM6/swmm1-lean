@@ -1,0 +1,70 @@
+# swmm1-lean: the SWMM 1 Runoff Block (1971) in Lean 4
+
+Theorems about the Runoff Block of EPA SWMM Version 1 (October 1971, report 11024 DOC 10/71,
+Volume IV program listing) and about the C translation of it in `swmm1-runoff-engine`.
+House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
+definition a card-by-card transcription with the card in a comment.
+
+**Status, 12 December 2026: all nine files compile under Lean 4.24.0.** 85 theorems, no `sorry`,
+axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
+was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
+C engine. Read `FINDINGS.md` first.
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `Swmm1/Loops.lean` | Stage 1. DO loops in FORTRAN IV against C; the step count (HYDR 91-96) |
+| `Swmm1/Tributary.lean` | Stage 2. Where a subarea card lands (RHYD112-131) |
+| `Swmm1/Wshed.lean` | Stage 3. One plane, one step: every branch conserves (WSHE 37-92) |
+| `Swmm1/Newton.lean` | Stage 4. The equation Newton solves (WSHE 63-73) |
+| `Swmm1/Ledger.lean` | Stage 5. The continuity ledger and the printed storage (HYDR133-139) |
+| `Swmm1/Gutter.lean` | Stage 6. The three exits of GUTTER (GUTT151-166) |
+| `Swmm1/Scale.lean` | Stage 7. Scale laws and the Horton clock (RHYD105-106, WSHE 50-51) |
+| `Swmm1/Rain.lean` | Stage 8. Reading the hyetograph (WSHE 24, 32) |
+| `Swmm1/Sfqual.lean` | Stage 9. Dust-and-dirt stock, washoff cap, tape, and the SFQU398 loop |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 85 theorems, and its output |
+| `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
+| `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
+| `checks/engine_checks.py` | Ten experiments on the C engine |
+| `checks/cards.py` | Fortran against C, card by card (614 cards) |
+| `checks/doloops.py` | Census of the 58 DO loops: one-trip against zero-trip |
+| `checks/report.py`, `checks/make_docx.js` | Write `FINDINGS.md` and the .docx from the result files |
+| `engine/c`, `engine/src` | Bob Dickinson's C and Fortran sources, unchanged |
+| `engine/make_probe.py` | Adds print-only probes to a copy of `swmm1.c` |
+| `engine/make_onetrip.py` | Copy of `sfqual.c` with the FORTRAN IV rule at the one loop SFQU398 |
+| `evidence/` | Crops of the 1971 listing for the two cards the findings lean on hardest |
+
+## Run it
+
+```
+sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
+```
+
+It builds four engines from `engine/c`, checks all 85 statements without Lean (12 false controls
+must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, then runs
+`lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.
+
+## What the checks do and do not establish
+
+- `lake build` establishes that each theorem follows from the Lean definitions.
+- That the definitions say what the cards say rests on reading them side by side (each
+  definition quotes its card), on `cards.py` for Fortran against C, and on the engine experiments.
+- `prove.py` re-states every theorem by hand for Z3, sympy or exact evaluation: a second opinion
+  on the statements that does not depend on Lean.
+- Exact rationals stand in for IBM 360 reals and C floats; `D**1.6666667` is an unknown
+  non-decreasing function; Newton convergence is measured, not proved. See the last sections of
+  `FINDINGS.md`.
+
+## Units
+
+US customary (feet, seconds, cfs, inches per hour on the cards), because the 1971 cards are.
+
+## AI use
+
+Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson,
+who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine
+source, the listing and the book. Claude read the cards, wrote the nine Lean files, the Python
+mirror and the checks, built the probe and one-trip variants of the engine, ran every check and
+wrote the findings, then installed Lean 4.24.0, compiled the files and repaired the four proof
+steps that failed. Bob is responsible for what is published.
