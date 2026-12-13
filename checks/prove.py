@@ -912,6 +912,39 @@ reg("big_in_sum", "exact", all(hfB <= M.trSum(xs) for xs in hfRuns if hfB in xs)
 EX["Highrf"] = [all(M.hrfH1(hm, Fr(4)) == Fr(27, 40) * hm for hm in (Fr(15), Fr(-2), Fr(7, 3))), 1 + M.hrfLoop(3, 10, 0) == 4, 1 + M.hrfLoop(79, 100, 0) == 80,
                 M.hrfDs(Fr(100), Fr(1, 2), Fr(24), Fr(695), Fr(10)) == 20 * M.hrfDs(Fr(100), Fr(1, 2), Fr(24), Fr(695), Fr(1, 2)), M.hrfSbod(Fr(3), [False] * 9 + [True, True]) == M.hrfSbod(Fr(3), [True, True])]
 
+# ---------------------------------------------------------------- GutterOrder
+def go_rand():
+    """gutters 1..n, each draining to the inlet (0) or to any gutter, itself included: trees, loops, both"""
+    n = random.randint(1, 14); down = {g: (0 if random.random() < 0.3 else random.randint(1, n)) for g in range(1, n + 1)}
+    up = {}
+    for g, d in down.items():
+        if d: up.setdefault(d, []).append(g)
+    return up, [g for g, d in down.items() if d == 0], down, n
+def go_off(down):
+    """gutters whose way downstream never reaches the inlet"""
+    off = set()
+    for g in down:
+        seen, x = set(), g
+        while x and x not in seen: seen.add(x); x = down[x]
+        if x: off.add(g)
+    return off
+goCases = [go_rand() for _ in range(3000)]; goF = lambda n: (0, 1, n // 2, n, n + 3, 160)
+goNote = "3,000 random sets of 1 to 14 gutter cards (trees, loops and both), six amounts of fuel"
+reg("gut_queue_kept", "exact", all(y in M.gutBfs(up, f, q) for up, q, d, n in goCases for f in goF(n) for y in q), goNote)
+reg("gut_order_upstream_later", "exact", all(M.gutLater(up, f, M.gutBfs(up, f, q)) for up, q, d, n in goCases for f in goF(n)), goNote)
+goL = [(up, k, l) for up, q, d, n in goCases for f in goF(n) for l in [M.gutBfs(up, f, q)] for k in (len(l), len(l) + 2)] + \
+      [(up, k, l) for up, q, d, n in goCases[:600] for l in [random.sample(range(1, n + 1), random.randint(0, n))] for k in (len(l),) if M.gutLater(up, k, l)]
+reg("gut_later_closed", "exact", all(u in l for up, k, l in goL if M.gutLater(up, k, l) and len(l) <= k for x in l for u in up.get(x, [])), "the lists found above and 600 random lists, those that meet the hypothesis")
+reg("gut_order_closed", "exact", all(u in l for up, q, d, n in goCases for f in goF(n) for l in [M.gutBfs(up, f, q)] if len(l) <= f for x in l for u in up.get(x, [])), goNote)
+reg("gut_off_tree_never_ordered", "exact", all(not (go_off(d) & set(M.gutBfs(up, f, q))) for up, q, d, n in goCases for f in goF(n)) and sum(1 for up, q, d, n in goCases if go_off(d)) > 500,
+    goNote + "; S is the set of gutters whose way downstream never reaches the inlet")
+goArr = [[random.choice((0, 0, random.randint(1, 160))) for _ in range(random.randint(0, 30))] for _ in range(1000)]
+reg("shift_length", "exact", all(len(M.gutShift(l)) == len(l) for l in goArr), "1,000 random arrays of 0 to 30 entries")
+reg("filter_zeros", "exact", all([x for x in [0] * z if x != 0] == [] for z in range(200)), "z = 0..199")
+reg("shift_order_then_old", "exact", all(M.gutShift([0] * z + b) == b + ([0] * z + b)[len(b):] for z in range(0, 12) for b in ([random.randint(1, 160) for _ in range(random.randint(0, 12))] for _ in range(60))), "z = 0..11, 60 random orders each")
+EX["GutterOrder"] = [M.gutBfs({1: [2, 3], 2: [4]}, 160, [1])[::-1] == [4, 3, 2, 1], M.gutBfs({5: [6, 7], 6: [5]}, 160, [1]) == [1],
+                     M.gutShift([0, 0, 0, 0, 2, 1]) == [2, 1, 0, 0, 2, 1], M.gutShift([0, 0, 3, 2, 1]) == [3, 2, 1, 2, 1]]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -989,6 +1022,9 @@ ctrl("the first backwash waits for HM", refute([hfHm > 0, hfN >= 1], hfHm * z3.Q
 ctrl("the effluent of a backwash step is never negative", refute([hfQi >= 0, hfU >= 0], hfQi - zQqrm(hfU) >= 0)[0])
 ctrl("a longer filter run leaves more BOD for the backwash water", all(M.hrfSbod(Fr(3), [False] * 7 + l) > M.hrfSbod(Fr(3), l) for l in hfLists))
 ctrl("BIG leaves the maximum alone", all(M.trMaxRun(Fr(0), xs) < hfB for xs in hfRuns if hfB in xs))
+ctrl("every gutter with a card is put in the order", all(set(M.gutBfs(up, 160, q)) == set(d) for up, q, d, n in goCases))
+ctrl("the gutters are computed in the order they are found", all(M.gutBfs(up, 160, q) == M.gutBfs(up, 160, q)[::-1] for up, q, d, n in goCases))
+ctrl("the shift leaves zeros above the order", all(all(x == 0 for x in M.gutShift(l)[len([y for y in l if y]):]) for l in goArr))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

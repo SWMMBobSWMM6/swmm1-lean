@@ -354,3 +354,11 @@ open Swmm1
 #print axioms big_stays_maximum
 #print axioms big_is_the_maximum
 #print axioms big_in_sum
+#print axioms gut_queue_kept
+#print axioms gut_order_upstream_later
+#print axioms gut_later_closed
+#print axioms gut_order_closed
+#print axioms gut_off_tree_never_ordered
+#print axioms shift_length
+#print axioms filter_zeros
+#print axioms shift_order_then_old

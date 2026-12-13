@@ -1,7 +1,7 @@
 {
- "theorems": 354,
- "checked": 354,
- "passed": 354,
+ "theorems": 362,
+ "checked": 362,
+ "passed": 362,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -9,6 +9,10 @@
   "Filth": {
    "evaluated": 1,
    "in_lean": 1
+  },
+  "GutterOrder": {
+   "evaluated": 4,
+   "in_lean": 4
   },
   "Highrf": {
    "evaluated": 5,
@@ -149,7 +153,10 @@
   "the first backwash waits for HM": "refused, as it should be",
   "the effluent of a backwash step is never negative": "refused, as it should be",
   "a longer filter run leaves more BOD for the backwash water": "refused, as it should be",
-  "BIG leaves the maximum alone": "refused, as it should be"
+  "BIG leaves the maximum alone": "refused, as it should be",
+  "every gutter with a card is put in the order": "refused, as it should be",
+  "the gutters are computed in the order they are found": "refused, as it should be",
+  "the shift leaves zeros above the order": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1924,6 +1931,46 @@
    "kind": "exact",
    "ok": true,
    "detail": "400 random runs"
+  },
+  "gut_queue_kept": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "3,000 random sets of 1 to 14 gutter cards (trees, loops and both), six amounts of fuel"
+  },
+  "gut_order_upstream_later": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "3,000 random sets of 1 to 14 gutter cards (trees, loops and both), six amounts of fuel"
+  },
+  "gut_later_closed": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the lists found above and 600 random lists, those that meet the hypothesis"
+  },
+  "gut_order_closed": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "3,000 random sets of 1 to 14 gutter cards (trees, loops and both), six amounts of fuel"
+  },
+  "gut_off_tree_never_ordered": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "3,000 random sets of 1 to 14 gutter cards (trees, loops and both), six amounts of fuel; S is the set of gutters whose way downstream never reaches the inlet"
+  },
+  "shift_length": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "1,000 random arrays of 0 to 30 entries"
+  },
+  "filter_zeros": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "z = 0..199"
+  },
+  "shift_order_then_old": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "z = 0..11, 60 random orders each"
   }
  }
 }

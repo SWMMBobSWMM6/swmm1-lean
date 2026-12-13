@@ -352,3 +352,11 @@
 'Swmm1.big_stays_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Swmm1.big_is_the_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Swmm1.big_in_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Swmm1.gut_queue_kept' does not depend on any axioms
+'Swmm1.gut_order_upstream_later' does not depend on any axioms
+'Swmm1.gut_later_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Swmm1.gut_order_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Swmm1.gut_off_tree_never_ordered' depends on axioms: [propext]
+'Swmm1.shift_length' depends on axioms: [propext, Quot.sound]
+'Swmm1.filter_zeros' depends on axioms: [propext]
+'Swmm1.shift_order_then_old' depends on axioms: [propext, Quot.sound]

@@ -345,3 +345,14 @@ def trMaxRun(mx, xs):
     for x in xs: mx = trMax(mx, x)
     return mx
 def trSum(xs): return sum(xs, Fr(0))
+
+# ---- stage 27: the order of the gutters (GutterOrder.lean).  up is a dict: gutter -> list of gutters draining into it
+def gutBfs(up, fuel, q):
+    out, q = [], list(q)
+    while fuel > 0 and q:
+        x = q.pop(0); out.append(x); q += up.get(x, []); fuel -= 1
+    return out + q
+def gutLater(up, n, l): return all(all(u in l[k + 1:] for u in up.get(x, [])) for k, x in enumerate(l[:n]))
+def gutShift(l):
+    f = [x for x in l if x != 0]
+    return f + l[len(f):]
