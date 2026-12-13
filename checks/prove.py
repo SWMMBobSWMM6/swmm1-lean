@@ -601,6 +601,29 @@ reg("conversion_16050_vs_conver", "exact", Fr(16050) * Fr(624, 10) / 1000000 == 
 reg("conversion_16050_vs_factor", "exact", Fr(1002, 1000) < Fr(16050) * Fr(646, 1000) * Fr(835, 100) / 86400, "exact arithmetic: 1.002029")
 EX["Levels"] = [M.cl2Bcou(Fr(12)) == 0, M.cl2Bcou(Fr(119, 10)) == Fr(119, 20)]
 
+# ---------------------------------------------------------------- Filth
+wA, wI, wB, wS = RV("wadwf wainfil wbase ws")
+zCF = lambda base: wA / (wI / base * wS + wS)
+Z("filth_sewage_total_base", [wB != 0, wS != 0, wB + wI != 0], wS * zCF(wB) * (wB + wI) == wA * wB)
+Z("filth_sewage_total", [wA != 0, wS != 0, wA + wI != 0], wS * zCF(wA) * (wA + wI) == wA * wA)
+Z("filth_exceeds_measured", [wA != 0, wS != 0, wA + wI != 0], (wS * zCF(wA) + wI - wA) * (wA + wI) == wI * wI)
+Z("filth_excess_positive", [wA > 0, wI > 0, wS != 0], wA < wS * zCF(wA) + wI)
+Z("filth_right_base", [wA - wI != 0, wA != 0, wS != 0], wS * zCF(wA - wI) + wI == wA)
+ok_f = True
+for trial in range(300):
+    a_, i_, s_ = rfr(1, 500), rfr(0.01, 300), rfr(0.01, 900)
+    tot = s_ * M.filthCF2(a_, i_, a_, s_)
+    ok_f &= tot == a_ * a_ / (a_ + i_) and tot + i_ - a_ == i_ * i_ / (a_ + i_) and (a_ == i_ or s_ * M.filthCF2(a_, i_, a_ - i_, s_) + i_ == a_)
+for nm in ("filth_sewage_total", "filth_exceeds_measured", "filth_right_base"):
+    R[nm]["ok"] &= ok_f; R[nm]["detail"] += "; also 300 exact cases through checks/model.py"
+reg("strength_at_100", "exact", 1290 < M.strength(Fr(20, 100), Fr(100)) < 1300 and 1420 < M.strength(Fr(22, 100), Fr(100)) < 1430, "exact arithmetic: 1292.8 and 1422.1")
+reg("strength_at_85", "exact", 1520 < M.strength(Fr(20, 100), Fr(85)) < 1522 and 1672 < M.strength(Fr(22, 100), Fr(85)) < 1674, "exact arithmetic: 1521.0 and 1673.1")
+wV, wP, wD, wT, wG = RV("wvalue wprice wdwlngs wtdwfa wtrgga")
+Z("linaweaver2_negative", [wD > 0, 206 + z3.Q(347, 100) * wV < z3.Q(130, 100) * wP], (206 + z3.Q(347, 100) * wV - z3.Q(130, 100) * wP) * wD * z3.Q(134, 1000) / 86400 < 0)
+reg("dwellings_only_no_coliforms", "exact", all(M.filthColi(rfr(0, 9e11), rfr(0, 900), Fr(0)) == 0 for _ in range(50)), "50 random cases")
+Z("cf_guard_misses", [wT == 0, wG > 0], And(Not(wT + wG <= 0), wT == 0))
+EX["Filth"] = [Fr(7) * M.filthCF2(Fr(10), Fr(2), Fr(10), Fr(7)) + 2 == Fr(31, 3)]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -644,6 +667,8 @@ ctrl("the no-flood split never sends the basin more than arrived", refute([uQ > 
 ctrl("bar racks never take out more solids than arrive", refute([vQ > 0, vDt > 0, vSc >= 0], zLoad - zSsrm >= 0)[0])
 ctrl("more BOD into the chlorine tank never means less out", refute([vB >= 0, vX >= vB], If(2 * If(vX / 10 < 6, 6, If(vX / 10 > 25, 25, vX / 10)) > vX, vX / 2, vX - 2 * If(vX / 10 < 6, 6, If(vX / 10 > 25, 25, vX / 10))) >= zBc)[0])
 ctrl("a second chlorination adds to the first", all((lambda v1, v2, sc, q, c: M.kill(v2, sc, sc, q, M.kill(v1, sc, sc, q, c)[0])[1] < M.kill(v2, sc, sc, q, c)[1])(rfr(100, 900), rfr(100, 900), rfr(1, 9), rfr(1, 9), rfr(1, 9)) for _ in range(20)))
+ctrl("after CF2 the sewage flows plus the infiltration equal the measured flow", refute([wA > 0, wI > 0, wS > 0], wS * zCF(wA) + wI == wA)[0])
+ctrl("1300 lb/day/cfs is the strength at 85 gallons per person", 1290 < M.strength(Fr(20, 100), Fr(85)) < 1310)
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

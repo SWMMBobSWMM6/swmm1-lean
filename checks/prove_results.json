@@ -1,11 +1,15 @@
 {
- "theorems": 217,
- "checked": 217,
- "passed": 217,
+ "theorems": 227,
+ "checked": 227,
+ "passed": 227,
  "failed": [],
  "missing": [],
  "extra": [],
  "examples": {
+  "Filth": {
+   "evaluated": 1,
+   "in_lean": 1
+  },
   "Levels": {
    "evaluated": 2,
    "in_lean": 2
@@ -91,7 +95,9 @@
   "the no-flood split never sends the basin more than arrived": "refused, as it should be",
   "bar racks never take out more solids than arrive": "refused, as it should be",
   "more BOD into the chlorine tank never means less out": "refused, as it should be",
-  "a second chlorination adds to the first": "refused, as it should be"
+  "a second chlorination adds to the first": "refused, as it should be",
+  "after CF2 the sewage flows plus the infiltration equal the measured flow": "refused, as it should be",
+  "1300 lb/day/cfs is the strength at 85 gallons per person": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1181,6 +1187,56 @@
    "kind": "exact",
    "ok": true,
    "detail": "exact arithmetic: 1.002029"
+  },
+  "filth_sewage_total_base": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "filth_sewage_total": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 300 exact cases through checks/model.py"
+  },
+  "filth_exceeds_measured": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 300 exact cases through checks/model.py"
+  },
+  "filth_excess_positive": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "filth_right_base": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 300 exact cases through checks/model.py"
+  },
+  "strength_at_100": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic: 1292.8 and 1422.1"
+  },
+  "strength_at_85": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic: 1521.0 and 1673.1"
+  },
+  "linaweaver2_negative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dwellings_only_no_coliforms": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "50 random cases"
+  },
+  "cf_guard_misses": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
   }
  }
 }

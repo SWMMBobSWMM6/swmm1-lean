@@ -217,3 +217,13 @@ open Swmm1
 #print axioms sedim_empty_basin_zero_divisor
 #print axioms conversion_16050_vs_conver
 #print axioms conversion_16050_vs_factor
+#print axioms filth_sewage_total_base
+#print axioms filth_sewage_total
+#print axioms filth_exceeds_measured
+#print axioms filth_excess_positive
+#print axioms filth_right_base
+#print axioms strength_at_100
+#print axioms strength_at_85
+#print axioms linaweaver2_negative
+#print axioms dwellings_only_no_coliforms
+#print axioms cf_guard_misses

@@ -235,3 +235,9 @@ def kill(convol, scif, scin, qqin, ccin):
     return (c, f * (c * Fr(1, 1000)) + (1 - f) * c)                 # (ccin, ccou)
 def sedSludge1(q): return Fr(1, 10) if q < Fr(1, 10) else q
 def sedSludge2(q, depth): return Fr(0) if depth == 0 else (Fr(1, 10) if q < Fr(1, 10) else q)
+
+# ---- Filth.lean
+def filthCF2(adwf, ainfil, base, s): return rdiv(adwf, rdiv(ainfil, base) * s + s)
+def strength(lb, gpcd): return lb / (gpcd * Fr(1547, 1000) / 1000000)
+def linaweaver2(value, price, dwlngs): return (206 + Fr(347, 100) * value - Fr(130, 100) * price) * dwlngs * Fr(134, 1000) / 86400
+def filthColi(a1coli, asub, popden): return a1coli * (asub * popden) / 86400
