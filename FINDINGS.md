@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.12, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.13, 13 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Nineteen stages are done: 227 theorems in nineteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stage 19 covers the dry-weather routine FILTH in Transport. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Twenty stages are done: 239 theorems in twenty Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 149 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 41 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 156 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 43 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -31,7 +31,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The nineteen stages
+### The twenty stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -54,6 +54,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 17 | Treat | STOR 76; STRA 16; SROU 17, 31; STRD 31, 312-319; TREA194-200, 254-264, 289-322 | DT is converted from minutes to seconds twice on the way into SROUTE, so a gravity basin stores 60 times the booked volume and passes on a sixtieth of its rated outflow; the no-flood split sends a full basin QOMAX even when less arrived; the bypass conserves; the clock is right. | Four checks T1-T4 with SROUTE, INTERP and the orifice table ported to exact arithmetic |
 | 18 | Levels | TREA388-396, 604-624, 730-749, 772-775; BYPASS; TRLINK; SEDI 43-76; KILL 8-14 | Bar racks take out a fixed 5.40 mg/l of solids whatever arrives; microstrainers and sedimentation tanks take a fixed flow and can leave a negative one; two divisions by zero; the chlorine tank's BOD is not monotone at 12 mg/l; a second chlorination forgets the first; the cascade of levels conserves. | None. Three places checked against the listing page images |
 | 19 | Filth | FILT 84-142, 188-254, 264-303, 325-341 | The correction to a measured dry-weather flow leaves the system above the measurement by AINFIL^2/(ADWF+AINFIL); the default sewage strengths match 100 gallons per person where the comments say 85; a guard that tests one area and divides by another; dwellings without people send no coliforms. | None. Three places checked against the listing page images |
+| 20 | Special | ROUT186-222, 264-285; TRAN386-397; QUAL 66-76; FIRS 98, 119 | The lift station conserves and its wet well has no top; the flow dividers conserve; the next elements pick up a divider's water only if exactly one of two is named by GEOM3; the weir divider has no floor. | None. One place checked against the listing page image |
 
 ## Findings register
 
@@ -877,6 +878,54 @@ Theorem `strength_at_100`: 0.20 and 0.22 lb per person per day at 100 gallons pe
 - Dwellings are worked out from people when only people are given (FILT198). People are never worked out from dwellings. Theorem `dwellings_only_no_coliforms`: a subarea described by its dwellings alone sends sewage and no coliforms, and adds nothing to the population total.
 - Theorem `linaweaver2_negative`: Linaweaver's metered equation at FILT232 has no floor, so a high enough water price gives a negative sewage flow. For a $20,000 house that needs a price above 212 on the scale of the equation.
 
+### 51. Transport: the lift station conserves, and its wet well has no top
+
+```fortran
+  160 WELL2(M) = 0.5*GEOM1(M)                                           FIRS119
+  230 WELL2(M) = WELL2(M)+QI(M)*DT                                      ROUT201
+      IF (WELL2(M)-GEOM1(M))233,234,234                                 ROUT202
+  233 QO(M) = 0.0                                                       ROUT203
+  234 IF (WELL2(M).GE.PUMP(M)*DT) GO TO 236                             ROUT205
+      QO(M) = WELL2(M)/DT                                               ROUT206
+      WELL2(M) = 0.0                                                    ROUT207
+  236 QO(M) = PUMP(M)                                                   ROUT209
+      WELL2(M) = WELL2(M)-PUMP(M)*DT                                    ROUT210
+```
+
+Theorem `lift_conserves`: in each of the three branches, the new well volume plus what is pumped equals the old volume plus what came in. Theorem `lift_idle_below_capacity`: the pump is idle until the well holds GEOM1. Theorem `lift_outflow_range`: the outflow is between nothing and the pump rate. These are properties.
+
+GEOM1 is called the capacity, but nothing stops the well there. Theorem `lift_no_top`: with inflow above the pump rate, once the well is past GEOM1 and one step of pumping, it gains (QI - PUMP)*DT on every step, for any number of steps. The cards have no overflow and no message. A storm larger than the pumps is stored without limit and released later at the pump rate.
+
+![Volume IV program listing, PDF page 91: cards ROUT181 to ROUT215.](evidence/ROUT181-215_volume_IV_listing_page91.png)
+
+*Volume IV program listing, PDF page 91: cards ROUT181 to ROUT215.*
+
+### 52. Transport: a divider's two outflows are picked up by name
+
+```fortran
+      NNEED=INUE(M,J)                                                   TRAN388
+      NTU = NTYPE(NNEED)                                                TRAN389
+      IF (NTU.LE.17.OR.NTU.GE.23) GO TO 79                              TRAN390
+      L = GEOM3(NNEED)                                                  TRAN392
+      QQ = QO2(NNEED)                                                   TRAN393
+      IF (NOE(M).EQ.L) QQ = QO1(NNEED)                                  TRAN394
+      TOTAL = TOTAL+QQ                                                  TRAN395
+```
+
+Theorems `divider_conserves` and `backwater_split`: the dividers of types 18 and 21 and the backwater element split their inflow into two parts that add up, neither negative. Theorem `weir_head_ends`: in the weir divider the head runs from zero where the weir starts to spill to the design head at the largest flow.
+
+The split is conserved inside the divider. Whether it is conserved in the network depends on the deck. Each element that names the divider as upstream takes QO1 if its own number is the divider's GEOM3, and QO2 otherwise. Theorem `pickup_exact`: with exactly two elements downstream, one of them GEOM3, all the water is picked up. Theorem `pickup_no_match`: if GEOM3 names neither, both take QO2, so the undiverted flow is lost and the diverted flow is counted twice. Theorem `pickup_single`: with one element downstream that is not GEOM3, the undiverted flow is lost. QUAL uses the same rule for the loads (QUAL 71-73). No card checks that GEOM3 names an element downstream of the divider. The cards are in the listing excerpt under finding 33.
+
+Theorem `weir_divider_no_floor`: the weir divider's undiverted flow is the inflow less the weir formula (ROUT271), with no floor, so weir data that give more than arrived leave a negative flow.
+
+### 53. Transport: a constant
+
+```fortran
+      AA = 3.1415965*GEOM3(M)*GEOM3(M)                                  FIRS 98
+```
+
+Theorem `pi_on_the_card`: the card has 3.1415965 where pi is 3.1415927, 3.8 parts in a million. It is the area of the round bottom of one conduit shape and is past the seventh figure the machine kept. It changes nothing that can be seen.
+
 ## What this does not show
 
 - Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.
@@ -885,10 +934,11 @@ Theorem `strength_at_100`: 0.20 and 0.22 lb per person per day at 100 gallons pe
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has four stages. Not modelled there: the residential equations of FILTH beyond the one named, the shape tables behind PSI, the flow divider, lift station and backwater elements, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the pumped outlet (STRA 68-136), the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
+- Transport has five stages. Not modelled there: the residential equations of FILTH beyond the one named, the shape tables behind PSI, the tabular conduit branch of ROUTE (ROUT138-184), the internal storage element (TSTORG, TSROUT, TPLUGS), the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the pumped outlet (STRA 68-136), the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Seventeen places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Eighteen places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
+- Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.
 - Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.
 - Stage 18 has no experiment of any kind. Its findings are algebra on the cards, three of them checked against the listing page images. The negative flows and the divisions by zero need small or clean inflows; how often a real deck reaches them is not known from this work.
 - Stage 17 has no engine experiment. Its four checks use `checks/storage_dt_check.py`, SROUTE, INTERP and the orifice table in exact rational arithmetic, written for this report; it is not the engine. Finding 40 rests on the cards, two listing page images, the call tree and the algebra. Nobody has run a gravity-outlet deck through the 1971 program for this report.

@@ -624,6 +624,29 @@ reg("dwellings_only_no_coliforms", "exact", all(M.filthColi(rfr(0, 9e11), rfr(0,
 Z("cf_guard_misses", [wT == 0, wG > 0], And(Not(wT + wG <= 0), wT == 0))
 EX["Filth"] = [Fr(7) * M.filthCF2(Fr(10), Fr(2), Fr(10), Fr(7)) + 2 == Fr(31, 3)]
 
+# ---------------------------------------------------------------- Special
+yW, yQ, yDt, yG, yP, yR, yDist, yS, yG2, yWeir, yO1, yO2 = RV("ywell yqi ydt ygeom1 ypump yr ydist yslope ygeom2 yweir yqo1 yqo2")
+yw = yW + yQ * yDt
+yWell = If(yw < yG, yw, If(yw >= yP * yDt, yw - yP * yDt, 0)); yQo = If(yw < yG, 0, If(yw >= yP * yDt, yP, yw / yDt))
+Z("lift_conserves", [yDt != 0], yWell + yQo * yDt == yW + yQ * yDt)
+Z("lift_idle_below_capacity", [yw < yG], yQo == 0)
+Z("lift_outflow_range", [yDt > 0, yP >= 0, yw >= 0], And(0 <= yQo, yQo <= yP))
+yN, yW0 = RV("yn yw0"); yX = yW0 + yN * ((yQ - yP) * yDt)
+st_lift, _ = refute([yDt > 0, yP >= 0, yP < yQ, yG <= yW0, yP * yDt <= yW0, yN >= 0],
+                    If(yX + yQ * yDt < yG, yX + yQ * yDt, If(yX + yQ * yDt >= yP * yDt, yX + yQ * yDt - yP * yDt, 0)) == yW0 + (yN + 1) * ((yQ - yP) * yDt))
+ok_lift = all((lambda qi, dt, pump, g1, extra: all(M.liftWell(qi, dt, g1, pump, max(g1, pump * dt) + extra, n) == max(g1, pump * dt) + extra + n * ((qi - pump) * dt) for n in (0, 1, 2, 7, 40)))(rfr(5, 9), rfr(1, 600), rfr(0, 5), rfr(0, 5000), rfr(0, 100)) for _ in range(60))
+reg("lift_no_top", "z3+exact", st_lift and ok_lift, "induction step by z3 over all reals; 60 random stations up to 40 steps exactly")
+yDiv1 = If(yQ > yG, yG, yQ); yDiv2 = If(yQ > yG, yQ - yG, 0)
+Z("divider_conserves", [yQ >= 0, yG >= 0], And(yDiv1 + yDiv2 == yQ, 0 <= yDiv1, yDiv1 <= yG, 0 <= yDiv2))
+Z("weir_head_ends", [yS - yDist != 0], And((yDist - yDist) / (yS - yDist) * (yG2 - yG) == 0, (yS - yDist) / (yS - yDist) * (yG2 - yG) == yG2 - yG))
+Z("weir_divider_no_floor", [yQ < yWeir], yQ - yWeir < 0)
+Z("backwater_split", [yQ >= 0, yR >= 0, yR <= 1], And(yQ * yR + (yQ - yQ * yR) == yQ, 0 <= yQ * yR, 0 <= yQ - yQ * yR))
+ok_pk = all((lambda q1, q2: M.pickup(q1, q2, 7, [7, 9]) == q1 + q2 and M.pickup(q1, q2, 7, [3, 9]) == 2 * q2 and M.pickup(q1, q2, 7, [3]) == q2)(rfr(0, 90), rfr(0, 90)) for _ in range(100))
+reg("pickup_exact", "exact", ok_pk, "100 random outflow pairs, element numbers as in the statement")
+reg("pickup_no_match", "exact", ok_pk, "100 random outflow pairs")
+reg("pickup_single", "exact", ok_pk, "100 random outflow pairs")
+reg("pi_on_the_card", "exact", Fr(31415965, 10000000) - Fr(31415927, 10000000) == Fr(38, 10000000), "exact arithmetic")
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -669,6 +692,8 @@ ctrl("more BOD into the chlorine tank never means less out", refute([vB >= 0, vX
 ctrl("a second chlorination adds to the first", all((lambda v1, v2, sc, q, c: M.kill(v2, sc, sc, q, M.kill(v1, sc, sc, q, c)[0])[1] < M.kill(v2, sc, sc, q, c)[1])(rfr(100, 900), rfr(100, 900), rfr(1, 9), rfr(1, 9), rfr(1, 9)) for _ in range(20)))
 ctrl("after CF2 the sewage flows plus the infiltration equal the measured flow", refute([wA > 0, wI > 0, wS > 0], wS * zCF(wA) + wI == wA)[0])
 ctrl("1300 lb/day/cfs is the strength at 85 gallons per person", 1290 < M.strength(Fr(20, 100), Fr(85)) < 1310)
+ctrl("the wet well never holds more than its capacity plus one step of inflow", refute([yDt > 0, yP >= 0, yQ >= 0, yW >= 0, yW <= yG + yQ * yDt, yG >= 0], yWell <= yG + yQ * yDt)[0])
+ctrl("a divider's water is all picked up whatever GEOM3 names", M.pickup(Fr(5), Fr(2), 7, [3, 9]) == 7)
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

@@ -227,3 +227,15 @@ open Swmm1
 #print axioms linaweaver2_negative
 #print axioms dwellings_only_no_coliforms
 #print axioms cf_guard_misses
+#print axioms lift_conserves
+#print axioms lift_idle_below_capacity
+#print axioms lift_outflow_range
+#print axioms lift_no_top
+#print axioms divider_conserves
+#print axioms weir_head_ends
+#print axioms weir_divider_no_floor
+#print axioms backwater_split
+#print axioms pickup_exact
+#print axioms pickup_no_match
+#print axioms pickup_single
+#print axioms pi_on_the_card

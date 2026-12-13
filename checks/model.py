@@ -241,3 +241,17 @@ def filthCF2(adwf, ainfil, base, s): return rdiv(adwf, rdiv(ainfil, base) * s + 
 def strength(lb, gpcd): return lb / (gpcd * Fr(1547, 1000) / 1000000)
 def linaweaver2(value, price, dwlngs): return (206 + Fr(347, 100) * value - Fr(130, 100) * price) * dwlngs * Fr(134, 1000) / 86400
 def filthColi(a1coli, asub, popden): return a1coli * (asub * popden) / 86400
+
+# ---- Special.lean
+def liftStep(well, qi, dt, geom1, pump):
+    w = well + qi * dt
+    if w < geom1: return (w, Fr(0))
+    if w >= pump * dt: return (w - pump * dt, pump)
+    return (Fr(0), rdiv(w, dt))                                    # (well, qo)
+def liftWell(qi, dt, geom1, pump, w0, n):
+    w = w0
+    for _ in range(n): w = liftStep(w, qi, dt, geom1, pump)[0]
+    return w
+def divider(qi, geom1): return (geom1, qi - geom1) if qi > geom1 else (qi, Fr(0))
+def weirHead(qi, dist, slope, geom1, geom2): return rdiv(qi - dist, slope - dist) * (geom2 - geom1)
+def pickup(qo1, qo2, geom3, downs): return sum(((qo1 if d == geom3 else qo2) for d in downs), Fr(0))
