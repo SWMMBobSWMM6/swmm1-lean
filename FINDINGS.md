@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.16, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.17, 13 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Twenty-three stages are done: 296 theorems in twenty-three Lean files, with the printed shape tables in a twenty-fourth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, and stage 23 the iteration on their full-flow capacity. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Twenty-four stages are done: 311 theorems in twenty-four Lean files, with the printed shape tables in a twenty-fifth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 195 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 58 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 205 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 62 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -19,6 +19,8 @@ Stage 21 adds two that act on ordinary decks, in the Storage Block and in Transp
 Stage 22 found a data error in the printed program. The depth table of the circular pipe holds 0.24194 and 0.41581 at 6 and 8 percent of the full area, where a circle gives 0.11019 and 0.13418; the entries on either side are right to 0.012. Four other shapes have depth tables that fall as the area grows. ROUTE uses these depths for the water-surface slope of every conduit not flagged supercritical, so a pipe running at a few percent of capacity can be given a slope 3.6 times its own (findings 64 and 65).
 
 Stage 23 measured it on a port of the cards. A smooth daily wave between 2 and 9 percent of capacity went through ten 3 ft pipes. With the two depth entries set to the circle's values the outflow rises and falls once. With the table as printed it has 17 turning points, and at one step it is 23 percent away from the repaired run (finding 67). A second result came out of the same port: with the default tolerance, a conduit in steady flow can pass on slightly more than it receives at every step (finding 68).
+
+Stage 24 found three cards in DPSI, the routine that gives NEWTON the slope of the flow-area curve, that do not return that slope. The largest is in the modified basket-handle conduit: with water in its arch the card returns one tenth of the slope, and in a port of the cards NEWTON gave up in 386 of 400 solves at a typical C1 of 0.1 (finding 70). The rectangular conduit, the most used of the four types, is sound.
 
 ### Fortran and C: one transcription or two?
 
@@ -37,7 +39,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The twenty-three stages
+### The twenty-four stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -64,6 +66,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 21 | TStorage | TSRO 39-83; TSTR301-383; TSTO 85-155, 158, 187-201; TPLU 36-46; ROUT224-254; STRA 68-136, 139, 177-178; SROU 56-57 | Transport's storage element converts DT once and carries the plug offset of finding 38. In both blocks the plug volumes of a gravity basin are booked after the old rates are replaced. The pump's start level is overwritten by cards marked temporary; its run fraction is tested only for a negative value; each pump cycle passes on more or less water than the basin gave up; pollutant released on the step the pump stops reaches no element. | Seven checks on two ports in exact arithmetic (not the engine), all pass. Six places checked against the listing page images |
 | 22 | Tabular | ROUT138-184; FIND 28-44; ROUT 60-81; DEPT 42-44; TRAN208; DATA 59-62, 77-292 | The circular pipe and ten other types are routed by a search of the flow table, and what is stored satisfies the continuity equation exactly. IOLD is never updated, so the search always runs up from the first segment. FINDA has no answer for a flow ratio above the table and uses the ALPHA of an earlier call. Five printed depth tables fall as the area grows; the circular one is wrong at two entries, and the water-surface slope inherits it. | Six checks: the tables parsed from the DATA cards, a port of the solve and of FINDA in exact arithmetic (not the engine), the circle. All pass. Six places checked against the listing page images |
 | 23 | Qfull | ROUT 55-82; TRAN125-133, 402-438, 475-481; FIRS 54-57, 104-115; INIT 56-83 | Each call moves QFULL half way to a target that is never below FIRST's value; the first call reads the old time level and the later ones the new. A uniform flow cannot see the depth table. A settled conduit gains QFULL*WD times the residual of its answer, and the upward search takes answers from the segment below within EPSIL. | Eight checks on a float64 port of a chain of circular pipes and an exact one-conduit port (not the engine), all pass. One more place checked against the listing page image |
+| 24 | Functional | PSI 43-87; DPSI 46-84; NEWT 31-55; FIRS 60-101; DEPT 50-79; RADH 69-77 | DPSI is the slope of PSI for the rectangular conduit and the one with a triangular bottom. In the basket-handle arch it is a tenth of the slope and NEWTON seldom arrives; in the round-bottom conduit one card lacks a chain factor and one lacks ALPHA. A wrong slope can stop NEWTON but cannot move its answer. | Five checks on a float64 port of FIRST, PSI, DPSI, DEPTH and NEWTON (not the engine), and sympy for the derivatives. All pass. Three places checked against the listing page images |
 
 ## Findings register
 
@@ -1314,8 +1317,101 @@ Check W8, one conduit in exact arithmetic with no iteration on QFULL: of 399 ste
 
 The amounts are small against capacity and they are within the tolerance the user chose. They are also one-signed where the curve bends one way, they repeat at every step, and they add along a line of conduits. Had IOLD held the segment of the last answer, the right segment would be tried first and its own crossing leaves no residual (finding 61). A smaller EPSIL on the data card removes the effect at no cost, since the table solve does not iterate.
 
+### 69. Transport: for the rectangular and the triangular-bottom conduit DPSI is the slope of PSI
+
+```fortran
+      P5(M) = GEOM1(M)/GEOM2(M)                                         FIRS 63
+      P6(M) = -1.333333*P5(M)                                           FIRS 64
+      P7(M) = 2.0*P5(M)+2.0                                             FIRS 65
+      AAA = 2.0*R*ALPHA+1.0                                             PSI  45
+      CATH = (ALPHA*P7(M)/AAA)**0.6666667                               PSI  46
+      PSI = ALPHA*CATH                                                  PSI  47
+   25 PSI = P4(M)+(ALPHA-ALFMAX(NT))*(1.0-P4(M))/(1.0-ALFMAX(NT))       PSI  49
+      DPSI = CATH*(P6(M)*ALPHA/AAA+1.666667)                            DPSI 50
+   35 DPSI = (1.0-P4(M))/(1.0-ALFMAX(NT))                               DPSI 52
+      DPSI=CATH*(-0.6666667*ALPHA/AAA*(2.0*GEOM1(M)-GEOM3(M))+1.666667) DPSI 75
+```
+
+Four conduit types have a formula for the flow-area curve and go through NEWTON: 2 (rectangular), 10 (modified basket-handle), 11 (rectangular with a triangular bottom) and 12 (rectangular with a round bottom). PSI is the curve, DPSI its slope. Theorem `rect_radius_ratio`: for the rectangle the quantity under the power is the hydraulic radius at that depth over the radius of the full closed section, as Manning needs. Theorem `slope_general`: for PSI = ALPHA*(ALPHA*K/L)**(2/3) with L linear in ALPHA, the product, chain and power rules reduce to CATH*(5/3 - 2/3*ALPHA*k/L), k being the slope of L. Lean has no derivatives without a library, so Lean proves that reduction and sympy confirms that it is the derivative. Theorems `dpsi_rect_card_is_slope` and `dpsi_tri_card_is_slope`: DPSI 50 and DPSI 75 are that formula. Theorems `psi_extension_ends` and `psi_extension_slope`: above ALFMAX the straight line joins the curve, reaches 1 at ALPHA = 1, and DPSI 52 is its slope.
+
+A port of FIRST, PSI, DPSI, DEPTH and NEWTON (`checks/functional_port.py`, double precision, not the engine) compared each card with a central difference of PSI on eight sections (check Y1): for types 2 and 11, and for the basket-handle below its arch, card over slope is 1 to six places. PSI and DEPTH join at every breakpoint and reach 1 at ALPHA = 1 (check Y3). In 400 solves for each section and each C1, NEWTON found every root in three to five passes. These two types are sound.
+
+### 70. Transport: in the arch of the modified basket-handle DPSI returns a tenth of the slope
+
+```fortran
+      DPSI = CATH*(-1.333333*R*ALF/AAA+1.666667)*AFULL(M)/GEOM3(M)      DPSI 63X
+  105 DPSI = (PSI(ALPHA+0.0005)-PSI(ALPHA-0.0005))/0.01                 DPSI 67
+      PS = PSI(ALPHA)                                                   NEWT 36
+      D=(PS+C11*ALPHA+C2)/(DPSI(ALPHA)+C11)                             NEWT 37
+      IF (ABS(D).LE.EPSIL) GO TO 20                                     NEWT 38
+      ALPHA = ALPHA-D                                                   NEWT 39
+  150 C2 = -PS                                                          FIND 46
+      ALPHA=0.2                                                         FIND 47
+      CALL NEWTON(ALPHA,PS,0.0,C2,KFLAG)                                FIND 48
+```
+
+Above the rectangular part the curve has no closed form, so DPSI 67 takes a central difference. The two points are 0.001 apart. The difference is divided by 0.01. Theorem `central_difference_tenth`: the card returns one tenth of the central difference. Theorem `basket_slope_tenth`: on a straight stretch of slope m it returns m/10. In the port the card over the slope is 0.100 to 0.101 across the arch of both sections tried. The f2c C has the same divisor (DPSI.c line 175).
+
+![Volume IV program listing, PDF page 58: cards DPSI 61 to DPSI 85.](evidence/DPSI61-85_volume_IV_listing_page58.png)
+
+*Volume IV program listing, PDF page 58: cards DPSI 61 to DPSI 85.*
+
+Theorem `newton_error_step`: with true slope m and a card value g, one pass of NEWTON turns the error e in ALPHA into e*(g - m)/(g + C1). Theorem `newton_tenth_c1_zero`: with g = m/10 and C1 = 0, which is how FINDA calls NEWTON for the upstream area, each pass multiplies the error by -9. Check Y5 measured -9.00, -9.00 and -9.00 on three passes. Theorem `newton_tenth_contracts_iff`: with g = m/10 the passes close in only when C1 is above four fifths of the true slope. C1 is the reach length over the distance the full-pipe velocity covers in a time step; 300 ft, 300 s and 5 ft/s give 0.2, and the slope of the curve is about 1.
+
+![Volume IV program listing, PDF page 77: cards NEWT 30 to NEWT 56.](evidence/NEWT30-56_volume_IV_listing_page77.png)
+
+*Volume IV program listing, PDF page 77: cards NEWT 30 to NEWT 56.*
+
+| Section, water in the arch | DPSI | C1 = 0 (FINDA) | C1 = 0.1 | C1 = 0.3 | C1 = 1 | C1 = 3 |
+|---|---|---|---|---|---|---|
+| walls 3, width 4 | as printed | 394 gave up, 64 passes | 386 gave up, 109 passes | 366 gave up, 196 passes | 0 gave up, 90 passes | 0 gave up, 7 passes |
+| walls 3, width 4 | divided by 0.001 | 0 gave up, 8 passes | 0 gave up, 3 passes | 0 gave up, 3 passes | 0 gave up, 3 passes | 0 gave up, 3 passes |
+| walls 1, width 6 | as printed | 400 gave up, 30 passes | 400 gave up, 37 passes | 399 gave up, 62 passes | 268 gave up, 233 passes | 0 gave up, 8 passes |
+| walls 1, width 6 | divided by 0.001 | 0 gave up, 7 passes | 0 gave up, 3 passes | 0 gave up, 3 passes | 0 gave up, 3 passes | 0 gave up, 3 passes |
+
+Check Y4: 400 solves in each cell, roots spread over the arch, NEWTON as on the cards (20 passes, then restarts from ALPHA = 0, 0.05, ... 1.0, then KFLAG = 2). With the card as printed NEWTON gives up in nearly every solve until C1 reaches about 1. With the divisor 0.001 it never gives up and takes three passes. When FINDA's call gives up, FIND 52-53 print a warning and keep the old upstream area. When ROUTE's call gives up, the conduit takes one of the four exits of finding 13, none of which is tested against continuity.
+
+Theorem `newton_fixed_point`: whatever DPSI returns, a pass that moves ALPHA by nothing is on the root. In all the port's solves NEWTON either found the root or gave up; it never returned another point. The wrong card costs convergence, not correctness of the answers that are returned. DPSI 63X, the card for the same conduit below the arch, carries an X: it was revised to add the factor AFULL/GEOM3, and it is right.
+
+### 71. Transport: the round-bottom conduit has two DPSI cards that are not the slope
+
+```fortran
+      ALF = ALPHA*AFULL(M)/(3.1415965*GEOM3(M)*GEOM3(M))                PSI  77
+      PSI = QNORM(1,I)+(QNORM(1,I+1)-QNORM(1,I))/0.02*(ALF-ANORM(1,I))  PSI  79
+      PSI = PSI*P7(M)                                                   PSI  80
+      D2 = GEOM3(M)*P5(M)+2.0/GEOM2(M)*(AFULL(M)*ALPHA-P6(M))           PSI  84
+      CATH = (ALPHA*D1/D2)**0.6666667                                   PSI  85
+      PSI = ALPHA*CATH                                                  PSI  86
+      DPSI = (QNORM(1,I+1)-QNORM(1,I))/0.02*P7(M)                       DPSI 80
+      DPSI = CATH*(1.666667-1.333333*AFULL(M)/GEOM2(M)/D2)              DPSI 83
+```
+
+Type 12 is a rectangle on a circular arc of radius GEOM3. With the water in the arc, PSI reads the circular flow table at ALF, the area as a share of the full circle of that radius, which is ALPHA times k = AFULL/(pi*GEOM3**2). Theorem `round_bottom_chain_factor`: the slope in ALPHA is the table slope times P7 times k. DPSI 80 leaves k out. In the port the card over the slope is 1/k: 1.144 for one section (k = 0.874) and 4.882 for another (k = 0.205).
+
+![Volume IV program listing, PDF page 82: cards PSI 61 to PSI 88.](evidence/PSI61-88_volume_IV_listing_page82.png)
+
+*Volume IV program listing, PDF page 82: cards PSI 61 to PSI 88.*
+
+With the water above the arc PSI has the form of finding 69 with L = D2, whose slope in ALPHA is 2*AFULL/GEOM2. The slope is CATH*(5/3 - 4/3*AFULL*ALPHA/(GEOM2*D2)). DPSI 83 has no ALPHA in that term. Theorem `dpsi_round_card_gap`: the card is below the slope by CATH*4/3*AFULL/(GEOM2*D2)*(1 - ALPHA). Theorem `dpsi_round_card_low`: it is too small everywhere below ALPHA = 1. sympy confirms that the derivative of PSI 86 carries the ALPHA. In the port the card over the slope runs from 0.40 just above the arc to 0.99 near ALFMAX.
+
+| Section | Part | DPSI | C1 = 0 (FINDA) | C1 = 0.1 | C1 = 0.3 | C1 = 1 |
+|---|---|---|---|---|---|---|
+| 4 x 5, radius 3 | in the arc | as printed | 0 gave up, 7 passes | 0 gave up, 4 passes | 0 gave up, 4 passes | 0 gave up, 4 passes |
+| 4 x 5, radius 3 | in the arc | repaired | 0 gave up, 4 passes | 0 gave up, 3 passes | 0 gave up, 3 passes | 0 gave up, 3 passes |
+| 4 x 5, radius 3 | above it | as printed | 23 gave up, 51 passes | 19 gave up, 35 passes | 0 gave up, 8 passes | 0 gave up, 5 passes |
+| 4 x 5, radius 3 | above it | repaired | 0 gave up, 5 passes | 0 gave up, 3 passes | 0 gave up, 3 passes | 0 gave up, 3 passes |
+| 2 x 6, radius 5 | in the arc | as printed | 0 gave up, 32 passes | 0 gave up, 22 passes | 0 gave up, 15 passes | 0 gave up, 11 passes |
+| 2 x 6, radius 5 | in the arc | repaired | 0 gave up, 3 passes | 0 gave up, 2 passes | 0 gave up, 2 passes | 0 gave up, 2 passes |
+| 2 x 6, radius 5 | above it | as printed | 0 gave up, 9 passes | 0 gave up, 5 passes | 0 gave up, 4 passes | 0 gave up, 4 passes |
+| 2 x 6, radius 5 | above it | repaired | 0 gave up, 6 passes | 0 gave up, 3 passes | 0 gave up, 3 passes | 0 gave up, 3 passes |
+
+The effect is milder than in finding 70: NEWTON usually arrives, in more passes, and gives up in a few percent of the FINDA solves on one section. With both cards repaired it takes about three passes and never gives up (check Y2 confirms the repaired cards are the slope to within 1 percent).
+
+One more thing reaches this conduit. DEPT 73-75 read the circular depth table for the water in the arc, so the two wrong entries of finding 64 come along. A section whose arc is 0.052 of its circle shows a step of 0.266 in normalized depth where the arc meets the walls; with the two entries set to the circle's values the step is 0.0015.
+
 ## What this does not show
 
+- Stage 24 has no engine experiment. Its five checks use `checks/functional_port.py`, a double-precision port of FIRST, PSI, DPSI, DEPTH, RADH (type 10) and NEWTON written for this report; it is not the engine. The slope statements in Lean are algebra, with the product, chain and power rules taken as formulas; sympy and a central difference on the port stand in for the calculus. The solves in check Y4 are single calls of NEWTON with roots and C1 chosen at random, not a routed run: how a deck with a basket-handle or round-bottom conduit behaves over a storm was not run. Whether any 1971 deck used type 10 with water in the arch is not known from this work.
 - Stage 23 has no engine experiment. Findings 67 and 68 are measured on `checks/route_port.py`, a double-precision port of the cards for circular pipes joined end to end, written for this report. It is not the engine: the 1971 program ran in IBM single precision, with manholes, inflows along the line, infiltration and the surcharge cards between the conduits, none of which the port has. That the port keeps the continuity equation within EPSIL at every step, keeps a uniform flow uniform, and gives a clean wave with the repaired table is the evidence that it follows the cards. The oscillation of finding 67 was not looked for in any printed 1971 output.
 - Stage 22 has no engine experiment. Its six checks parse the DATA cards, compare the circular tables with a circle, and port the table solve and FINDA to exact rationals; the ports are not the engine. The iteration that recomputes QFULL (ROUT 60-81) was not ported in stage 22; stage 23 did that for finding 65. Finding 63 still says what the cards do in a step, not how often a run reaches it (the stage 23 runs never did). Whether the deck that was run in 1971 held the same depth cards as the printed listing is not known. The four non-circular depth tables that fall were not compared with their geometry.
 - Stage 10 of this report described NEWTON as ROUTE's solver. It serves conduit types 2, 10, 11 and 12. Type 1, the circular pipe, and ten other types go through the table search of stage 22. The stage 10 theorems hold for both, since they are stated for any ALPHA and PS.
@@ -1327,9 +1423,9 @@ The amounts are small against capacity and they are within the tolerance the use
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has eight stages. Not modelled there: the residential equations of FILTH beyond the one named, the functional shapes in PSI, DPSI and DEPTH (types 2, 10, 11, 12), the velocity-head term DV of the water-surface slope beyond its sign, the cost routine TSTCST, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
+- Transport has nine stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, the velocity-head term DV of the water-surface slope beyond its sign, the cost routine TSTCST, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Thirty-one places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Thirty-four places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
 - Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.
 - Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.
@@ -1341,7 +1437,7 @@ The amounts are small against capacity and they are within the tolerance the use
 
 ## How to rerun it
 
-`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
+`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
 
 ## AI use
 

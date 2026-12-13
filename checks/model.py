@@ -303,3 +303,6 @@ def relaxN(target, k, q):
 def relaxList(q, ts):
     for t in ts: q = qfullRelax(q, t)
     return q
+
+# ---- stage 24: functional shapes (Functional.lean)
+def psiExt(p4, am, alpha): return p4 + rdiv((alpha - am) * (1 - p4), 1 - am)

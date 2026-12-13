@@ -1,7 +1,7 @@
 {
- "theorems": 296,
- "checked": 296,
- "passed": 296,
+ "theorems": 311,
+ "checked": 311,
+ "passed": 311,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -126,7 +126,11 @@
   "one call can leave QFULL below the base value": "refused, as it should be",
   "an answer read on the next segment leaves no residual": "refused, as it should be",
   "a settled conduit passes on exactly what it receives": "refused, as it should be",
-  "a larger QFULL gives the same inflow a larger share": "refused, as it should be"
+  "a larger QFULL gives the same inflow a larger share": "refused, as it should be",
+  "DPSI 83 is the slope of PSI 86": "refused, as it should be",
+  "a difference over 0.001 divided by 0.01 is the slope": "refused, as it should be",
+  "DPSI 80 is the slope in ALPHA whatever the section": "refused, as it should be",
+  "with a tenth of the slope and C1 = 0 the error shrinks": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1611,6 +1615,81 @@
    "kind": "z3",
    "ok": true,
    "detail": "all reals: unsat"
+  },
+  "rect_radius_ratio": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "slope_general": {
+   "kind": "z3+sympy",
+   "ok": true,
+   "detail": "the algebra by z3 over all reals; that it is the derivative of ALPHA*(ALPHA*K/L)**(2/3), L linear, by sympy"
+  },
+  "dpsi_rect_card_is_slope": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals with AAA nonzero by z3; AAA = 0 exactly"
+  },
+  "dpsi_tri_card_is_slope": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals with AAA nonzero by z3; AAA = 0 exactly"
+  },
+  "dpsi_round_card_gap": {
+   "kind": "z3+sympy",
+   "ok": true,
+   "detail": "the gap by z3 (zero divisors exactly); by sympy the derivative of PSI 86 carries the ALPHA and is not the card"
+  },
+  "dpsi_round_card_low": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "round_bottom_chain_factor": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "central_difference_tenth": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "basket_slope_tenth": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "newton_error_step": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "newton_tenth_c1_zero": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "newton_tenth_contracts_iff": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "newton_fixed_point": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "psi_extension_ends": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "psi_extension_slope": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals with ALFMAX not 1 by z3; ALFMAX = 1 exactly"
   }
  }
 }

@@ -1,0 +1,993 @@
+{
+ "Y1 DPSI is the slope of PSI for types 2 and 11; one tenth of it in the basket-handle arch; off in both parts of type 12": {
+  "ok": true,
+  "rows": [
+   {
+    "shape": "rectangular 4 x 6",
+    "type": 2,
+    "lower": null,
+    "upper": [
+     1.000000184858823,
+     1.0000003177078678
+    ],
+    "above_alfmax": [
+     0.9999999999649951,
+     0.9999999999801602
+    ],
+    "chain_factor": null
+   },
+   {
+    "shape": "rectangular 6 x 4",
+    "type": 2,
+    "lower": null,
+    "upper": [
+     1.000000190603724,
+     1.0000003814856917
+    ],
+    "above_alfmax": [
+     0.9999999999542061,
+     0.9999999999820032
+    ],
+    "chain_factor": null
+   },
+   {
+    "shape": "basket-handle, walls 3, width 4",
+    "type": 10,
+    "lower": [
+     1.000000191003939,
+     1.000000329121057
+    ],
+    "upper": [
+     0.09999771824693637,
+     0.10069743181115262
+    ],
+    "above_alfmax": null,
+    "chain_factor": null
+   },
+   {
+    "shape": "basket-handle, walls 1, width 6",
+    "type": 10,
+    "lower": [
+     1.0000001848401767,
+     1.0000002312148915
+    ],
+    "upper": [
+     0.09999705606560905,
+     0.10046407223393818
+    ],
+    "above_alfmax": null,
+    "chain_factor": null
+   },
+   {
+    "shape": "triangular bottom 6 x 4, triangle 2",
+    "type": 11,
+    "lower": [
+     0.9999988491789791,
+     0.9999994975283973
+    ],
+    "upper": [
+     1.0000002115062245,
+     1.0000002532645358
+    ],
+    "above_alfmax": [
+     0.9999999999613411,
+     0.9999999999753203
+    ],
+    "chain_factor": null
+   },
+   {
+    "shape": "triangular bottom 5 x 8, triangle 1",
+    "type": 11,
+    "lower": [
+     0.9999988375266063,
+     0.9999993087283408
+    ],
+    "upper": [
+     1.0000001905248201,
+     1.0000002298807167
+    ],
+    "above_alfmax": [
+     0.9999999999655329,
+     0.9999999999736925
+    ],
+    "chain_factor": null
+   },
+   {
+    "shape": "round bottom 4 x 5, radius 3",
+    "type": 12,
+    "lower": [
+     1.1437751364493838,
+     1.1437751364983373
+    ],
+    "upper": [
+     0.40416003977759957,
+     0.9828385740687496
+    ],
+    "above_alfmax": [
+     0.9999999999671269,
+     0.9999999999783457
+    ],
+    "chain_factor": 0.8742977252381592
+   },
+   {
+    "shape": "round bottom 2 x 6, radius 5",
+    "type": 12,
+    "lower": [
+     4.882037430836095,
+     4.882037431050843
+    ],
+    "upper": [
+     0.7367505784932833,
+     0.9891885973035041
+    ],
+    "above_alfmax": [
+     0.9999999999666203,
+     0.9999999999736048
+    ],
+    "chain_factor": 0.20483251391236412
+   }
+  ],
+  "note": "basket-handle 10: upper 0.100 to 0.101; basket-handle 10: upper 0.100 to 0.100; round 12: upper 0.404 to 0.983; round 12: upper 0.737 to 0.989"
+ },
+ "Y2 with DPSI 67, 80 and 83 repaired every card is the slope of its PSI card": {
+  "ok": true,
+  "worst": 0.006974318111526268,
+  "note": "eight sections, within 1 percent"
+ },
+ "Y3 PSI and DEPTH join at their breakpoints and reach 1 at ALPHA = 1, except DEPTH of type 12 where its arc meets the wrong circular entries": {
+  "ok": true,
+  "rows": [
+   {
+    "shape": "rectangular 4 x 6",
+    "psi_at_1": 1.0,
+    "depth_at_1": 1.0,
+    "psi_jump_at_alfmax": 5.698066143366987e-07
+   },
+   {
+    "shape": "rectangular 6 x 4",
+    "psi_at_1": 1.0,
+    "depth_at_1": 1.0,
+    "psi_jump_at_alfmax": 2.642722831680544e-07
+   },
+   {
+    "shape": "basket-handle, walls 3, width 4",
+    "psi_at_1": 0.9999999513620808,
+    "depth_at_1": 0.9999999999999998,
+    "psi_jump_at_junction": 3.8593166888809925e-07,
+    "depth_jump_at_junction": 1.829019019572442e-07
+   },
+   {
+    "shape": "basket-handle, walls 1, width 6",
+    "psi_at_1": 0.999999924981559,
+    "depth_at_1": 1.0,
+    "psi_jump_at_junction": 1.006815536143676e-06,
+    "depth_jump_at_junction": 1.6787402076778868e-07
+   },
+   {
+    "shape": "triangular bottom 6 x 4, triangle 2",
+    "psi_at_1": 1.0,
+    "depth_at_1": 1.0,
+    "psi_jump_at_junction": 6.69058577951025e-07,
+    "depth_jump_at_junction": 1.6666667707054827e-07,
+    "psi_jump_at_alfmax": 6.545264488178049e-07
+   },
+   {
+    "shape": "triangular bottom 5 x 8, triangle 1",
+    "psi_at_1": 1.0,
+    "depth_at_1": 1.0,
+    "psi_jump_at_junction": 1.6790337538991478e-06,
+    "depth_jump_at_junction": 1.8000002025009287e-07,
+    "psi_jump_at_alfmax": 1.1917941202810312e-06
+   },
+   {
+    "shape": "round bottom 4 x 5, radius 3",
+    "psi_at_1": 1.0,
+    "depth_at_1": 1.0,
+    "psi_jump_at_junction": 0.000781343548355693,
+    "depth_jump_at_junction": 0.008242308141960003,
+    "psi_jump_at_alfmax": 8.434661831202561e-07
+   },
+   {
+    "shape": "round bottom 2 x 6, radius 5",
+    "psi_at_1": 1.0,
+    "depth_at_1": 1.0,
+    "psi_jump_at_junction": 0.005772527217954563,
+    "depth_jump_at_junction": 0.26601035511401466,
+    "psi_jump_at_alfmax": 1.4110396493460797e-06
+   }
+  ],
+  "round_bottom_depth_step": {
+   "arc_share_of_circle": [
+    0.16694328865719715,
+    0.05204395561087632
+   ],
+   "printed_table": [
+    0.008242308141960003,
+    0.26601035511401466
+   ],
+   "with_the_two_entries_repaired": 0.0015434478730427803
+  },
+  "note": "largest step in PSI 0.58 percent; DEPTH of the round bottom with an arc at 0.052 of its circle steps by 0.266, and by 0.0015 with the two entries of finding 64 repaired"
+ },
+ "Y4 with DPSI 67 as printed NEWTON gives up in the basket-handle arch unless C1 is large; it never returns a wrong root": {
+  "ok": true,
+  "rows": [
+   {
+    "shape": "rectangular 4 x 6",
+    "type": 2,
+    "part": "upper",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 5.33
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.905
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8425
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8325
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.9075
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 5.33
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.905
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8425
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8325
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.9075
+     }
+    }
+   },
+   {
+    "shape": "basket-handle, walls 3, width 4",
+    "type": 10,
+    "part": "lower",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 5.3425
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.125
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.9225
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6875
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.6075
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.9275
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8925
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.765
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6625
+     }
+    }
+   },
+   {
+    "shape": "basket-handle, walls 3, width 4",
+    "type": 10,
+    "part": "upper",
+    "card": {
+     "0": {
+      "found": 6,
+      "gave_up": 394,
+      "wrong": 0,
+      "passes": 64.4275
+     },
+     "0.1": {
+      "found": 14,
+      "gave_up": 386,
+      "wrong": 0,
+      "passes": 109.16
+     },
+     "0.3": {
+      "found": 34,
+      "gave_up": 366,
+      "wrong": 0,
+      "passes": 196.1775
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 90.2
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 7.02
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 8.3925
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.1625
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.165
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.9525
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6575
+     }
+    }
+   },
+   {
+    "shape": "basket-handle, walls 1, width 6",
+    "type": 10,
+    "part": "lower",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.4025
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.83
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.505
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.01
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.9125
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.4025
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.26
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.0925
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.9375
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8275
+     }
+    }
+   },
+   {
+    "shape": "basket-handle, walls 1, width 6",
+    "type": 10,
+    "part": "upper",
+    "card": {
+     "0": {
+      "found": 0,
+      "gave_up": 400,
+      "wrong": 0,
+      "passes": 29.71
+     },
+     "0.1": {
+      "found": 0,
+      "gave_up": 400,
+      "wrong": 0,
+      "passes": 37.425
+     },
+     "0.3": {
+      "found": 1,
+      "gave_up": 399,
+      "wrong": 0,
+      "passes": 61.7025
+     },
+     "1": {
+      "found": 132,
+      "gave_up": 268,
+      "wrong": 0,
+      "passes": 233.2075
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 7.665
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 6.72
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.955
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8725
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8625
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6525
+     }
+    }
+   },
+   {
+    "shape": "triangular bottom 6 x 4, triangle 2",
+    "type": 11,
+    "part": "lower",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.48
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.2075
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.045
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.895
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.82
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.48
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.2075
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.045
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.895
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.82
+     }
+    }
+   },
+   {
+    "shape": "triangular bottom 6 x 4, triangle 2",
+    "type": 11,
+    "part": "upper",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 5.2525
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6925
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.65
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6475
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 5.2525
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6925
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.65
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6475
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6
+     }
+    }
+   },
+   {
+    "shape": "round bottom 4 x 5, radius 3",
+    "type": 12,
+    "part": "lower",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 7.125
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 4.24
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 4.0525
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.5375
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.24
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.5625
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.1225
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.0675
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8975
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.82
+     }
+    }
+   },
+   {
+    "shape": "round bottom 4 x 5, radius 3",
+    "type": 12,
+    "part": "upper",
+    "card": {
+     "0": {
+      "found": 377,
+      "gave_up": 23,
+      "wrong": 0,
+      "passes": 50.66
+     },
+     "0.1": {
+      "found": 381,
+      "gave_up": 19,
+      "wrong": 0,
+      "passes": 35.0275
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 7.9625
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 5.1275
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.945
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 4.8675
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.705
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.68
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.6875
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.62
+     }
+    }
+   },
+   {
+    "shape": "round bottom 2 x 6, radius 5",
+    "type": 12,
+    "part": "lower",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 32.48
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 21.6525
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 15.415
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 11.3375
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 7.4575
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.98
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.4525
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.4825
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.48
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.49
+     }
+    }
+   },
+   {
+    "shape": "round bottom 2 x 6, radius 5",
+    "type": 12,
+    "part": "upper",
+    "card": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 8.9
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 4.7175
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 4.3825
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.835
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 3.4375
+     }
+    },
+    "repaired": {
+     "0": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 6.035
+     },
+     "0.1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.76
+     },
+     "0.3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.7625
+     },
+     "1": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.695
+     },
+     "3": {
+      "found": 400,
+      "gave_up": 0,
+      "wrong": 0,
+      "passes": 2.8075
+     }
+    }
+   }
+  ],
+  "cases_per_cell": 400,
+  "note": "arch, C1 = 0 / 0.1 / 0.3: gave up in 394 / 386 / 366 of 400; 400 / 400 / 399 of 400"
+ },
+ "Y5 in the arch with C1 = 0 each pass multiplies the error by about -9": {
+  "ok": true,
+  "errors": [
+   9.99999999995449e-06,
+   -9.000016192961535e-05,
+   0.0008099900901001877,
+   -0.007290856535051238
+  ],
+  "factors": [
+   -9.000016193002494,
+   -8.999873697267796,
+   -9.001167574963086
+  ],
+  "note": "factors -9.00, -9.00, -9.00"
+ }
+}

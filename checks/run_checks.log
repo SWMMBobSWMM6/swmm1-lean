@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 296 | checked: 296 | passed: 296
-by method: {'exact': 70, 'z3': 195, 'z3+exact': 26, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
+theorems in Lean files: 311 | checked: 311 | passed: 311
+by method: {'exact': 70, 'z3': 205, 'z3+exact': 29, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
 worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 58 of 58
+controls (false statements refused): 62 of 62
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -58,6 +58,12 @@ PASS W6 four pipe sizes: the flatter the pipe for its size, the worse 1.5 ft at 
 PASS W7 the upward search accepts some answers from a segment that does not hold them 349 of 4430 answers (8%); largest residual 9.99e-05 against EPSIL = 1e-4; 5.3 segments tried a call
 PASS W8 in exact arithmetic a settled conduit gains QFULL*WD times the residual of its answer 159 of 399 steady inflows settle with outflow different from inflow, each on an answer taken from the segment below; largest 5.43e-05 of QFULL (bound WD*EPSIL = 5.50e-05); none with EPSIL = 0
 QFULL iteration checks: all pass
+PASS Y1 DPSI is the slope of PSI for types 2 and 11; one tenth of it in the basket-handle arch; off in both parts of type 12 basket-handle 10: upper 0.100 to 0.101; basket-handle 10: upper 0.100 to 0.100; round 12: upper 0.404 to 0.983; round 12: upper 0.737 to 0.989
+PASS Y2 with DPSI 67, 80 and 83 repaired every card is the slope of its PSI card eight sections, within 1 percent
+PASS Y3 PSI and DEPTH join at their breakpoints and reach 1 at ALPHA = 1, except DEPTH of type 12 where its arc meets the wrong circular entries largest step in PSI 0.58 percent; DEPTH of the round bottom with an arc at 0.052 of its circle steps by 0.266, and by 0.0015 with the two entries of finding 64 repaired
+PASS Y4 with DPSI 67 as printed NEWTON gives up in the basket-handle arch unless C1 is large; it never returns a wrong root arch, C1 = 0 / 0.1 / 0.3: gave up in 394 / 386 / 366 of 400; 400 / 400 / 399 of 400
+PASS Y5 in the arch with C1 = 0 each pass multiplies the error by about -9 factors -9.00, -9.00, -9.00
+functional conduit checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -68,6 +74,6 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (27 jobs).
-Lean: build passed; 296 theorems, axioms listed in checks/axioms.txt
+Build completed successfully (28 jobs).
+Lean: build passed; 311 theorems, axioms listed in checks/axioms.txt
 All checks passed.

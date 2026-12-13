@@ -780,6 +780,43 @@ zc2s = ((1 - wd_) * oq2 - (1 - wd_) * oq1 - wd_ * oq1 + dxdt_ * ((1 - wt_) * oa1
 Z("steady_gain", [qfull_ != 0, wd_ != 0, alpha_ * afull_ == oa2, ps_ * qfull_ == oq2], oq2 - oq1 == qfull_ * wd_ * (ps_ + zc1 * alpha_ + zc2s))
 EX["Qfull"] = [M.relaxN(Fr(26), 4, Fr(10)) == 25]
 
+# ---------------------------------------------------------------- Functional
+fnA, fnD, fnW, fnC, fnU, fnK, fnL, fnk, fnR, fnAAA, fnG1, fnG3, fnAf, fnD2 = RV("fnalpha fnd fnw fnc fnu fnkk fnl fnk fnr fnaaa fng1 fng3 fnafull fnd2")
+Z("rect_radius_ratio", [fnD > 0, fnW > 0, fnA >= 0], (fnA * fnD * fnW / (fnW + 2 * fnA * fnD)) / (fnD * fnW / (2 * (fnD + fnW))) == fnA * (2 * (fnD / fnW) + 2) / (2 * (fnD / fnW) * fnA + 1))
+st_sg, _ = refute([fnU == fnA * fnK / fnL, fnA != 0, fnK != 0, fnL != 0], fnC + fnA * (z3.Q(2, 3) * fnC / fnU) * (fnK / fnL - fnA * fnK * fnk / (fnL * fnL)) == fnC * (z3.Q(5, 3) - z3.Q(2, 3) * fnA * fnk / fnL))
+_a, _K, _l0, _k = sp.symbols("alpha K l0 k", positive=True); _L = _l0 + _k * _a; _c = (_a * _K / _L) ** sp.Rational(2, 3)
+sy_sg = sp.simplify(sp.diff(_a * _c, _a) - _c * (sp.Rational(5, 3) - sp.Rational(2, 3) * _a * _k / _L)) == 0
+reg("slope_general", "z3+sympy", st_sg and sy_sg, "the algebra by z3 over all reals; that it is the derivative of ALPHA*(ALPHA*K/L)**(2/3), L linear, by sympy")
+def zero_case(f): return all(f(rfr(-3, 3), rfr(-3, 3), rfr(-3, 3), rfr(-3, 3)) for _ in range(50))
+st_r, _ = refute([fnAAA != 0], fnC * (z3.Q(5, 3) - z3.Q(2, 3) * fnA * (2 * fnR) / fnAAA) == fnC * ((-z3.Q(4, 3) * fnR) * fnA / fnAAA + z3.Q(5, 3)))
+reg("dpsi_rect_card_is_slope", "z3+exact", st_r and zero_case(lambda c, a, r, x: c * (Fr(5, 3) - M.rdiv(Fr(2, 3) * a * 2 * r, Fr(0))) == c * (M.rdiv(-Fr(4, 3) * r * a, Fr(0)) + Fr(5, 3))), "all reals with AAA nonzero by z3; AAA = 0 exactly")
+st_t, _ = refute([fnAAA != 0], fnC * (z3.Q(5, 3) - z3.Q(2, 3) * fnA * (2 * fnG1 - fnG3) / fnAAA) == fnC * (-z3.Q(2, 3) * fnA / fnAAA * (2 * fnG1 - fnG3) + z3.Q(5, 3)))
+reg("dpsi_tri_card_is_slope", "z3+exact", st_t and zero_case(lambda c, a, g1, g3: c * (Fr(5, 3) - M.rdiv(Fr(2, 3) * a * (2 * g1 - g3), Fr(0))) == c * (M.rdiv(-Fr(2, 3) * a, Fr(0)) * (2 * g1 - g3) + Fr(5, 3))), "all reals with AAA nonzero by z3; AAA = 0 exactly")
+zCard = fnC * (z3.Q(5, 3) - z3.Q(4, 3) * fnAf / fnW / fnD2); zTrue = fnC * (z3.Q(5, 3) - z3.Q(2, 3) * fnA * (2 * fnAf / fnW) / fnD2)
+st_g, _ = refute([fnW != 0, fnD2 != 0], zCard - zTrue == -(fnC * z3.Q(4, 3) * (fnAf / fnW / fnD2) * (1 - fnA)))
+def gap0(c, a, af, x):
+    for w, d2 in ((Fr(0), x), (x, Fr(0)), (Fr(0), Fr(0))):
+        card = c * (Fr(5, 3) - M.rdiv(M.rdiv(Fr(4, 3) * af, w), d2)); true = c * (Fr(5, 3) - M.rdiv(Fr(2, 3) * a * M.rdiv(2 * af, w), d2))
+        if card - true != -(c * Fr(4, 3) * M.rdiv(M.rdiv(af, w), d2) * (1 - a)): return False
+    return True
+_w, _af, _e0 = sp.symbols("w afull e0", positive=True); _D1 = sp.Symbol("D1", positive=True); _D2 = _e0 + 2 * _af / _w * _a; _c12 = (_a * _D1 / _D2) ** sp.Rational(2, 3)
+sy_12 = sp.simplify(sp.diff(_a * _c12, _a) - _c12 * (sp.Rational(5, 3) - sp.Rational(4, 3) * _af * _a / (_w * _D2))) == 0 and sp.simplify(sp.diff(_a * _c12, _a) - _c12 * (sp.Rational(5, 3) - sp.Rational(4, 3) * _af / (_w * _D2))) != 0
+reg("dpsi_round_card_gap", "z3+sympy", st_g and zero_case(gap0) and sy_12, "the gap by z3 (zero divisors exactly); by sympy the derivative of PSI 86 carries the ALPHA and is not the card")
+Z("dpsi_round_card_low", [fnC > 0, fnA < 1, fnAf > 0, fnW > 0, fnD2 > 0], zCard < zTrue)
+fnS, fnB, fnP7, fnKc, fnA0, fnH = RV("fns fnb fnp7 fnkc fna0 fnh")
+Z("round_bottom_chain_factor", [fnH != 0], ((fnS * (fnKc * (fnA0 + fnH)) + fnB) * fnP7 - (fnS * (fnKc * fnA0) + fnB) * fnP7) / fnH == fnS * fnP7 * fnKc)
+fnFp, fnFm, fnM, fnE, fnG, fnC1, fnF = RV("fnfp fnfm fnm fne fng fnc1 fnf")
+Z("central_difference_tenth", [], (fnFp - fnFm) / z3.Q(1, 100) == z3.Q(1, 10) * ((fnFp - fnFm) / z3.Q(1, 1000)))
+Z("basket_slope_tenth", [], ((fnM * (fnA0 + z3.Q(1, 2000)) + fnB) - (fnM * (fnA0 - z3.Q(1, 2000)) + fnB)) / z3.Q(1, 100) == fnM / 10)
+Z("newton_error_step", [fnG + fnC1 != 0], fnE - (fnM + fnC1) * fnE / (fnG + fnC1) == fnE * (fnG - fnM) / (fnG + fnC1))
+Z("newton_tenth_c1_zero", [fnM != 0], fnE - (fnM + 0) * fnE / (fnM / 10 + 0) == -9 * fnE)
+Z("newton_tenth_contracts_iff", [], (z3.Q(9, 10) * fnM < fnM / 10 + fnC1) == (z3.Q(4, 5) * fnM < fnC1))
+Z("newton_fixed_point", [fnG + fnC1 != 0, fnF / (fnG + fnC1) == 0], fnF == 0)
+fnP4, fnAm, fnA1, fnA2 = RV("fnp4 fnam fna1 fna2"); zExt = lambda a_: fnP4 + (a_ - fnAm) * (1 - fnP4) / (1 - fnAm)
+Z("psi_extension_ends", [fnAm != 1], And(zExt(fnAm) == fnP4, zExt(z3.RealVal(1)) == 1))
+st_es, _ = refute([fnAm != 1], zExt(fnA2) - zExt(fnA1) == (1 - fnP4) / (1 - fnAm) * (fnA2 - fnA1))
+reg("psi_extension_slope", "z3+exact", st_es and all((lambda p4, a1, a2: M.psiExt(p4, Fr(1), a2) - M.psiExt(p4, Fr(1), a1) == M.rdiv(1 - p4, Fr(0)) * (a2 - a1))(rfr(0, 2), rfr(0, 1), rfr(0, 1)) for _ in range(50)), "all reals with ALFMAX not 1 by z3; ALFMAX = 1 exactly")
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -842,6 +879,10 @@ ctrl("one call can leave QFULL below the base value", not refute([qfB <= qfQ, qf
 ctrl("an answer read on the next segment leaves no residual", refute([qfQL + qfSi * (qfAl - qfAL) + tbC1 * qfAl + tbC2 == 0], (qfQL + qfSL * (qfAl - qfAL)) + tbC1 * qfAl + tbC2 == 0)[0])
 ctrl("a settled conduit passes on exactly what it receives", refute([qfull_ != 0, wd_ != 0, alpha_ * afull_ == oa2, ps_ * qfull_ == oq2], oq2 == oq1)[0])
 ctrl("a larger QFULL gives the same inflow a larger share", refute([qfQ > 0, qfF1 > 0, qfF1 < qfF2], qfQ / qfF2 > qfQ / qfF1)[0])
+ctrl("DPSI 83 is the slope of PSI 86", refute([fnW != 0, fnD2 != 0], zCard == zTrue)[0])
+ctrl("a difference over 0.001 divided by 0.01 is the slope", refute([], (fnFp - fnFm) / z3.Q(1, 100) == (fnFp - fnFm) / z3.Q(1, 1000))[0])
+ctrl("DPSI 80 is the slope in ALPHA whatever the section", refute([fnH != 0], ((fnS * (fnKc * (fnA0 + fnH)) + fnB) * fnP7 - (fnS * (fnKc * fnA0) + fnB) * fnP7) / fnH == fnS * fnP7)[0])
+ctrl("with a tenth of the slope and C1 = 0 the error shrinks", all(abs(e - (m + 0) * e / (m / 10)) < abs(e) for m, e in ((Fr(1), Fr(1, 100)), (Fr(13, 10), Fr(-1, 50)))))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files
