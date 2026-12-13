@@ -24,7 +24,12 @@ namespace Swmm1
         VOLOUT(KDT) = 0.5*(QOUST+QOUSTL)*DT                             STRA178
       CALL PLUGS                                                        STRA184
 ```
-`sumLP` is VOLIN(LP)+...+VOLIN(KDT). -/
+`sumLP` is VOLIN(LP)+...+VOLIN(KDT).
+
+Added in stage 21: on the gravity path STRA177-178 read QINSTL and QOUSTL after SROUTE has
+replaced them (SROU 56-57), so VIKK and VOKK are the end-of-step rates times DT, not the
+trapezoids.  The statements below take VIKK and VOKK as given and hold either way; the pumped
+path (STRA 79, 120) books the trapezoid before the update. -/
 def plugBack (sumLP vokk vikk stor : Rat) : Rat := sumLP + vokk - vikk - stor
 
 /-- What has really left of plug LP by the end of the step: plugs LP..KDT, less what the

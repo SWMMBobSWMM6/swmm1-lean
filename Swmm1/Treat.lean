@@ -39,8 +39,10 @@ theorem sroute_double_dt_outflow (term d otab : Rat) (hd : d ≠ 0) :
     (srouteStore term (otab * d) (60 * d)).qout = otab / 60 := by
   unfold srouteStore; grind
 
-/-- And the storage moves by 60 times the volume STRAGE books for the step
-(VOLIN = d*(QINST+QINSTL), VOLOUT = d*(QOUST+QOUSTL), STRA177-178). -/
+/-- And the storage moves by 60 times the trapezoid volumes of the step, d*(QINST+QINSTL) in
+and d*(QOUST+QOUSTL) out, with QINSTL and QOUSTL the rates of the step before.  (Corrected in
+stage 21: these are not what STRA177-178 book, because SROU 56-57 have replaced QINSTL and
+QOUSTL before those cards read them; see `booked_after_call` in TStorage.lean.) -/
 theorem sroute_double_dt_storage (qinl qin qoul storl d otab : Rat) (hd : d ≠ 0)
     (hpos : 0 ≤ srouteTerm qinl qin qoul storl (60 * d)) :
     (srouteStore (srouteClip (srouteTerm qinl qin qoul storl (60 * d))) (otab * d) (60 * d)).stor - storl

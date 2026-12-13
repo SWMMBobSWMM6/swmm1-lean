@@ -9,6 +9,7 @@ python3 engine_checks.py    # ten experiments on the engine
 python3 receiving_check.py  # stage 13 against Table 6-4 of the 1971 User's Manual
 python3 plugs_check.py      # stage 16: PLUGS in exact arithmetic, with and without card PLUG 30
 python3 storage_dt_check.py # stage 17: SROUTE with DT converted once and twice
+python3 tstorage_check.py   # stage 21: Transport's storage element, plug volumes, the pumped outlet
 python3 cards.py            # Fortran against C, card by card
 python3 doloops.py           # add -v for the table of data-dependent loops
 python3 allblocks.py         # add -v for the lists

@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 239 | checked: 239 | passed: 239
-by method: {'exact': 60, 'z3': 156, 'z3+exact': 18, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Swqual': (1, 1), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 43 of 43
+theorems in Lean files: 263 | checked: 263 | passed: 263
+by method: {'exact': 62, 'z3': 176, 'z3+exact': 20, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 48 of 48
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -33,6 +33,14 @@ PASS T2 as printed: the storage moves by 60 times that exact on all 3 steps comp
 PASS T3 as printed: the outflow passed on is one sixtieth of the rated outflow step 3: rated 9.89 cfs at 6.11 ft, passed on 0.165 cfs
 PASS T4 as printed: the basin runs off the top of its table step 4: XE above the curve (K = 10), after 2100 cu ft had entered a basin holding 200000
 storage time-step checks: all pass
+PASS U1 gravity outlet: storage follows the trapezoids exactly; the booked ledger is off by the stated half step six runs; largest gap between CUMIN-CUMOUT and the storage 3463 cu ft
+PASS U2 only trapezoid volumes with the offset removed make every plug release exactly itself trapezoid/start: 100% to 100%; trapezoid/end: 41% to 134%; after_call/start: 23% to 134%; after_call/end: 68% to 172%
+PASS U3 each pump cycle passes on (1 - f1 - f2) pump-steps more than the basin gave up 3 cycles; gaps 333, 296, -2648 cu ft; the basin's own ledger is exact
+PASS U4 the temporary cards start the pump when the inflow passes QPUMP and replace DSTART DSTART card 6 ft: with the cards the pump starts at step 3 at 2.68 ft and DSTART ends as 2.25 ft; without them at step 36 at 6.12 ft
+PASS U6 pollutant released on the steps the pump stops is taken off the reservoir and passed to no element 2.8% of the pollutant that left the basin (3 stop steps)
+PASS U5 starting empty with a stop level of 2 ft, the run ends on the step after the pump starts inflow still rising: STOP 901 at step 4 (FON = 14.255, VOLOUT = 42765 cu ft, STOR = -33565 cu ft); inflow falling: message 692 at step 4 (FON = -80.778), unit marked flooded
+PASS U7 TPLUGS is PLUGS and TSROUT is SROUTE, apart from the DT cards and the two-outlet block DT-rescaling cards: TSTORG 0, TSROUT 0, TPLUGS 0, TSTRDT 0, STRAGE 2, SROUTE 2, PLUGS 2, STRDAT 2
+transport storage checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -43,6 +51,6 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (23 jobs).
-Lean: build passed; 239 theorems, axioms listed in checks/axioms.txt
+Build completed successfully (24 jobs).
+Lean: build passed; 263 theorems, axioms listed in checks/axioms.txt
 All checks passed.

@@ -56,10 +56,15 @@ def plugs(kdt, volin, volout, stor, lprev):
     fill(nn, m)
     return jp, lp, frac, L2300(), label
 
-def basin(qin, dt, k, stor_at="end"):
+def basin(qin, dt, k, stor_at="end", vol="trapezoid"):
     """Level pool S = k*O routed as SROUTE does; STRA165-204 with IPOL = 1.
     stor_at = 'end' passes PLUGS the storage SROUTE leaves in STOR (the cards);
-    'start' passes the storage at the start of the step.  Returns per-plug totals of FRAC."""
+    'start' passes the storage at the start of the step.
+    vol = 'trapezoid' books the trapezoid volumes the routing used (what the pumped branch books,
+    and what STRA177-178 would book if QINSTL, QOUSTL still held the last step's rates);
+    'after_call' books what the cards book for a gravity outlet: SROU 56-57 (TSRO 81-82) have
+    already put this step's rates in QINSTL, QOUSTL, so STRA177-178 (TSTO198-199) give rate*DT.
+    Returns per-plug totals of FRAC."""
     volin, volout, tot = {}, {}, {}
     storl, qinl, qoul, lprev = Fr(0), Fr(0), Fr(0), 1
     out_ok, worst, stops, over1 = True, Fr(0), 0, 0
@@ -67,8 +72,12 @@ def basin(qin, dt, k, stor_at="end"):
         q = qin[kdt - 1]
         term = (qinl + q) * dt / 2 - (qoul * dt / 2 - storl)       # SROU 33
         qou = term / (dt / 2 + k); stor = term - qou * dt / 2       # exact table: O*DT/2 + S = TERM
-        volin[kdt] = (q + qinl) * dt / 2 if kdt > 1 else q * dt / 2            # STRA166, 177
-        volout[kdt] = (qou + qoul) * dt / 2                                      # STRA167, 178
+        if vol == "after_call" and kdt > 1:
+            volin[kdt] = (q + q) * dt / 2                                        # STRA177 after SROU 56
+            volout[kdt] = (qou + qou) * dt / 2                                   # STRA178 after SROU 57
+        else:
+            volin[kdt] = (q + qinl) * dt / 2 if kdt > 1 else q * dt / 2          # STRA166, 177
+            volout[kdt] = (qou + qoul) * dt / 2                                  # STRA167, 178
         if volout[kdt] > 0 and volin[kdt] >= 0:                                  # STRA182
             try:
                 jp, lp, frac, lprev, label = plugs(kdt, volin, volout, stor if stor_at == "end" else storl, lprev)
@@ -82,8 +91,8 @@ def basin(qin, dt, k, stor_at="end"):
             except Stop:
                 stops += 1
         qinl, qoul, storl = q, qou, stor
-    return dict(tot=tot, volin=volin, worst_composition_gap=worst, stops=stops, fractions_outside_0_1=over1,
-                stor_end=storl)
+    return dict(tot=tot, volin=volin, volout=volout, worst_composition_gap=worst, stops=stops,
+                fractions_outside_0_1=over1, stor_end=storl)
 
 if __name__ == "__main__":
     qin = [Fr(x) for x in [4, 9, 15, 22, 30, 26, 21, 17, 13, 10, 8, 6, 5, 4, 3, 2, 2, 1, 1, 1] + [1] * 40]

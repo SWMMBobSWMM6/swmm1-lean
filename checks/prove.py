@@ -647,6 +647,59 @@ reg("pickup_no_match", "exact", ok_pk, "100 random outflow pairs")
 reg("pickup_single", "exact", ok_pk, "100 random outflow pairs")
 reg("pi_on_the_card", "exact", Fr(31415965, 10000000) - Fr(31415927, 10000000) == Fr(38, 10000000), "exact arithmetic")
 
+# ---------------------------------------------------------------- TStorage
+tsTerm, tsDt, tsO, tsQ, tsQp, tsF, tsF2, tsN, tsQo, tsQo1, tsB = RV("tsterm tsdt tsotab tsq tsqprev tsf tsf2 tsn tsqo tsqo1 tsbod")
+Z("tsrout_outflow_rated", [tsDt != 0], (tsO * (z3.Q(1, 2) * tsDt)) / (tsDt / 2) == tsO)
+Z("tsrout_storage_step", [pDt != 0, pTerm >= 0], pTerm - pO2 == pStl + z3.Q(1, 2) * (pQin + pQinl) * pDt - z3.Q(1, 2) * (pO2 / (pDt / 2) + pQoul) * pDt)
+zBook = lambda q_, ql_, dt_: z3.Q(1, 2) * (q_ + ql_) * dt_
+Z("booked_after_call", [], zBook(tsQ, tsQ, tsDt) == tsQ * tsDt)
+Z("booked_minus_trapezoid", [], zBook(tsQ, tsQ, tsDt) - zBook(tsQ, tsQp, tsDt) == z3.Q(1, 2) * tsDt * (tsQ - tsQp))
+# the two sums: induction step by z3, and the closed forms on random series exactly
+tsGk, tsQk, tsQ0 = RV("tsgk tsqk tsq0")
+st_cum, _ = refute([tsGk == z3.Q(1, 2) * tsDt * (tsQk - tsQ0)], tsGk + zBook(tsQ, tsQ, tsDt) - zBook(tsQ, tsQk, tsDt) == z3.Q(1, 2) * tsDt * (tsQ - tsQ0))
+def ts_series(n): return [rfr(0, 90) for _ in range(n + 1)]
+ok_cum = ok_led = ok_pl = True
+for _ in range(60):
+    n = random.randint(0, 40); qi, qo, dt_, fi, fo = ts_series(n), ts_series(n), rfr(1, 900), rfr(0, 9000), rfr(0, 9000)
+    ok_cum &= M.cumBooked(fi, qi, dt_, n) - M.cumTrap(fi, qi, dt_, n) == Fr(1, 2) * dt_ * (qi[n] - qi[0])
+    ok_led &= (M.cumBooked(fi, qi, dt_, n) - M.cumBooked(fo, qo, dt_, n)) - (M.cumTrap(fi, qi, dt_, n) - M.cumTrap(fo, qo, dt_, n)) == Fr(1, 2) * dt_ * ((qi[n] - qi[0]) - (qo[n] - qo[0]))
+    vin, vout, s0 = ts_series(n), ts_series(n), rfr(0, 9000)
+    ok_pl &= M.pumpStor(s0, vin, vout, n) == s0 + M.cumVol(vin, n) - M.cumVol(vout, n)
+reg("cum_booked_gap", "z3+exact", st_cum and ok_cum, "induction step by z3 over all reals; 60 random series up to 41 steps exactly")
+reg("ledger_gap", "exact", ok_led, "60 random inflow and outflow series up to 41 steps")
+tsS, tsVi, tsVo, tsP = RV("tss tsvi tsvo tsp")
+st_pl, _ = refute([tsP == tsS + tsVi - tsVo], tsP + tsQ - tsQp == tsS + (tsVi + tsQ) - (tsVo + tsQp))
+reg("pumped_ledger_exact", "z3+exact", st_pl and ok_pl, "induction step by z3 over all reals; 60 random runs up to 40 steps exactly")
+Z("tplugs_back_pumped", [], pSum + pVo - pVi - (pStl + pVi - pVo) == (pSum - (pStl + pVi - pVo)) + (pVo - pVi))
+Z("two_outlets_add", [], tsQo1 + (tsQo - tsQo1) == tsQo)
+tsA0, tsA1, tsB0, tsB1, tsD2 = RV("tsa0 tsa1 tsb0 tsb1 tsdt2")
+zL = lambda y0_, y1_: y0_ + (y1_ - y0_) * (sgXe - sgX0) / (sgX1 - sgX0)
+Z("weir_share_nonneg", [sgX0 < sgX1, sgX0 <= sgXe, sgXe <= sgX1, tsA0 <= tsB0, tsA1 <= tsB1, tsD2 > 0], 0 <= zL(tsB0, tsB1) / tsD2 - zL(tsA0, tsA1) / tsD2)
+tsZ, tsDs, tsL, tsDp = RV("tsdepthz tsdstart tsdepthl tsdstop")
+zFs = (tsZ - tsDs) / (tsZ - tsL); zFp = (tsL - tsDp) / (tsL - tsZ)
+Z("fon_start_range", [tsL <= tsDs, tsDs < tsZ], And(0 < zFs, zFs <= 1))
+Z("fon_start_over_one", [tsDs < tsL, tsL < tsZ], 1 < zFs)
+Z("fon_stop_range", [tsZ < tsDp, tsDp <= tsL], And(0 <= zFp, zFp < 1))
+Z("fon_stop_over_one", [tsL < tsZ, tsZ < tsDp], 1 < zFp)
+Z("fon_stop_negative", [tsZ < tsL, tsL < tsDp], zFp < 0)
+Z("pump_on_below_stop_level", [tsL < tsDp, tsZ < tsDp, tsZ != tsL], Or(zFp < 0, 1 < zFp))
+tsQi, tsQpu, tsQl = RV("tsqinst tsqpump tsqinstl")
+zTf = (tsQi - tsQpu) / (tsQi - tsQl)
+Z("temp_fon_range", [tsQl <= tsQpu, tsQpu < tsQi], And(0 < zTf, zTf <= 1))
+zNd = tsZ * (1 - tsF) + tsF * tsL
+Z("temp_start_fires", [0 < tsF, tsL < tsZ], zNd < tsZ)
+Z("new_dstart_same_fon", [tsZ != tsL], (tsZ - zNd) / (tsZ - tsL) == tsF)
+zCb = tsF * tsDt * tsQ + tsN * (tsDt * tsQ) + tsF2 * tsDt * tsQ; zCd = (tsN + 1) * (tsQ * tsDt)
+Z("pump_cycle_trapezoid", [], z3.Q(1, 2) * (0 + tsQ) * tsDt + tsN * (z3.Q(1, 2) * (tsQ + tsQ) * tsDt) + z3.Q(1, 2) * (tsQ + 0) * tsDt == zCd)
+Z("pump_cycle_gap", [], zCd - zCb == (1 - tsF - tsF2) * (tsQ * tsDt))
+Z("pump_cycle_balanced_iff", [tsQ * tsDt != 0], (zCd == zCb) == (tsF + tsF2 == 1))
+zConc = lambda qo_: If(qo_ > 0, tsB / (qo_ * tsDt), 0)
+Z("passed_all", [tsQo > 0, tsDt != 0], zConc(tsQo) * (tsQo * tsDt) == tsB)
+reg("passed_none_when_pump_stops", "exact", all(M.passedOn(rfr(0, 9000), Fr(0), rfr(1, 900)) == 0 for _ in range(100)), "100 random loads and time steps")
+ok_ts = all((lambda z_, l_, f_, n_, qp_, dt_, f2_: (z_ == l_ or M.fonStart(z_, M.newDstart(z_, l_, f_), l_) == f_) and M.cycleDown(n_, qp_, dt_) - M.cycleBasin(f_, f2_, n_, qp_, dt_) == (1 - f_ - f2_) * (qp_ * dt_))(rfr(0, 30), rfr(0, 30), rfr(0, 1), random.randint(0, 60), rfr(0, 90), rfr(1, 900), rfr(0, 1)) for _ in range(200))
+R["pump_cycle_gap"]["ok"] &= ok_ts; R["pump_cycle_gap"]["detail"] += "; also 200 random cycles in exact rationals through checks/model.py"
+EX["TStorage"] = [M.fonStart(Fr(11, 2), Fr(3), Fr(5)) == 5, M.fonStop(Fr(1), Fr(3), Fr(2)) == 2]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -694,6 +747,11 @@ ctrl("after CF2 the sewage flows plus the infiltration equal the measured flow",
 ctrl("1300 lb/day/cfs is the strength at 85 gallons per person", 1290 < M.strength(Fr(20, 100), Fr(85)) < 1310)
 ctrl("the wet well never holds more than its capacity plus one step of inflow", refute([yDt > 0, yP >= 0, yQ >= 0, yW >= 0, yW <= yG + yQ * yDt, yG >= 0], yWell <= yG + yQ * yDt)[0])
 ctrl("a divider's water is all picked up whatever GEOM3 names", M.pickup(Fr(5), Fr(2), 7, [3, 9]) == 7)
+ctrl("the plug volume booked after the call is the trapezoid", refute([], zBook(tsQ, tsQ, tsDt) == zBook(tsQ, tsQp, tsDt))[0])
+ctrl("FON on a pump start is never above 1", refute([tsDs < tsZ, tsZ != tsL], zFs <= 1)[0])
+ctrl("the start level on the data card decides when the pump starts", refute([0 < tsF, tsL < tsZ, tsDs > tsZ], zNd >= tsDs)[0])
+ctrl("a pump cycle passes on what the basin gave up", refute([tsQ * tsDt != 0, tsF >= 0, tsF <= 1, tsF2 >= 0, tsF2 <= 1, tsN >= 0], zCd == zCb)[0])
+ctrl("the pollutant released on the step the pump stops is passed on", all(M.passedOn(Fr(b), Fr(0), Fr(300)) == b for b in (1, 50, 900)))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

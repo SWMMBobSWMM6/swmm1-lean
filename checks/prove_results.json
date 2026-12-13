@@ -1,7 +1,7 @@
 {
- "theorems": 239,
- "checked": 239,
- "passed": 239,
+ "theorems": 263,
+ "checked": 263,
+ "passed": 263,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -41,6 +41,10 @@
   "Swqual": {
    "evaluated": 1,
    "in_lean": 1
+  },
+  "TStorage": {
+   "evaluated": 2,
+   "in_lean": 2
   },
   "Trans": {
    "evaluated": 3,
@@ -99,7 +103,12 @@
   "after CF2 the sewage flows plus the infiltration equal the measured flow": "refused, as it should be",
   "1300 lb/day/cfs is the strength at 85 gallons per person": "refused, as it should be",
   "the wet well never holds more than its capacity plus one step of inflow": "refused, as it should be",
-  "a divider's water is all picked up whatever GEOM3 names": "refused, as it should be"
+  "a divider's water is all picked up whatever GEOM3 names": "refused, as it should be",
+  "the plug volume booked after the call is the trapezoid": "refused, as it should be",
+  "FON on a pump start is never above 1": "refused, as it should be",
+  "the start level on the data card decides when the pump starts": "refused, as it should be",
+  "a pump cycle passes on what the basin gave up": "refused, as it should be",
+  "the pollutant released on the step the pump stops is passed on": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1299,6 +1308,126 @@
    "kind": "exact",
    "ok": true,
    "detail": "exact arithmetic"
+  },
+  "tsrout_outflow_rated": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tsrout_storage_step": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "booked_after_call": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "booked_minus_trapezoid": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "cum_booked_gap": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3 over all reals; 60 random series up to 41 steps exactly"
+  },
+  "ledger_gap": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "60 random inflow and outflow series up to 41 steps"
+  },
+  "pumped_ledger_exact": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3 over all reals; 60 random runs up to 40 steps exactly"
+  },
+  "tplugs_back_pumped": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "two_outlets_add": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "weir_share_nonneg": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "fon_start_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "fon_start_over_one": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "fon_stop_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "fon_stop_over_one": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "fon_stop_negative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "pump_on_below_stop_level": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "temp_fon_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "temp_start_fires": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "new_dstart_same_fon": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "pump_cycle_trapezoid": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "pump_cycle_gap": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; also 200 random cycles in exact rationals through checks/model.py"
+  },
+  "pump_cycle_balanced_iff": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "passed_all": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "passed_none_when_pump_stops": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "100 random loads and time steps"
   }
  }
 }

@@ -1,18 +1,20 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.13, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.14, 13 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Twenty stages are done: 239 theorems in twenty Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Twenty-one stages are done: 263 theorems in twenty-one Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 156 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 43 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 176 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 48 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
 The largest finding so far is number 24, in the Receiving Water Block. On the step in which the last rain time is reached, the rain rate is not divided by the time step. In the example deck of the 1971 User's Manual this puts 5.25 inches of rain on the estuary in one five-minute step where 0.0175 inch fell, and the stage table printed in that manual (Table 6-4) carries the jump: a Python port of the routine matches the printed table to 0.0026 ft with the cards as printed and misses it by 0.34 ft with the division put in.
 
-Two more findings change results on ordinary decks. Finding 40: the Storage Block converts its time step from minutes to seconds twice on the way into SROUTE, so a basin with a gravity outlet stores 60 times the volume booked and passes on one sixtieth of its rated outflow. In a ported run a 200,000 cu ft basin ran off the top of its table at step 4 after 2100 cu ft had entered. The pumped outlet, which the Volume II example uses, does not go through SROUTE. Finding 38: in a plug-flow basin one card makes each plug release between 41 and 134 percent of itself.
+Two more findings change results on ordinary decks. Finding 40: the Storage Block converts its time step from minutes to seconds twice on the way into SROUTE, so a basin with a gravity outlet stores 60 times the volume its flows give and passes on one sixtieth of its rated outflow. In a ported run a 200,000 cu ft basin ran off the top of its table at step 4 after 2100 cu ft had entered. The pumped outlet, which the Volume II example uses, does not go through SROUTE. Finding 38: in a plug-flow basin one card makes each plug release between 41 and 134 percent of itself.
+
+Stage 21 adds two that act on ordinary decks, in the Storage Block and in Transport's storage element alike. Finding 56: cards that the listing itself marks temporary start the pump on the step the inflow passes the pump rate and overwrite the start level DSTART of the data card. In a ported run with DSTART = 6 ft the pump started at 2.68 ft. Finding 57: if that happens below the stop level DSTOP, the next step ends the run. Finding 54 corrects stage 16 of this report: for a gravity outlet the plug volumes are booked after the routing routine has replaced the old flow rates, so a plug is the end-of-step rate times DT. With that and the offset of finding 38 together, plugs release between 68 and 172 percent of themselves.
 
 ### Fortran and C: one transcription or two?
 
@@ -31,7 +33,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The twenty stages
+### The twenty-one stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -51,10 +53,11 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 14 | Swqual | LOOP 100-133, 155-160, 195-262; INQU346-352; SWQU 68-70, 111-116, 139-149 | A junction's steady load is multiplied by 1440 on the tape path; the restart tape holds the first hour NQCYC times; advection obeys a maximum principle but is not in flux form; oxygen stays between zero and saturation; BOD stops decaying without oxygen; the day mean is the trapezoid average. | None. Three places checked against the listing page images |
 | 15 | Trans | TRAN402-443, 480-481; INIT 55-56; DWLO 96-116; ROUT 56-82; TRAN 40 | Surcharge stores exactly what the conduit refuses, but tests QMAX and grants QFULL; infiltration is counted once per barrel in the time loop and once in the initial condition; ROUTE is called at most NITER times; dry-weather deposition conserves solids hour by hour; SURGE2 shares storage with P2. | None. One place checked against the listing page image |
 | 16 | Plugs | PLUG 23-41, 58-75; STRA139, 177-184, 201-204; TPLU 40A-43 | Card PLUG 30 makes BACK too large by VOLOUT - VOLIN with the storage STRAGE passes; the outflow volume still adds up, but plugs release more or less than themselves; an exact zero part-plug stops the run. | Three checks S1-S3 with PLUGS ported to exact arithmetic |
-| 17 | Treat | STOR 76; STRA 16; SROU 17, 31; STRD 31, 312-319; TREA194-200, 254-264, 289-322 | DT is converted from minutes to seconds twice on the way into SROUTE, so a gravity basin stores 60 times the booked volume and passes on a sixtieth of its rated outflow; the no-flood split sends a full basin QOMAX even when less arrived; the bypass conserves; the clock is right. | Four checks T1-T4 with SROUTE, INTERP and the orifice table ported to exact arithmetic |
+| 17 | Treat | STOR 76; STRA 16; SROU 17, 31; STRD 31, 312-319; TREA194-200, 254-264, 289-322 | DT is converted from minutes to seconds twice on the way into SROUTE, so a gravity basin stores 60 times the volume its flows give and passes on a sixtieth of its rated outflow; the no-flood split sends a full basin QOMAX even when less arrived; the bypass conserves; the clock is right. | Four checks T1-T4 with SROUTE, INTERP and the orifice table ported to exact arithmetic |
 | 18 | Levels | TREA388-396, 604-624, 730-749, 772-775; BYPASS; TRLINK; SEDI 43-76; KILL 8-14 | Bar racks take out a fixed 5.40 mg/l of solids whatever arrives; microstrainers and sedimentation tanks take a fixed flow and can leave a negative one; two divisions by zero; the chlorine tank's BOD is not monotone at 12 mg/l; a second chlorination forgets the first; the cascade of levels conserves. | None. Three places checked against the listing page images |
 | 19 | Filth | FILT 84-142, 188-254, 264-303, 325-341 | The correction to a measured dry-weather flow leaves the system above the measurement by AINFIL^2/(ADWF+AINFIL); the default sewage strengths match 100 gallons per person where the comments say 85; a guard that tests one area and divides by another; dwellings without people send no coliforms. | None. Three places checked against the listing page images |
 | 20 | Special | ROUT186-222, 264-285; TRAN386-397; QUAL 66-76; FIRS 98, 119 | The lift station conserves and its wet well has no top; the flow dividers conserve; the next elements pick up a divider's water only if exactly one of two is named by GEOM3; the weir divider has no floor. | None. One place checked against the listing page image |
+| 21 | TStorage | TSRO 39-83; TSTR301-383; TSTO 85-155, 158, 187-201; TPLU 36-46; ROUT224-254; STRA 68-136, 139, 177-178; SROU 56-57 | Transport's storage element converts DT once and carries the plug offset of finding 38. In both blocks the plug volumes of a gravity basin are booked after the old rates are replaced. The pump's start level is overwritten by cards marked temporary; its run fraction is tested only for a negative value; each pump cycle passes on more or less water than the basin gave up; pollutant released on the step the pump stops reaches no element. | Seven checks on two ports in exact arithmetic (not the engine), all pass. Six places checked against the listing page images |
 
 ## Findings register
 
@@ -656,6 +659,8 @@ Without the card every plug releases exactly itself, in exact arithmetic, in all
 
 *Volume IV program listing, PDF page 180: cards STRA181 to STRA204.*
 
+Corrected in version 0.14. The port behind this table books trapezoid plug volumes, 0.5*(QINST+QINSTL)*DT with QINSTL the rate of the step before. That is what the pumped branch books (STRA 79), so the table stands for a pumped basin. For a gravity outlet it is not what the cards book: SROUTE has replaced QINSTL and QOUSTL before STRA177-178 read them. Finding 54 gives the cards and the table for that case. The theorems of this finding take the plug volumes as given and are not affected.
+
 ### 39. Storage plug flow: an exact zero stops the run
 
 ```fortran
@@ -694,7 +699,7 @@ STORAG keeps DT in minutes (STOR 76), which is what TREAT uses. Each routine wri
 
 *Volume IV program listing, PDF page 186: cards SROU 1 to SROU 38.*
 
-Theorem `sroute_single_dt_outflow`: with one conversion SROUTE passes on the rated outflow. Theorem `sroute_double_dt_outflow`: with the second conversion it passes on one sixtieth of the rated outflow. Theorem `sroute_double_dt_storage`: the storage moves by 60 times the inflow volume minus outflow volume that STRAGE books for the step. Theorem `sroute_double_dt_steady`: the basin can settle only where its rated outflow is 60 times the inflow.
+Theorem `sroute_single_dt_outflow`: with one conversion SROUTE passes on the rated outflow. Theorem `sroute_double_dt_outflow`: with the second conversion it passes on one sixtieth of the rated outflow. Theorem `sroute_double_dt_storage`: the storage moves by 60 times the trapezoid inflow volume minus the trapezoid outflow volume of the step. (Version 0.13 called these the volumes STRAGE books; finding 54 shows it books something else.) Theorem `sroute_double_dt_steady`: the basin can settle only where its rated outflow is 60 times the inflow.
 
 SROUTE, INTERP and the orifice table of STRDAT were ported to exact rational arithmetic (`checks/storage_dt_check.py`) and one storm was routed through one basin: 20,000 sq ft of plan area, 10 ft deep, an orifice passing 4*sqrt(depth) cfs, 5-minute steps.
 
@@ -926,17 +931,179 @@ Theorem `weir_divider_no_floor`: the weir divider's undiverted flow is the inflo
 
 Theorem `pi_on_the_card`: the card has 3.1415965 where pi is 3.1415927, 3.8 parts in a million. It is the area of the round bottom of one conduit shape and is past the seventh figure the machine kept. It changes nothing that can be seen.
 
+### 54. Storage, both blocks: the plug volumes of a gravity basin are booked after the old rates are replaced
+
+```fortran
+ 2200 QINSTL(KSTOR) = QINST                                             TSRO 81
+        QOUSTL(KSTOR) = QOUST                                           TSRO 82
+ 3000 CALL TSROUT                                                       TSTO158
+ 3200   VOLIN(KSTOR,KTSTEP)  = 0.5*(QINST+QINSTL(KSTOR))*DT             TSTO198
+        VOLOUT(KSTOR,KTSTEP) = 0.5*(QOUST+QOUSTL(KSTOR))*DT             TSTO199
+        QINSTL = QINST                                                  SROU 56
+        QOUSTL = QOUST                                                  SROU 57
+ 3000 CALL SROUTE                                                       STRA139
+ 3200   VOLIN(KDT)  = 0.5*(QINST+QINSTL)*DT                             STRA177
+        VOLOUT(KDT) = 0.5*(QOUST+QOUSTL)*DT                             STRA178
+```
+
+VOLIN and VOLOUT are the plugs: the water that entered and left in the step. The cards are written as trapezoids between the last step's rate and this one's. QINSTL and QOUSTL sit in COMMON, and the routing routine sets them to this step's rates as its last act. The trapezoid cards run after the call. Theorem `booked_after_call`: they give the end-of-step rate times DT. Theorem `booked_minus_trapezoid`: that differs from the trapezoid the routing used by half a step of the change in rate. The f2c C does the same (SROUTE.c lines 126-127, STRAGE.c lines 335-337; TSROUT.c lines 174-175, TSTORG.c lines 414-417).
+
+![Volume IV program listing, PDF page 118: cards TSRO 61 to TSRO 84.](evidence/TSRO61-84_volume_IV_listing_page118.png)
+
+*Volume IV program listing, PDF page 118: cards TSRO 61 to TSRO 84.*
+
+![Volume IV program listing, PDF page 108: cards TSTO186 to TSTO208.](evidence/TSTO187-206_volume_IV_listing_page108.png)
+
+*Volume IV program listing, PDF page 108: cards TSTO186 to TSTO208.*
+
+![Volume IV program listing, PDF page 179: cards STRA121 to STRA180. The pumped branch ends at STRA136 and books its volume before STRA129; the gravity branch books at STRA177 after the call at STRA139.](evidence/STRA121-180_volume_IV_listing_page179.png)
+
+*Volume IV program listing, PDF page 179: cards STRA121 to STRA180. The pumped branch ends at STRA136 and books its volume before STRA129; the gravity branch books at STRA177 after the call at STRA139.*
+
+Theorems `cum_booked_gap` and `ledger_gap`: the errors telescope. After any number of steps CUMIN is off by half a step of the change in inflow rate since step 1, and the printed ledger CUMIN - CUMOUT differs from the change in storage by 0.5*DT*((QI_n - QI_1) - (QO_n - QO_1)). The totals stay close; the single plugs do not. In six ported runs (one DT, exact arithmetic) the storage followed the trapezoids exactly, the formula held at every step, and the largest gap was 3463 cu ft. In the first run the cards print a cumulative inflow of 71400 cu ft where 71850 cu ft entered.
+
+For plug flow this stacks on finding 38. The same six runs, four ways:
+
+| Plug volumes | BACK (PLUG 30, TPLU 42A) | Plugs that left | Released exactly themselves | Smallest share released | Largest share released | First-flush mass released |
+|---|---|---|---|---|---|---|
+| Trapezoid | Without the offset | 192 | 192 | 100 % | 100 % | 100 to 100 % |
+| Trapezoid | As printed (finding 38 alone) | 192 | 16 | 41 % | 134 % | 81 to 92 % |
+| As booked by the cards | Without the offset | 189 | 12 | 23 % | 134 % | 100 to 103 % |
+| As booked by the cards | As printed (a gravity basin, as the cards run) | 190 | 9 | 68 % | 172 % | 90 to 96 % |
+
+Only the first row is exact. Removing card PLUG 30 alone does not repair a gravity basin; the two rates have to be saved before the call as well. The last row is Transport's storage element as printed. In the Storage Block the double conversion of finding 40 comes on top. The pumped branch books before it updates (TSTO 96 and 148, STRA 79 and 129) and is not affected.
+
+### 55. Transport's storage element: one time step, and the plug offset of finding 38
+
+```fortran
+ 4100   DT2    = 0.5*DT                                                 TSTR301
+        AO2DT2(KSTOR,II) = QOUT*DT2                                     TSTR307
+        DT2    = DT/2.0                                                 TSRO 46
+        QOUST = O2DT2/DT2                                               TSRO 66
+        SUM1=0.0                                                        TPLU 40A
+ 1000   SUM    = SUM + VOLIN(KSTOR,LP)                                  TPLU 42
+        SUM1= SUM + VOKK - VIKK                                         TPLU 42A
+        BACK = SUM1 - STOR                                              TPLU 43
+```
+
+Transport carries its own copies of the Storage Block's routines for a storage element inside the sewer system (element type 19): TSTRDT, TSTORG, TSROUT, TPLUGS. A script joined continuation cards, dropped the declarations and renamed the subscripts (`checks/tstorage_check.py`, check U7). TPLUGS is then PLUGS statement for statement except for the two DT cards. TSROUT is SROUTE except for the two DT cards and the second outlet of finding 60. The pumped cards of TSTORG are those of STRAGE except that an over-full basin sets a flag where STRAGE stops.
+
+None of the four Transport routines rescales DT; the four Storage Block routines each do it twice (in and out). Theorem `tsrout_outflow_rated`: the table is built with 0.5*DT and read with DT/2, and the rated outflow comes back. Theorem `tsrout_storage_step`: the storage moves by the trapezoids. Finding 40 does not occur here. Theorem `tplugs_back_pumped`: the offset of finding 38 does, with the inserted cards TPLU 40A and 42A.
+
+### 56. Pumped outlet, both blocks: cards marked temporary overwrite the start level
+
+```fortran
+C   ***             THE FOLLOWING STATEMENTS, ABOVE 2150, ARE TEMPORARY TSTO105
+      IF (QINST .GT. QPUMP(KSTOR) .AND. QOUSTL(KSTOR) .EQ. 0.0)         TSTO109
+     *  GO TO 2120                                                      TSTO110
+      GO TO 2150                                                        TSTO111
+ 2120   FON    = (QINST-QPUMP(KSTOR))/(QINST-QINSTL(KSTOR))             TSTO112
+        DSTART(KSTOR) = DEPTHZ*(1.0-FON) + FON*DEPTHL(KSTOR)            TSTO113
+        DTON(KSTOR)   = DTON(KSTOR) + FON                               TSTO114
+      WRITE(6,605)  DSTART(KSTOR), KSTOR                                TSTO115
+  605 FORMAT(' ', 60X, 'NEW DSTART =', F6.2, ' FT.',                    TSTO116
+ 2150 IF (QOUSTL(KSTOR) .EQ. 0.0 .AND. DEPTHZ .GT. DSTART(KSTOR))       TSTO119
+     *  GO TO 2200                                                      TSTO120
+ 2200   FON    = (DEPTHZ - DSTART(KSTOR))/(DEPTHZ - DEPTHL(KSTOR))      TSTO129
+        QOUST  = QPUMP(KSTOR)                                           TSTO130
+```
+
+The data card gives DSTART, the depth at which pumping starts (TSTR185). With the pump off and the inflow above the pump rate, these cards replace DSTART with a depth inside the current step. Theorem `temp_fon_range`: on the step the inflow rises through QPUMP the fraction is between 0 and 1. Theorem `temp_start_fires`: the new DSTART is below the depth the step reaches, so the test at TSTO119 passes and the pump starts on that step; the DSTART of the data card is not in the statement because it plays no part. Theorem `new_dstart_same_fon`: TSTO129 then returns the same fraction, so the pump runs for the part of the step in which the inflow was above QPUMP. STRAGE holds the same cards at STRA 88-97.
+
+![Volume IV program listing, PDF page 106: cards TSTO 96 to TSTO118.](evidence/TSTO96-118_volume_IV_listing_page106.png)
+
+*Volume IV program listing, PDF page 106: cards TSTO 96 to TSTO118.*
+
+The comment says the cards are temporary. They were printed, and they change what DSTART means: the pump starts when the inflow passes its capacity, not when the water reaches the start level, and the overwritten DSTART stays for the rest of the run. Ported run (`checks/tstorage_port.py`, check U4): a 20,000 sq ft basin holding 2.5 ft, QPUMP = 10 cfs, DSTART = 6 ft, DSTOP = 2 ft, two bursts of inflow. With the cards the pump starts at step 3 at 2.68 ft, the program prints NEW DSTART = 2.658 FT and later NEW DSTART = 2.254 FT, and DSTART ends the run as 2.25 ft. Without the cards the pump starts at step 36 at 6.12 ft and DSTART is still 6 ft. A printed 1971 storage output with a line NEW DSTART would confirm this on the original; this work has none.
+
+### 57. Pumped outlet, both blocks: the run fraction is tested only for a negative value
+
+```fortran
+ 2200   FON    = (DEPTHZ - DSTART(KSTOR))/(DEPTHZ - DEPTHL(KSTOR))      TSTO129
+ 2300   FON    = (DEPTHL(KSTOR) - DSTOP(KSTOR))/(DEPTHL(KSTOR) - DEPTHZ)TSTO133
+ 2400 IF (FON .LT. 0.0)  GO TO 8100                                     TSTO136
+        VOLOUT(KSTOR,KTSTEP) = FON*DT*QPUMP(KSTOR)                      TSTO137
+        STOR   = STORL(KSTOR) + VOLIN(KSTOR,KTSTEP)-VOLOUT(KSTOR,KTSTEP)TSTO138
+```
+
+FON is the part of the step the pump runs. Theorems `fon_start_range` and `fon_stop_range`: starting from at or below DSTART, or stopping from at or above DSTOP, it lies between 0 and 1. Outside those cases nothing holds it there. Theorem `fon_start_over_one`: with the pump off and the water already above DSTART, FON exceeds 1 (the Lean example gives 5), and VOLOUT is more than the pump can move in a step. Theorem `pump_on_below_stop_level`: with the pump running and the water below DSTOP, FON is either negative (`fon_stop_negative`) or above 1 (`fon_stop_over_one`), whichever way the water moves.
+
+![Volume IV program listing, PDF page 107: cards TSTO119 to TSTO158.](evidence/TSTO119-158_volume_IV_listing_page107.png)
+
+*Volume IV program listing, PDF page 107: cards TSTO119 to TSTO158.*
+
+Finding 56 leads straight into the second case. Ported run, check U5: the same basin starting empty. The inflow passes 10 cfs at step 3 with 0.18 ft of water; the cards print NEW DSTART = 0.158 FT and start the pump, below the stop level of 2 ft. On step 4, with the inflow still rising: STOP 901 at step 4 (FON = 14.255, VOLOUT = 42765 cu ft, STOR = -33565 cu ft). TINTRP finds the storage below its table and the program stops at TSTO302. With the inflow falling on step 4 instead: message 692 at step 4 (FON = -80.778), unit marked flooded, and ROUT225 skips the element for the rest of the run. Without the temporary cards the same deck runs all its steps. An initial storage above DSTART with QOUTO = 0 gives the first case at once: STOP 901 at step 1 (FON = 67.667, VOLOUT = 203000 cu ft, STOR = -42400 cu ft).
+
+A stop level of zero avoids this, and the Kingman Lake storage cards of Volume II use DSTOP = 0.0. Then the test DEPTHZ < DSTOP can never pass, the pump never stops, and when the basin would go below empty TINTRP ends the run (TSTO102, STRA 85): in the port, STOP 901 at step 23 (STORZ below the table), with 950 cu ft left at the step before. Whether the printed Kingman run reached that point is not known from this work.
+
+### 58. Pumped outlet: a pump cycle passes on more or less water than the basin gave up
+
+```fortran
+        VOLOUT(KSTOR,KTSTEP) = FON*DT*QPUMP(KSTOR)                      TSTO137
+        VOLOUZ = DT*QOUSTL(KSTOR)                                       TSTO 97
+        VOLOUT(KSTOR,KTSTEP) = VOLOUZ                                   TSTO124
+        QOUST  = QPUMP(KSTOR)                                           TSTO130
+        QOUST  = 0.0                                                    TSTO134
+        QO(M) = QOUST                                                   ROUT247
+```
+
+Theorem `pumped_ledger_exact`: the basin's own books are exact; the storage is the initial storage plus CUMIN minus CUMOUT at every step. What goes downstream is a different number. On the step the pump starts the basin gives up FON*DT*QPUMP and the element's outflow is set to QPUMP; on the step it stops the basin gives up FON*DT*QPUMP and the outflow is set to zero. Theorem `pump_cycle_trapezoid`: over a cycle of a start step, n full steps and a stop step, the hydrograph passed on holds (n+1) pump-steps, by the trapezoid rule or by the step sum. Theorem `pump_cycle_gap`: that is (1 - f1 - f2)*QPUMP*DT more than the basin gave up, f1 and f2 being the two fractions. Theorem `pump_cycle_balanced_iff`: the two agree only when f1 + f2 = 1.
+
+| Cycle | Start step, fraction | Full steps | Stop step, fraction | Basin gave up, cu ft | Passed on, cu ft | Difference, cu ft |
+|---|---|---|---|---|---|---|
+| 1 | 3, 0.833 | 23 | 27, 0.056 | 71,667 | 72,000 | +333 |
+| 2 | 35, 0.833 | 20 | 56, 0.068 | 62,704 | 63,000 | +296 |
+| 3 | 73, 0.988 | 0 | 74, 0.895 | 5,648 | 3,000 | -2648 |
+
+These are the cycles of the ported run of finding 56 (check U3). The error is at most one pump-step of water per cycle, either way. The third cycle is a start and a stop on consecutive steps: after the second NEW DSTART the start level sits 0.25 ft above the stop level.
+
+### 59. Transport: pollutant released on the step the pump stops reaches no element
+
+```fortran
+      IF (VOLOUT(KSTOR,KTSTEP) .LE. 0.0)  GO TO 4200                    TSTO204
+      CALL TPLUGS                                                       TSTO206
+ 4150   SSOUT  = SSOUT  +  SSIN(KSTOR,KP)*FRAC(KP)                      TSTO225
+ 4300   SBOD(KSTOR)   = SBOD(KSTOR) - BODOUT + BODIN(KSTOR,KTSTEP)      TSTO248
+        QO(M) = QOUST                                                   ROUT247
+      IF(QO(M).GT.0.0) GO TO 440                                        ROUT248
+      CPOLL(M,2,2,1)=0.0                                                ROUT249
+  440   CPOLL(M,2,2,1) = BODOUT/(QO(M)*DT)                              ROUT252
+```
+
+TSTORG works in pounds, Transport in concentrations. ROUT252 turns the pounds released in the step into a concentration by dividing by QO*DT. Theorem `passed_all`: with an outflow at the end of the step, concentration times flow times DT returns every pound. On the step the pump stops, QOUST is zero while VOLOUT is FON*DT*QPUMP. TPLUGS releases the plugs for that volume, TSTO248 takes the pounds off the reservoir, and ROUT249 sets the concentration to zero. Theorem `passed_none_when_pump_stops`: nothing is passed on.
+
+![Volume IV program listing, PDF page 92: cards ROUT241 to ROUT254.](evidence/ROUT241-254_volume_IV_listing_page92.png)
+
+*Volume IV program listing, PDF page 92: cards ROUT241 to ROUT254.*
+
+Ported run, check U6, 100 mg/l throughout: of the pollutant that left the basin, 2.8 percent went out on the three stop steps and reached no element. The books close exactly in the port: load in = load in the basin + load passed on + load dropped. In the Storage Block TREAT takes the pounds themselves (TREA270), so this finding is Transport's alone.
+
+### 60. Transport's storage element: the two outlets add up and the weir share is never negative
+
+```fortran
+      IF (DD.GT.0.0) QOUT=QOUT+CDAOUT*SQRT(64.4*DD)                     TSTR378
+      OUT1(KSTOR,II) = QOUT*DT2                                         TSTR379
+      IF (H.GT.0.0) QOUT=QOUT+WEIRL*3.33*H*SQRT(H)                      TSTR381
+      AO2DT2(KSTOR,II) = QOUT*DT2                                       TSTR382
+      QO1(M) = O2DT2/DT2                                                TSRO 76
+      QO2(M) = QOUST-QO1(M)                                             TSRO 77
+```
+
+Outlet type 9 is an orifice and a weir together; the Storage Block has no such type. Theorem `two_outlets_add`: the orifice flow and the weir flow sum to the routed outflow. Theorem `weir_share_nonneg`: the orifice table is nowhere above the total table and both are read at the same TERM, so the weir share is never negative. A sound piece of code.
+
 ## What this does not show
 
+- Stage 21 has no engine experiment. Its seven checks use two ports in exact rational arithmetic written for this report, `checks/plugs_port.py` and `checks/tstorage_port.py`. They are not the engine. Findings 54, 56, 57 and 59 rest on the cards, six listing page images, the C translation read for the same statements, and the algebra. Nobody has run a storage deck through the 1971 program for this report, and no printed 1971 storage output was at hand. What happens after a unit is flagged as flooded (ROUT225) was read but not modelled. The division at TSTO112 by QINST - QINSTL, zero when the inflow holds steady above QPUMP with the pump off, was not followed up.
+- Stage 16 of this report (version 0.9 to 0.13) called its plug table 'as printed' for a level-pool basin. It booked trapezoid volumes, which the cards do only for a pumped basin. Finding 54 is the correction; the stage 16 theorems stand.
 - Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.
 - Exact rational arithmetic stands in for IBM 360 hexadecimal reals and for C floats. Rounding is measured on the engine, not proved. Native and wasm tapes still differ in a few flows on pipe decks (sinf/cosf), as reported with edition 9 of the book.
 - D**1.6666667 is an unknown non-decreasing function in the theorems, because core Lean has no real powers and this project uses no Mathlib. The results hold for any rating curve of that kind.
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has five stages. Not modelled there: the residential equations of FILTH beyond the one named, the shape tables behind PSI, the tabular conduit branch of ROUTE (ROUT138-184), the internal storage element (TSTORG, TSROUT, TPLUGS), the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the pumped outlet (STRA 68-136), the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
+- Transport has six stages. Not modelled there: the residential equations of FILTH beyond the one named, the shape tables behind PSI, the tabular conduit branch of ROUTE (ROUT138-184), the cost routine TSTCST, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Eighteen places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Twenty-four places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
 - Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.
 - Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.
@@ -948,7 +1115,7 @@ Theorem `pi_on_the_card`: the card has 3.1415965 where pi is 3.1415927, 3.8 part
 
 ## How to rerun it
 
-`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
+`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
 
 ## AI use
 

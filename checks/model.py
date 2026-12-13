@@ -255,3 +255,18 @@ def liftWell(qi, dt, geom1, pump, w0, n):
 def divider(qi, geom1): return (geom1, qi - geom1) if qi > geom1 else (qi, Fr(0))
 def weirHead(qi, dist, slope, geom1, geom2): return rdiv(qi - dist, slope - dist) * (geom2 - geom1)
 def pickup(qo1, qo2, geom3, downs): return sum(((qo1 if d == geom3 else qo2) for d in downs), Fr(0))
+
+# ---- stage 21: Transport's internal storage (TStorage.lean)
+def bookVol(q, ql, dt): return Fr(1, 2) * (q + ql) * dt
+def cumBooked(first, q, dt, n): return first if n == 0 else cumBooked(first, q, dt, n - 1) + bookVol(q[n], q[n], dt)
+def cumTrap(first, q, dt, n): return first if n == 0 else cumTrap(first, q, dt, n - 1) + bookVol(q[n], q[n - 1], dt)
+def pumpStor(storo, vin, vout, n): return storo if n == 0 else pumpStor(storo, vin, vout, n - 1) + vin[n - 1] - vout[n - 1]
+def cumVol(v, n): return Fr(0) if n == 0 else cumVol(v, n - 1) + v[n - 1]
+def fonStart(depthz, dstart, depthl): return rdiv(depthz - dstart, depthz - depthl)
+def fonStop(depthl, dstop, depthz): return rdiv(depthl - dstop, depthl - depthz)
+def tempFon(qinst, qpump, qinstl): return rdiv(qinst - qpump, qinst - qinstl)
+def newDstart(depthz, depthl, fon): return depthz * (1 - fon) + fon * depthl
+def cycleBasin(f1, f2, n, qp, dt): return f1 * dt * qp + n * (dt * qp) + f2 * dt * qp
+def cycleDown(n, qp, dt): return (n + 1) * (qp * dt)
+def routConc(bodout, qo, dt): return rdiv(bodout, qo * dt) if qo > 0 else Fr(0)
+def passedOn(bodout, qo, dt): return routConc(bodout, qo, dt) * (qo * dt)

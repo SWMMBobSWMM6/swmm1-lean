@@ -1,0 +1,245 @@
+{
+ "U1 gravity outlet: storage follows the trapezoids exactly; the booked ledger is off by the stated half step": {
+  "ok": true,
+  "rows": [
+   {
+    "storm": "tails off to 1 cfs",
+    "k": 600,
+    "cumin_printed": 71400.0,
+    "inflow_volume": 71850.0,
+    "cumout_printed": 71279.99999964423,
+    "outflow_volume": 71249.99999952565,
+    "storage_end": 600.0000004743499,
+    "printed_ledger": 120.00000035576245
+   },
+   {
+    "storm": "tails off to 1 cfs",
+    "k": 1500,
+    "cumin_printed": 71400.0,
+    "inflow_volume": 71850.0,
+    "cumout_printed": 70444.06203209386,
+    "outflow_volume": 70348.45276293257,
+    "storage_end": 1501.5472370674315,
+    "printed_ledger": 955.937967906143
+   },
+   {
+    "storm": "tails off to 1 cfs",
+    "k": 6000,
+    "cumin_printed": 71400.0,
+    "inflow_volume": 71850.0,
+    "cumout_printed": 62576.708607107736,
+    "outflow_volume": 62353.941285588924,
+    "storage_end": 9496.058714411078,
+    "printed_ledger": 8823.291392892264
+   },
+   {
+    "storm": "stops",
+    "k": 600,
+    "cumin_printed": 59400.0,
+    "inflow_volume": 60000.0,
+    "cumout_printed": 59879.99999884219,
+    "outflow_volume": 59999.99999845625,
+    "storage_end": 1.5437495062627127e-06,
+    "printed_ledger": -479.9999988421879
+   },
+   {
+    "storm": "stops",
+    "k": 1500,
+    "cumin_printed": 59400.0,
+    "inflow_volume": 60000.0,
+    "cumout_printed": 59943.572158273935,
+    "outflow_volume": 59997.90845868821,
+    "storage_end": 2.091541311792829,
+    "printed_ledger": -543.5721582739319
+   },
+   {
+    "storm": "stops",
+    "k": 6000,
+    "cumin_printed": 59400.0,
+    "inflow_volume": 60000.0,
+    "cumout_printed": 55765.035302299424,
+    "outflow_volume": 55671.45584475988,
+    "storage_end": 4328.544155240117,
+    "printed_ledger": 3634.9646977005777
+   }
+  ],
+  "biggest_gap_cuft": 3463.264361654669,
+  "note": "six runs; largest gap between CUMIN-CUMOUT and the storage 3463 cu ft"
+ },
+ "U2 only trapezoid volumes with the offset removed make every plug release exactly itself": {
+  "ok": true,
+  "table": {
+   "trapezoid/start": {
+    "plugs": 192,
+    "exact": 192,
+    "min": 1.0,
+    "max": 1.0,
+    "flush_min": 1.0,
+    "flush_max": 1.0,
+    "stops": 0
+   },
+   "trapezoid/end": {
+    "plugs": 192,
+    "exact": 16,
+    "min": 0.40771544434712115,
+    "max": 1.3395938461538461,
+    "flush_min": 0.8128696667251901,
+    "flush_max": 0.9178330360502435,
+    "stops": 0
+   },
+   "after_call/start": {
+    "plugs": 189,
+    "exact": 12,
+    "min": 0.22932778108268886,
+    "max": 1.336172991298169,
+    "flush_min": 0.9983179817196688,
+    "flush_max": 1.028309991815391,
+    "stops": 0
+   },
+   "after_call/end": {
+    "plugs": 190,
+    "exact": 9,
+    "min": 0.6828650608215199,
+    "max": 1.7218769209753433,
+    "flush_min": 0.8970161073780054,
+    "flush_max": 0.95698727312542,
+    "stops": 0
+   }
+  },
+  "note": "trapezoid/start: 100% to 100%; trapezoid/end: 41% to 134%; after_call/start: 23% to 134%; after_call/end: 68% to 172%"
+ },
+ "U3 each pump cycle passes on (1 - f1 - f2) pump-steps more than the basin gave up": {
+  "ok": true,
+  "cycles": [
+   {
+    "start": 3,
+    "stop": 27,
+    "f1": 0.8333333333333334,
+    "f2": 0.05555555555555555,
+    "full_steps": 23,
+    "basin_cuft": 71666.66666666667,
+    "downstream_cuft": 72000.0,
+    "gap_cuft": 333.3333333333333
+   },
+   {
+    "start": 35,
+    "stop": 56,
+    "f1": 0.8333333333333334,
+    "f2": 0.06790123456790123,
+    "full_steps": 20,
+    "basin_cuft": 62703.7037037037,
+    "downstream_cuft": 63000.0,
+    "gap_cuft": 296.2962962962963
+   },
+   {
+    "start": 73,
+    "stop": 74,
+    "f1": 0.9876543209876543,
+    "f2": 0.8950617283950617,
+    "full_steps": 0,
+    "basin_cuft": 5648.148148148148,
+    "downstream_cuft": 3000.0,
+    "gap_cuft": -2648.1481481481483
+   }
+  ],
+  "end": "ran all steps",
+  "note": "3 cycles; gaps 333, 296, -2648 cu ft; the basin's own ledger is exact"
+ },
+ "U4 the temporary cards start the pump when the inflow passes QPUMP and replace DSTART": {
+  "ok": true,
+  "with_cards": {
+   "first_start_step": 3,
+   "depth": 2.6825,
+   "dstart_at_end": 2.254166666666667,
+   "messages": [
+    [
+     3,
+     "NEW DSTART = 2.658 FT."
+    ],
+    [
+     35,
+     "NEW DSTART = 2.254 FT."
+    ]
+   ]
+  },
+  "without_cards": {
+   "first_start_step": 36,
+   "depth": 6.121756756756756,
+   "dstart_at_end": 6.0
+  },
+  "note": "DSTART card 6 ft: with the cards the pump starts at step 3 at 2.68 ft and DSTART ends as 2.25 ft; without them at step 36 at 6.12 ft"
+ },
+ "U6 pollutant released on the steps the pump stops is taken off the reservoir and passed to no element": {
+  "ok": true,
+  "bodin": 13560000.0,
+  "in_basin": 3649754.670948826,
+  "passed": 9629674.013054326,
+  "lost": 280571.31599684793,
+  "share": 0.02831123818644259,
+  "note": "2.8% of the pollutant that left the basin (3 stop steps)"
+ },
+ "U5 starting empty with a stop level of 2 ft, the run ends on the step after the pump starts": {
+  "ok": true,
+  "rising": "STOP 901 at step 4 (FON = 14.255, VOLOUT = 42765 cu ft, STOR = -33565 cu ft)",
+  "falling": "message 692 at step 4 (FON = -80.778), unit marked flooded",
+  "without_cards": "ran all steps",
+  "initial_storage_above_start_level": "STOP 901 at step 1 (FON = 67.667, VOLOUT = 203000 cu ft, STOR = -42400 cu ft)",
+  "stop_level_zero": {
+   "end": "STOP 901 at step 23 (STORZ below the table)",
+   "last_storage_cuft": 950.0,
+   "steps_run": 22
+  },
+  "new_dstart": [
+   "NEW DSTART = 0.158 FT."
+  ],
+  "note": "inflow still rising: STOP 901 at step 4 (FON = 14.255, VOLOUT = 42765 cu ft, STOR = -33565 cu ft); inflow falling: message 692 at step 4 (FON = -80.778), unit marked flooded"
+ },
+ "U7 TPLUGS is PLUGS and TSROUT is SROUTE, apart from the DT cards and the two-outlet block": {
+  "ok": true,
+  "tplugs_vs_plugs": [
+   "+9999RETURN",
+   "-9999DT=DT/60.0",
+   "-DT=DT*60.0",
+   "-RETURN"
+  ],
+  "tsrout_vs_sroute": [
+   "+2100DUMAO2(I)=OUT1(I)",
+   "+2200QINSTL=QINST",
+   "+9999RETURN",
+   "+CALLINTERP(DUMTRM,DUMAO2,11,TERM,O2DT2,KFLAG)",
+   "+DO2100I=1,11",
+   "+IF(ISTOUT.NE.9)GOTO2200",
+   "+IF(KFLAG.NE.0)GOTO901",
+   "+QO1(M)=O2DT2/DT2",
+   "+QO2(M)=QOUST-QO1(M)",
+   "-9999DT=DT/60.0",
+   "-DT=DT*60.0",
+   "-QINSTL=QINST",
+   "-RETURN"
+  ],
+  "pumped_cards_tstorg_vs_strage": [
+   "+2500IF(DEPTH.GT.DEPMAX)GOTO8000",
+   "+605FORMAT('',60X,'NEWDSTART=',F6.2,'FT.',',INUNITNO.',I3)",
+   "+CUMIN=CUMIN+VOLIN(KDT)",
+   "+IF(KFLAG.EQ.10)GOTO8000",
+   "+IF(KFLAG.EQ.10)GOTO8000",
+   "+WRITE(6,605)DSTART,KSTOR",
+   "-2500CUMIN=CUMIN+VOLIN(KDT)",
+   "-605FORMAT('',60X,'NEWDSTART=',F6.2,'FT.')",
+   "-IF(KFLAG.EQ.10)GOTO902",
+   "-IF(KFLAG.EQ.10)GOTO902",
+   "-WRITE(6,605)DSTART"
+  ],
+  "dt_rescaling_cards": {
+   "TSTORG.f": 0,
+   "TSROUT.f": 0,
+   "TPLUGS.f": 0,
+   "TSTRDT.f": 0,
+   "STRAGE.f": 2,
+   "SROUTE.f": 2,
+   "PLUGS.f": 2,
+   "STRDAT.f": 2
+  },
+  "note": "DT-rescaling cards: TSTORG 0, TSROUT 0, TPLUGS 0, TSTRDT 0, STRAGE 2, SROUTE 2, PLUGS 2, STRDAT 2"
+ }
+}
