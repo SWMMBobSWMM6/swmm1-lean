@@ -817,6 +817,59 @@ Z("psi_extension_ends", [fnAm != 1], And(zExt(fnAm) == fnP4, zExt(z3.RealVal(1))
 st_es, _ = refute([fnAm != 1], zExt(fnA2) - zExt(fnA1) == (1 - fnP4) / (1 - fnAm) * (fnA2 - fnA1))
 reg("psi_extension_slope", "z3+exact", st_es and all((lambda p4, a1, a2: M.psiExt(p4, Fr(1), a2) - M.psiExt(p4, Fr(1), a1) == M.rdiv(1 - p4, Fr(0)) * (a2 - a1))(rfr(0, 2), rfr(0, 1), rfr(0, 1)) for _ in range(50)), "all reals with ALFMAX not 1 by z3; ALFMAX = 1 exactly")
 
+# ---------------------------------------------------------------- Slop
+def sl_rank(up, cands):
+    """a rank that falls on every step upstream, if the Lean hypothesis `hr` can be met; else None"""
+    cs = set(cands)
+    if any(u not in cs for i in cs for u in up.get(i, [])): return None
+    rank, state = {}, {}
+    def go(i):
+        if state.get(i) == 1: raise ValueError
+        if i in rank: return rank[i]
+        state[i] = 1; r = 1 + max([go(u) for u in up.get(i, [])] + [-1]); state[i] = 2; rank[i] = r; return r
+    try:
+        for i in cs: go(i)
+    except ValueError: return None
+    return rank
+slU = [1, 2, 3, 7]; slSubs = [[u for k, u in enumerate(slU) if m >> k & 1] for m in range(16)]
+slAll = [({1: a, 2: b, 3: c}, [1, 2, 3]) for a in slSubs for b in slSubs for c in slSubs]          # every upstream relation on three elements, 7 standing for a number that is no element
+def sl_rand():
+    n = random.randint(1, 9); ids = random.sample(range(1, 40), n); kind = random.random()
+    up = {}
+    for k, i in enumerate(ids):
+        pool = ids[:k] if kind < 0.5 else ids + [77]
+        up[i] = random.sample(pool, min(len(pool), random.randint(0, 3)))
+    cands = ids[:]; random.shuffle(cands)
+    if random.random() < 0.2: cands = cands + [random.choice(cands)]
+    return up, cands
+slCases = slAll + [sl_rand() for _ in range(3000)]
+def sl_done(up, cands, good):
+    if good: return M.slopRun(up, cands, random.randint(0, len(cands)), [])
+    pool = list(set(cands)) + [7, 77]; return random.sample(pool, random.randint(0, min(4, len(pool))))
+slD = [(up, c, sl_done(up, c, g)) for up, c in slCases for g in (True, False)]
+slNote = "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+reg("slop_elig_spec", "exact", all(M.slopElig(up, d, i) == (i not in d and all(u in d for u in up.get(i, []))) for up, c, d in slD for i in c + [7]), slNote)
+reg("slop_pass_good", "exact", all(M.slopGood(up, M.slopPass(up, c, d)) for up, c, d in slD if M.slopGood(up, d)), slNote + "; every good list tried")
+reg("slop_order_good", "exact", all(M.slopGood(up, M.slopRun(up, c, n, d)) for up, c, d in slD if M.slopGood(up, d) for n in range(len(c) + 2)), slNote)
+reg("slop_upstream_present", "exact", all(u in d for up, c, d in slD if M.slopGood(up, d) for i in d for u in up.get(i, [])), slNote)
+reg("slop_pass_subset", "exact", all(x in d or x in c for up, c, d in slD for x in M.slopPass(up, c, d)), slNote)
+reg("slop_run_subset", "exact", all(x in d or x in c for up, c, d in slD for n in (1, 2, len(c)) for x in M.slopRun(up, c, n, d)), slNote)
+reg("slop_missing_upstream_never", "exact", all(i not in M.slopRun(up, c, n, []) for up, c in slCases for n in range(len(c) + 2) for i in up for u in up[i] if u not in c), slNote)
+reg("slop_unsequenced_blocks_downstream", "exact", all(i not in r for up, c in slCases for n in range(len(c) + 2) for r in [M.slopRun(up, c, n, [])] for i in up for u in up[i] if u not in r), slNote)
+reg("slop_stuck_stays", "exact", all(M.slopRun(up, c, n, d) == d for up, c, d in slD if M.slopPass(up, c, d) == d for n in range(5)), slNote)
+slR = [(up, c, d, sl_rank(up, c)) for up, c, d in slD]; slR = [x for x in slR if x[3] is not None]
+reg("slop_progress", "exact", all(any(M.slopElig(up, d, j) for j in c) for up, c, d, r in slR if any(i not in d for i in c)), slNote + "; the %d of them that are loop-free with every upstream number an element" % len(slR))
+reg("slop_left_le", "exact", all(M.slopLeft(c, [i] + d) <= M.slopLeft(c, d) for up, c, d in slD for i in c + [7]), slNote)
+reg("slop_left_lt", "exact", all(M.slopLeft(c, [i] + d) < M.slopLeft(c, d) for up, c, d in slD for i in c if i not in d), slNote)
+reg("slop_pass_left", "exact", all(M.slopLeft(c, M.slopPass(up, c, d)) + 1 <= M.slopLeft(c, d) or M.slopLeft(c, d) == 0 for up, c, d, r in slR), slNote + "; loop-free ones")
+reg("slop_run_left", "exact", all(M.slopLeft(c, M.slopRun(up, c, n, d)) + n <= M.slopLeft(c, d) or M.slopLeft(c, M.slopRun(up, c, n, d)) == 0 for up, c, d, r in slR for n in range(len(c) + 2)), slNote + "; loop-free ones")
+reg("slop_complete", "exact", all(i in M.slopRun(up, c, len(c), []) for up, c in slCases if sl_rank(up, c) is not None for i in c), slNote + "; loop-free ones")
+slB = list(M.EXEC_STEP); slLists = [list(x) for k in range(4) for x in itertools.product(slB, repeat=k)]
+reg("tape_count_append", "exact", all(M.tapeCount(a + b) == M.tapeCount(a) + M.tapeCount(b) for a in slLists for b in slLists if len(a) + len(b) <= 5), "every pair of runs of up to five blocks in all")
+reg("storage_does_not_count", "exact", all(M.tapeCount(a + ["storage"] + b) == M.tapeCount(a + b) for a in slLists for b in slLists if len(a) + len(b) <= 5), "every pair of runs of up to five blocks in all")
+EX["Slop"] = [M.slopRun({3: [2], 2: [1]}, [1, 2, 3], 3, []) == [3, 2, 1], M.slopRun({3: [2], 2: [3]}, [1, 2, 3], 3, []) == [1],
+              M.slopRun({3: [2], 2: [7]}, [1, 2, 3], 3, []) == [1], M.tapeCount(["runoff", "transport", "storage", "receiving"]) == 3]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -883,6 +936,11 @@ ctrl("DPSI 83 is the slope of PSI 86", refute([fnW != 0, fnD2 != 0], zCard == zT
 ctrl("a difference over 0.001 divided by 0.01 is the slope", refute([], (fnFp - fnFm) / z3.Q(1, 100) == (fnFp - fnFm) / z3.Q(1, 1000))[0])
 ctrl("DPSI 80 is the slope in ALPHA whatever the section", refute([fnH != 0], ((fnS * (fnKc * (fnA0 + fnH)) + fnB) * fnP7 - (fnS * (fnKc * fnA0) + fnB) * fnP7) / fnH == fnS * fnP7)[0])
 ctrl("with a tenth of the slope and C1 = 0 the error shrinks", all(abs(e - (m + 0) * e / (m / 10)) < abs(e) for m, e in ((Fr(1), Fr(1, 100)), (Fr(13, 10), Fr(-1, 50)))))
+ctrl("NE passes sequence every element whatever the network", all(i in M.slopRun(up, c, len(c), []) for up, c in slAll for i in c))
+ctrl("a pass always finds an element while one is left", all(any(M.slopElig(up, d, j) for j in c) for up, c, d in slD if any(i not in d for i in c)))
+ctrl("the order of computation is the order of the cards", all(M.slopRun(up, c, len(c), [])[::-1] == c for up, c in slAll if sl_rank(up, c) is not None))
+ctrl("a mistyped upstream number stops only the element that names it", all(j in M.slopRun(up, c, len(c), []) for up, c in slAll for i in c if any(u not in c for u in up[i]) and all(all(u in c for u in up[j]) for j in c if j != i) and sl_rank({k: [u for u in v if u in c] for k, v in up.items()}, c) is not None for j in c if j != i))
+ctrl("Storage steps the tape counters as the other blocks do", all(M.tapeCount(a + ["storage"] + b) == M.tapeCount(a + b) + 1 for a in slLists[:6] for b in slLists[:6]))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

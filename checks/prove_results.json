@@ -1,7 +1,7 @@
 {
- "theorems": 311,
- "checked": 311,
- "passed": 311,
+ "theorems": 328,
+ "checked": 328,
+ "passed": 328,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -41,6 +41,10 @@
   "Sfqual": {
    "evaluated": 2,
    "in_lean": 2
+  },
+  "Slop": {
+   "evaluated": 4,
+   "in_lean": 4
   },
   "Swqual": {
    "evaluated": 1,
@@ -130,7 +134,12 @@
   "DPSI 83 is the slope of PSI 86": "refused, as it should be",
   "a difference over 0.001 divided by 0.01 is the slope": "refused, as it should be",
   "DPSI 80 is the slope in ALPHA whatever the section": "refused, as it should be",
-  "with a tenth of the slope and C1 = 0 the error shrinks": "refused, as it should be"
+  "with a tenth of the slope and C1 = 0 the error shrinks": "refused, as it should be",
+  "NE passes sequence every element whatever the network": "refused, as it should be",
+  "a pass always finds an element while one is left": "refused, as it should be",
+  "the order of computation is the order of the cards": "refused, as it should be",
+  "a mistyped upstream number stops only the element that names it": "refused, as it should be",
+  "Storage steps the tape counters as the other blocks do": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1690,6 +1699,91 @@
    "kind": "z3+exact",
    "ok": true,
    "detail": "all reals with ALFMAX not 1 by z3; ALFMAX = 1 exactly"
+  },
+  "slop_elig_spec": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_pass_good": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements; every good list tried"
+  },
+  "slop_order_good": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_upstream_present": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_pass_subset": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_run_subset": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_missing_upstream_never": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_unsequenced_blocks_downstream": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_stuck_stays": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_progress": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements; the 3274 of them that are loop-free with every upstream number an element"
+  },
+  "slop_left_le": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_left_lt": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements"
+  },
+  "slop_pass_left": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements; loop-free ones"
+  },
+  "slop_run_left": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements; loop-free ones"
+  },
+  "slop_complete": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "all 4,096 upstream relations on three elements (with a number that is no element) and 3,000 random networks of 1 to 9 elements; loop-free ones"
+  },
+  "tape_count_append": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "every pair of runs of up to five blocks in all"
+  },
+  "storage_does_not_count": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "every pair of runs of up to five blocks in all"
   }
  }
 }

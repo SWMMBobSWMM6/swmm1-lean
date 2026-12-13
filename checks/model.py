@@ -306,3 +306,18 @@ def relaxList(q, ts):
 
 # ---- stage 24: functional shapes (Functional.lean)
 def psiExt(p4, am, alpha): return p4 + rdiv((alpha - am) * (1 - p4), 1 - am)
+
+# ---- stage 25: the order of computation (Slop.lean).  up is a dict: element -> list of upstream elements
+def slopElig(up, done, i): return i not in done and all(u in done for u in up.get(i, []))
+def slopPass(up, cands, done):
+    for i in cands:
+        if slopElig(up, done, i): return [i] + done
+    return done
+def slopRun(up, cands, n, done):
+    for _ in range(n): done = slopPass(up, cands, done)
+    return done
+def slopGood(up, l):
+    return all(all(u in l[k + 1:] for u in up.get(i, [])) and i not in l[k + 1:] for k, i in enumerate(l))
+def slopLeft(cands, done): return len([c for c in cands if c not in done])
+EXEC_STEP = dict(runoff=1, transport=1, receiving=1, storage=0, graph=0)
+def tapeCount(blocks): return sum(EXEC_STEP[b] for b in blocks)

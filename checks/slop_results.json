@@ -1,0 +1,147 @@
+{
+ "X1 loop-free networks: the compiled C gives every element once, after its upstream elements, in the model's order": {
+  "ok": true,
+  "networks": 400,
+  "elements": 33329,
+  "note": "400 networks, 33329 elements, 1 to 160 each"
+ },
+ "X2 a loop: SLOP returns with zeros at the end of JR; left out are the loop and everything downstream, and nothing else": {
+  "ok": true,
+  "networks": 300,
+  "largest_share_left_out": 1.0,
+  "mean_share_left_out": 0.13649875019367042,
+  "note": "300 networks; on average 14% of the elements left out, at most 100%; SLOP printed its table (18469 rows) and returned each time"
+ },
+ "X3 an upstream number that is no element: left out with everything downstream when the word before IR(1) is zero or negative; sequenced, with internal upstream number 0, when it is positive": {
+  "ok": true,
+  "networks": 300,
+  "note": "300 networks, each run with PLUTO(160,3) = 0, a negative word, and 1.0"
+ },
+ "X4 NIN is set on one card (TRAN176) and cleared on none: after an earlier Transport run a number that is no element can point at an element": {
+  "ok": true,
+  "nin_assignments": [
+   "TRAN176"
+  ],
+  "second_run_alone": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   0
+  ],
+  "second_run_after_first": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "internal_upstream_found": 5,
+  "note": "alone: JR = [1, 2, 3, 4, 5, 0]; after a run that had an element 70 as its fifth card: JR = [1, 2, 3, 4, 5, 6], and element 6 takes element 5 as upstream"
+ },
+ "X5 two cards with one element number: both are sequenced, the number belongs to the later card, and no card of TRAN153-176 tests an element number": {
+  "ok": true,
+  "jr": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "upstream_of_30": 3,
+  "note": "element 30 takes the third card as its upstream; the second card's outflow enters no element"
+ },
+ "X6 for an unfilled entry SLOP 66-69 print NOE(0) and INUE(0,J): the words before those arrays, here zero": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10,
+    1,
+    4,
+    4,
+    4
+   ],
+   [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "note": "sequence columns printed for 10, 20 <-> 30: 1 10 1 4 4 4; 2 0 0 0 0 0; 3 0 0 0 0 0"
+ },
+ "X7 SLOP writes only its table and has no STOP; the eight cards that read JR(I) into an element number do not test it": {
+  "ok": true,
+  "writes": [
+   "SLOP 64",
+   "SLOP 68"
+  ],
+  "reads_of_JR": [
+   "DWLO 49",
+   "DWLO111",
+   "DWLO122",
+   "INFI109",
+   "INFI118",
+   "INIT 38",
+   "SLOP 66",
+   "TRAN352",
+   "TRAN510"
+  ],
+  "note": "reads of JR: DWLO 49, DWLO111, DWLO122, INFI109, INFI118, INIT 38, SLOP 66, TRAN352, TRAN510"
+ },
+ "X8 the six block names go where they should; any other name stops the run on the two inserted cards MAIN 45T and 45A, without which it would start Runoff": {
+  "ok": true,
+  "names": {
+   "WATERSHE": "CALL RUNOFF",
+   "TRANSPOR": "CALL TRANS",
+   "RECEIVIN": "CALL RECEIV",
+   "ENDPROGR": "WRITE(N6,104)",
+   "STORAGE ": "CALL STORAG",
+   "GRAPH   ": "CONTINUE"
+  },
+  "cards_after_240": [
+   "MAIN 45T",
+   "MAIN 45A",
+   "MAIN 46"
+  ],
+  "note": "RUNOFF typed as the block name: as printed STOP 1000; without 45T and 45A the next card is 260 CALL RUNOFF"
+ },
+ "X9 Runoff, Transport and Receiving Water step the tape counters; Storage does not name them and reads unit 10, writes unit 11; no card tests a counter against 10": {
+  "ok": true,
+  "steps_INCNT": {
+   "RECEIV": [
+    "RECE  8"
+   ],
+   "RUNOFF": [
+    "RUNO  6"
+   ],
+   "TRANS": [
+    "TRAN244"
+   ]
+  },
+  "steps_IOUTCT": {
+   "RUNOFF": [
+    "RUNO  7"
+   ],
+   "SWFLOW": [
+    "SWFL 89"
+   ],
+   "TRANS": [
+    "TRAN245"
+   ]
+  },
+  "note": "INCNT: RECE  8, RUNO  6, TRAN244; IOUTCT: RUNO  7, SWFL 89, TRAN245"
+ }
+}

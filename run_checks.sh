@@ -14,6 +14,7 @@ python3 gen_shape_data.py --check   # Swmm1/ShapeData.lean is what the DATA card
 python3 tabular_check.py    # stage 22: the shape tables, the table solve, FINDA, the water-surface slope
 python3 route_check.py      # stage 23: the iteration on QFULL, a chain of circular pipes
 python3 functional_check.py # stage 24: PSI, DPSI and NEWTON for conduit types 2, 10, 11, 12
+python3 slop_check.py       # stage 25: SLOP compiled from the C translation; the Executive Block cards
 python3 cards.py            # Fortran against C, card by card
 python3 doloops.py           # add -v for the table of data-dependent loops
 python3 allblocks.py         # add -v for the lists

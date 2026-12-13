@@ -8,7 +8,7 @@ routing; stage 16, plug flow; stage 17, the time step and the flow splits in TRE
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 13 December 2026: all twenty-five files compile under Lean 4.24.0.** 311 theorems, no `sorry`,
+**Status, 13 December 2026: all twenty-six files compile under Lean 4.24.0.** 328 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -41,7 +41,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Tabular.lean`, `Swmm1/ShapeData.lean` | Stage 22. Conduits routed by table (the circular pipe and ten other types): the solve, IOLD, FINDA, the depth tables and the water-surface slope. ShapeData holds the printed tables, generated from the DATA cards |
 | `Swmm1/Qfull.lean` | Stage 23. The iteration on QFULL (ROUT 55-82): half steps to a target never below FIRST's value, what a larger QFULL does, the tolerance in steady flow |
 | `Swmm1/Functional.lean` | Stage 24. Conduit types 2, 10, 11, 12: PSI, its slope DPSI, and what a wrong slope does to NEWTON |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 311 theorems, and its output |
+| `Swmm1/Slop.lean` | Stage 25. SLOP: the order of computation of Transport's elements; the Executive Block's tape counters |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 328 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -50,6 +51,7 @@ C engine. Read `FINDINGS.md` first.
 | `checks/storage_dt_check.py` | SROUTE, INTERP and the orifice table in exact rational arithmetic (not the engine), and four checks of stage 17 |
 | `checks/shape_tables.py`, `checks/gen_shape_data.py`, `checks/tabular_check.py` | The shape tables parsed from the DATA cards, the generator of ShapeData.lean, and six checks of stage 22 (ports, not the engine) |
 | `checks/functional_port.py`, `checks/functional_check.py` | FIRST, PSI, DPSI, DEPTH and NEWTON for the four functional conduit types in float64 (not the engine), and five checks of stage 24 |
+| `checks/slop_check.py`, `checks/slop_c` | Stage 25: `engine_all/c/SLOP.c` compiled unchanged with a stand-in `f2c.h` and a harness, run on 1,000 networks; text checks on the SLOP, TRANS, MAIN and STORAG cards |
 | `checks/route_port.py`, `checks/route_check.py` | A chain of circular pipes as the cards route it, in float64 (not the engine), and eight checks of stage 23 |
 | `checks/tstorage_port.py`, `checks/tstorage_check.py` | The pumped-outlet cards of TSTORG in exact rational arithmetic (not the engine), and seven checks of stage 21 |
 | `checks/cards.py` | Fortran against C, card by card (614 cards) |
@@ -58,6 +60,7 @@ C engine. Read `FINDINGS.md` first.
 | `checks/report.py`, `checks/make_docx.js` | Write `FINDINGS.md` and the .docx from the result files |
 | `engine/c`, `engine/src` | Bob Dickinson's Runoff C and Fortran sources, unchanged |
 | `engine_all/fortran` | The 65 program units of SWMM 1 as printed (from the swmm1-c archive), unchanged |
+| `engine_all/c` | Three units of the archive's f2c C, unchanged: SLOP.c (compiled by stage 25), MAIN.c and STORAG.c (read by it) |
 | `engine_all/decks`, `engine_all/reference` | The Receiving Water example deck of the User's Manual (Table 6-3) and the stages it prints (Table 6-4), from the swmm1-c archive |
 | `engine/make_probe.py` | Adds print-only probes to a copy of `swmm1.c` |
 | `engine/make_onetrip.py` | Copy of `sfqual.c` with the FORTRAN IV rule at the one loop SFQU398 |
@@ -69,7 +72,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 311 statements without Lean (62 false controls
+It builds four engines from `engine/c`, checks all 328 statements without Lean (67 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.

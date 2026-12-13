@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 311 | checked: 311 | passed: 311
-by method: {'exact': 70, 'z3': 205, 'z3+exact': 29, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 62 of 62
+theorems in Lean files: 328 | checked: 328 | passed: 328
+by method: {'exact': 87, 'z3': 205, 'z3+exact': 29, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 67 of 67
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -64,6 +64,16 @@ PASS Y3 PSI and DEPTH join at their breakpoints and reach 1 at ALPHA = 1, except
 PASS Y4 with DPSI 67 as printed NEWTON gives up in the basket-handle arch unless C1 is large; it never returns a wrong root arch, C1 = 0 / 0.1 / 0.3: gave up in 394 / 386 / 366 of 400; 400 / 400 / 399 of 400
 PASS Y5 in the arch with C1 = 0 each pass multiplies the error by about -9 factors -9.00, -9.00, -9.00
 functional conduit checks: all pass
+PASS X1 loop-free networks: the compiled C gives every element once, after its upstream elements, in the model's order 400 networks, 33329 elements, 1 to 160 each
+PASS X2 a loop: SLOP returns with zeros at the end of JR; left out are the loop and everything downstream, and nothing else 300 networks; on average 14% of the elements left out, at most 100%; SLOP printed its table (18469 rows) and returned each time
+PASS X3 an upstream number that is no element: left out with everything downstream when the word before IR(1) is zero or negative; sequenced, with internal upstream number 0, when it is positive 300 networks, each run with PLUTO(160,3) = 0, a negative word, and 1.0
+PASS X4 NIN is set on one card (TRAN176) and cleared on none: after an earlier Transport run a number that is no element can point at an element alone: JR = [1, 2, 3, 4, 5, 0]; after a run that had an element 70 as its fifth card: JR = [1, 2, 3, 4, 5, 6], and element 6 takes element 5 as upstream
+PASS X5 two cards with one element number: both are sequenced, the number belongs to the later card, and no card of TRAN153-176 tests an element number element 30 takes the third card as its upstream; the second card's outflow enters no element
+PASS X6 for an unfilled entry SLOP 66-69 print NOE(0) and INUE(0,J): the words before those arrays, here zero sequence columns printed for 10, 20 <-> 30: 1 10 1 4 4 4; 2 0 0 0 0 0; 3 0 0 0 0 0
+PASS X7 SLOP writes only its table and has no STOP; the eight cards that read JR(I) into an element number do not test it reads of JR: DWLO 49, DWLO111, DWLO122, INFI109, INFI118, INIT 38, SLOP 66, TRAN352, TRAN510
+PASS X8 the six block names go where they should; any other name stops the run on the two inserted cards MAIN 45T and 45A, without which it would start Runoff RUNOFF typed as the block name: as printed STOP 1000; without 45T and 45A the next card is 260 CALL RUNOFF
+PASS X9 Runoff, Transport and Receiving Water step the tape counters; Storage does not name them and reads unit 10, writes unit 11; no card tests a counter against 10 INCNT: RECE  8, RUNO  6, TRAN244; IOUTCT: RUNO  7, SWFL 89, TRAN245
+SLOP and Executive Block checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -74,6 +84,6 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (28 jobs).
-Lean: build passed; 311 theorems, axioms listed in checks/axioms.txt
+Build completed successfully (29 jobs).
+Lean: build passed; 328 theorems, axioms listed in checks/axioms.txt
 All checks passed.

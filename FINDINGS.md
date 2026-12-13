@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.17, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.18, 13 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Twenty-four stages are done: 311 theorems in twenty-four Lean files, with the printed shape tables in a twenty-fifth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Twenty-five stages are done: 328 theorems in twenty-five Lean files, with the printed shape tables in a twenty-sixth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 205 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 62 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 205 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 67 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -21,6 +21,8 @@ Stage 22 found a data error in the printed program. The depth table of the circu
 Stage 23 measured it on a port of the cards. A smooth daily wave between 2 and 9 percent of capacity went through ten 3 ft pipes. With the two depth entries set to the circle's values the outflow rises and falls once. With the table as printed it has 17 turning points, and at one step it is 23 percent away from the repaired run (finding 67). A second result came out of the same port: with the default tolerance, a conduit in steady flow can pass on slightly more than it receives at every step (finding 68).
 
 Stage 24 found three cards in DPSI, the routine that gives NEWTON the slope of the flow-area curve, that do not return that slope. The largest is in the modified basket-handle conduit: with water in its arch the card returns one tenth of the slope, and in a port of the cards NEWTON gave up in 386 of 400 solves at a typical C1 of 0.1 (finding 70). The rectangular conduit, the most used of the four types, is sound.
+
+Stage 25 is the first since Runoff with compiled code behind it. SLOP, the routine that puts Transport's elements in order of computation, was compiled from the C translation and run on 1,000 networks. For a network without loops it is right (finding 72). For a network with a loop, or with an upstream number that is on no element card, it returns without a message and leaves zeros in the order, and Transport then takes 0 as an element number (finding 73). Element numbers themselves are stored without a test (finding 74).
 
 ### Fortran and C: one transcription or two?
 
@@ -39,7 +41,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The twenty-four stages
+### The twenty-five stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -67,6 +69,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 22 | Tabular | ROUT138-184; FIND 28-44; ROUT 60-81; DEPT 42-44; TRAN208; DATA 59-62, 77-292 | The circular pipe and ten other types are routed by a search of the flow table, and what is stored satisfies the continuity equation exactly. IOLD is never updated, so the search always runs up from the first segment. FINDA has no answer for a flow ratio above the table and uses the ALPHA of an earlier call. Five printed depth tables fall as the area grows; the circular one is wrong at two entries, and the water-surface slope inherits it. | Six checks: the tables parsed from the DATA cards, a port of the solve and of FINDA in exact arithmetic (not the engine), the circle. All pass. Six places checked against the listing page images |
 | 23 | Qfull | ROUT 55-82; TRAN125-133, 402-438, 475-481; FIRS 54-57, 104-115; INIT 56-83 | Each call moves QFULL half way to a target that is never below FIRST's value; the first call reads the old time level and the later ones the new. A uniform flow cannot see the depth table. A settled conduit gains QFULL*WD times the residual of its answer, and the upward search takes answers from the segment below within EPSIL. | Eight checks on a float64 port of a chain of circular pipes and an exact one-conduit port (not the engine), all pass. One more place checked against the listing page image |
 | 24 | Functional | PSI 43-87; DPSI 46-84; NEWT 31-55; FIRS 60-101; DEPT 50-79; RADH 69-77 | DPSI is the slope of PSI for the rectangular conduit and the one with a triangular bottom. In the basket-handle arch it is a tenth of the slope and NEWTON seldom arrives; in the round-bottom conduit one card lacks a chain factor and one lacks ALPHA. A wrong slope can stop NEWTON but cannot move its answer. | Five checks on a float64 port of FIRST, PSI, DPSI, DEPTH and NEWTON (not the engine), and sympy for the derivatives. All pass. Three places checked against the listing page images |
+| 25 | Slop | SLOP 32-70; TRAN153-176, 350-352; MAIN 4-58; STOR 36-37 | The order of computation puts every element after its upstream elements and, for a network without loops whose upstream numbers are all elements, holds every element. With a loop or a number that is no element, that element and everything downstream are left out, and the unfilled entries are zeros at the end. A Storage card does not move the tape counters. | SLOP.c, the f2c translation, compiled unchanged with a stand-in header and run on 1,000 networks; six more checks, three with the compiled routine and three on the card text. All nine pass. Six places checked against the listing page images |
 
 ## Findings register
 
@@ -1409,8 +1412,145 @@ The effect is milder than in finding 70: NEWTON usually arrives, in more passes,
 
 One more thing reaches this conduit. DEPT 73-75 read the circular depth table for the water in the arc, so the two wrong entries of finding 64 come along. A section whose arc is 0.052 of its circle shows a step of 0.266 in normalized depth where the arc meets the walls; with the two entries set to the circle's values the step is 0.0015.
 
+### 72. Transport: SLOP puts every element after its upstream elements (a property)
+
+```fortran
+      DO 30 N=1,NE                                                      SLOP 51
+      I = 1                                                             SLOP 52
+   17 IF(IR(I)) 20,20,18                                                SLOP 53
+   18 I = I+1                                                           SLOP 54
+      IF (I-NE) 17,17,30                                                SLOP 55
+   20 DO 25 J=1,3                                                       SLOP 56
+      IF (NUE(I,J)) 25,25,22                                            SLOP 57
+   22 L = INUE(I,J)                                                     SLOP 58
+      IF (IR(L)) 18,18,25                                               SLOP 59
+   25 CONTINUE                                                          SLOP 60
+      IR(I) = 1                                                         SLOP 61
+      JR(N) = I                                                         SLOP 62
+   30 CONTINUE                                                          SLOP 63
+```
+
+The user enters Transport's elements in any order, each with up to three upstream element numbers. SLOP makes NE passes. Each pass takes the first element, in card order, that is not yet placed and whose upstream elements all are, and writes it to JR(N). TRANS then routes the elements in the order of JR. Theorem `slop_order_good`: in that order no element comes before one of its upstream elements, and none comes twice. Theorems `slop_progress` and `slop_complete`: if the network has no loop and every upstream number is an element, every pass finds an element and NE passes place them all. In Lean, no loop means there is a rank that falls on every step upstream.
+
+This stage has an experiment on compiled code. `engine_all/c/SLOP.c`, the f2c translation of these cards, compiles unchanged against a stand-in for f2c.h, with stand-ins for the three output routines it calls (`checks/slop_c`). Check X1 gave it 400 random networks without loops, 1 to 160 elements each and 33,329 in all, with the cards in random order. Each time it returned every element once, each after its upstream elements, in the same order as the Lean definition.
+
+![Volume IV program listing, PDF page 94: cards SLOP 37 to SLOP 61.](evidence/SLOP37-61_volume_IV_listing_page94.png)
+
+*Volume IV program listing, PDF page 94: cards SLOP 37 to SLOP 61.*
+
+![Volume IV program listing, PDF page 95: cards SLOP 62 to SLOP 70.](evidence/SLOP62-70_volume_IV_listing_page95.png)
+
+*Volume IV program listing, PDF page 95: cards SLOP 62 to SLOP 70.*
+
+### 73. Transport: a loop, or an upstream number that is no element, leaves zeros in the order of computation, with no message
+
+```fortran
+   10 JR(I) = 0                                                         SLOP 36
+      INUE(N,J) = NIN(L)                                                SLOP 46
+   18 I = I+1                                                           SLOP 54
+      IF (I-NE) 17,17,30                                                SLOP 55
+   22 L = INUE(I,J)                                                     SLOP 58
+      IF (IR(L)) 18,18,25                                               SLOP 59
+   30 CONTINUE                                                          SLOP 63
+      DO 150 I=1,NE                                                     TRAN350
+      M=JR(I)                                                           TRAN352
+```
+
+A pass that runs out of elements goes to statement 30 with JR(N) still at the zero SLOP 36 gave it. SLOP does not test for that. It has no STOP, and its only WRITE statements print its table (check X7). Theorem `slop_unsequenced_blocks_downstream`: an element with an upstream element that is never placed is never placed. Theorem `slop_stuck_stays`: once a pass finds nothing, no later pass finds anything, so the zeros sit together at the end of JR. Two elements that name each other as upstream, or one that names itself, are never placed, and neither is anything downstream of them.
+
+Check X2 ran the compiled routine on 300 networks with one loop each. Every time it printed its table and returned, with JR ending in zeros. The elements left out were the loop and everything downstream of it and no others: 14 percent of the network on average, and in the worst case all of it.
+
+An upstream number that is on no element card is looked up in NIN all the same (SLOP 46). No card of the run has set that word of NIN. If it holds zero, L is zero at SLOP 58 and SLOP 59 reads IR(0). By the COMMON card SLOP 16 that is PLUTO(160,3), the word before IR(1). Theorem `slop_missing_upstream_never` is the case in which that word reads as not placed: the element is never placed, in any number of passes. Check X3 ran 300 networks with one such number, each three ways. With the word zero or negative, the element and everything downstream are left out. With the word holding 1.0, every element is placed, and the element's internal upstream number is 0. Transport calls SLOP at TRAN186 and first sets PLUTO at TRAN215.
+
+TRANS then runs its element loop over JR and takes each entry as an element number (TRAN350-352). Seven other cards do the same: DWLO 49, 111 and 122, INFI109 and 118, INIT 38 and TRAN510. None of the eight tests the number (check X7). With M = 0, NOE(M) and NTYPE(M) are the words before those arrays, ROUGH(160) and INUE(160,3). What a run prints from there was not traced.
+
+![Volume IV program listing, PDF page 49: cards TRAN346 to TRAN356.](evidence/TRAN346-356_volume_IV_listing_page49.png)
+
+*Volume IV program listing, PDF page 49: cards TRAN346 to TRAN356.*
+
+| Position in JR | External number printed | Internal number printed | Internal upstream numbers printed |
+|---|---|---|---|
+| 1 | 10 | 1 | 4 4 4 |
+| 2 | 0 | 0 | 0 0 0 |
+| 3 | 0 | 0 | 0 0 0 |
+
+The one sign on the printout is SLOP's own table. For an unfilled entry SLOP 66-69 print NOE(0) and INUE(0,J), the words before those arrays. The table above is what the compiled C handed to WRITE for three elements 10, 20 and 30 in which 20 and 30 name each other (check X6); 4 is NE+1, SLOP's mark for no upstream element. Storage in the test starts at zero, so the words print as zeros.
+
+### 74. Transport: element numbers are stored without a test
+
+```fortran
+C     EXTERNAL ELEMENT NUMBERS MUST BE NUMERIC AND LE 1000.             SLOP  5
+      DO 47 K=1,NE                                                      TRAN153
+      READ(5,902)NOE(K),(NUE(K,J),J=1,3),NTYPE(K),DIST(K),GEOM1(K),SLOPETRAN154
+      NNEED = NOE(K)                                                    TRAN175
+   47 NIN(NNEED) = K                                                    TRAN176
+  902 FORMAT(5I4,7F8.3)                                                 TRAN541
+```
+
+NIN turns the number on an element card into the position of that card. TRAN176 is the only card in the 65 units that stores into NIN, and no card clears it (check X4). Between TRAN153 and TRAN176 no card tests an element number (check X5). Three things follow.
+
+- Two cards with one number. The later card takes the number. Both elements are placed in the order of computation. An element that names the number as upstream gets the later card, and the outflow of the earlier one enters no element. Check X5 ran this through the compiled SLOP.
+- A second Transport run in one job. NIN still holds the first run's numbers. An upstream number that is no element of the second network, but was one of the first, points at whichever card has that position now. In check X4 a network of six elements whose last one names 70 gave JR = 1 2 3 4 5 0 by itself. After a run in which element 70 was the fifth card it gave JR = 1 2 3 4 5 6, with the fifth card of the new network taken as the upstream element.
+- A number outside 1 to 1000. The format reads four columns, and NIN has 1000 entries (SLOP 16). A number of 0 stores into the word before NIN, which is P2(160), and 1001 into the word after it, P5(1). This is read from the COMMON card. It was not run.
+
+![Volume IV program listing, PDF page 46: cards TRAN149 to TRAN177.](evidence/TRAN149-177_volume_IV_listing_page46.png)
+
+*Volume IV program listing, PDF page 46: cards TRAN149 to TRAN177.*
+
+### 75. Executive Block: a block name that matches none of the six stops the run, on two inserted cards (a property)
+
+```fortran
+      DATA PNAME / 4HWATE, 4HTRAN, 4HRECE, 4HENDP                       MAIN  6
+     1 , 4HSTOR, 4HGRAP, 4HRSHE, 4HSPOR, 4HIVIN, 4HROGR                 MAIN  7
+     2 , 4HAGE , 4HH   /                                                MAIN  8
+      DO 240 I = 1,6                                                    MAIN 41
+      IF(CNAME(1).NE.PNAME(I,1).OR.CNAME(2).NE.PNAME(I,2)) GO TO 240    MAIN 42
+      GO TO (260,280,300,340,360,380),I                                 MAIN 43
+  240 CONTINUE                                                          MAIN 44
+      WRITE(N6,110) CNAME                                               MAIN 45T
+      STOP 1000                                                         MAIN 45A
+  260 CALL RUNOFF                                                       MAIN 46
+```
+
+The Executive Block reads a card with a block name, runs that block, and reads the next. PNAME(6,2) is filled column by column, so the six names are WATERSHE, TRANSPOR, RECEIVIN, ENDPROGR, STORAGE and GRAPH. Check X8 parses the DATA cards and the computed GO TO and confirms that they go to RUNOFF, TRANS, RECEIV, the end of the run, STORAG and GRAPH. A name that matches none falls out of the loop onto MAIN 45T and 45A, which print it and stop.
+
+Those two cards carry letter suffixes, the mark in this listing of cards put in after the deck was numbered. Without them the card after 240 CONTINUE is 260 CALL RUNOFF, and a block card reading RUNOFF, which is not one of the six names, or any misspelt name, would have started the Runoff Block. As printed the listing is sound here, and the C translation keeps the order (MAIN.c stops, then label L260).
+
+The names are held in REAL variables and compared as numbers (MAIN 42). For the twelve four-letter words of the table that is safe in the C: as IEEE numbers they are all different and none is a NaN (check X8).
+
+![Volume IV program listing, PDF page 9: cards MAIN 37 to MAIN 59.](evidence/MAIN38-58_volume_IV_listing_page9.png)
+
+*Volume IV program listing, PDF page 9: cards MAIN 37 to MAIN 59.*
+
+### 76. Executive Block: the Storage Block reads unit 10 and writes unit 11 whatever the tape card says
+
+```fortran
+      COMMON /TAPES/ INCNT,IOUTCT,JIN(10),JOUT(10),NSCRAT(5)            MAIN  4
+      READ(N5,100) (JIN(J),JOUT(J),J=1,10)                              MAIN 34
+      INCNT=INCNT+1                                                     RUNO  6
+      IOUTCT=IOUTCT+1                                                   RUNO  7
+      INCNT=INCNT+1                                                     TRAN244
+      IOUTCT=IOUTCT+1                                                   TRAN245
+      NTRIN=JIN(INCNT)                                                  TRAN246
+      NTROUT=JOUT(IOUTCT)                                               TRAN247
+      INCNT=INCNT+1                                                     RECE  8
+      IOUTCT = IOUTCT + 1                                               SWFL 89
+        NSTIN = 10                                                      STOR 36
+        NSTOUT = 11                                                     STOR 37
+      READ(5,100) NTAPE,NPCV,NQP,NPLOT                                  GRAP 19
+```
+
+The tape card gives ten pairs of unit numbers. Runoff, Transport and Receiving Water each step both counters and use the next pair; check X9 finds the six cards above and no others. The Storage Block does not name the counters or their COMMON block. It reads unit 10 and writes unit 11. Theorem `storage_does_not_count`: a Storage card anywhere in the run leaves every other block on the pair it would have had. So in a run of Runoff, Transport, Storage and Receiving Water, the Receiving Water Block uses the third pair, and the blocks connect only if the tape card says that Transport writes unit 10 and Receiving Water reads unit 11. No card checks that it does. GRAPH called from the Executive Block reads its unit number from its own card (GRAP 19); called from Runoff it plots JOUT(IOUTCT) (GRAP 16).
+
+No card tests a counter against 10. An eleventh counting block would read JIN(11), which by MAIN 4 is JOUT(1). What the 1971 User's Manual tells the user about units 10 and 11 was not checked for this report.
+
+![Volume IV program listing, PDF page 127: cards STOR 29 to STOR 43.](evidence/STOR29-43_volume_IV_listing_page127.png)
+
+*Volume IV program listing, PDF page 127: cards STOR 29 to STOR 43.*
+
 ## What this does not show
 
+- Stage 25 compiled one routine. `engine_all/c/SLOP.c` is unchanged, but the header it includes and the three output routines it calls are stand-ins written for this report, the harness does the work of cards TRAN175-176, and storage starts at zero. The rest of Transport was not compiled, so what a run does after SLOP leaves zeros in JR (finding 73) or takes a wrong upstream element (finding 74) is read from the cards, not run. Reading IR(0) is outside the array in C as in Fortran; the compiled routine read the word before the array, as the layout says, under gcc with no optimisation. What an IBM 360 held in a word no card had set is not known. Finding 76 and the name match of finding 75 rest on the cards and text checks: no job of several blocks was run. The title cards, the scratch units NSCRAT and the User's Manual's instructions for the tape card were not looked at.
 - Stage 24 has no engine experiment. Its five checks use `checks/functional_port.py`, a double-precision port of FIRST, PSI, DPSI, DEPTH, RADH (type 10) and NEWTON written for this report; it is not the engine. The slope statements in Lean are algebra, with the product, chain and power rules taken as formulas; sympy and a central difference on the port stand in for the calculus. The solves in check Y4 are single calls of NEWTON with roots and C1 chosen at random, not a routed run: how a deck with a basket-handle or round-bottom conduit behaves over a storm was not run. Whether any 1971 deck used type 10 with water in the arch is not known from this work.
 - Stage 23 has no engine experiment. Findings 67 and 68 are measured on `checks/route_port.py`, a double-precision port of the cards for circular pipes joined end to end, written for this report. It is not the engine: the 1971 program ran in IBM single precision, with manholes, inflows along the line, infiltration and the surcharge cards between the conduits, none of which the port has. That the port keeps the continuity equation within EPSIL at every step, keeps a uniform flow uniform, and gives a clean wave with the repaired table is the evidence that it follows the cards. The oscillation of finding 67 was not looked for in any printed 1971 output.
 - Stage 22 has no engine experiment. Its six checks parse the DATA cards, compare the circular tables with a circle, and port the table solve and FINDA to exact rationals; the ports are not the engine. The iteration that recomputes QFULL (ROUT 60-81) was not ported in stage 22; stage 23 did that for finding 65. Finding 63 still says what the cards do in a step, not how often a run reaches it (the stage 23 runs never did). Whether the deck that was run in 1971 held the same depth cards as the printed listing is not known. The four non-circular depth tables that fall were not compared with their geometry.
@@ -1423,9 +1563,9 @@ One more thing reaches this conduit. DEPT 73-75 read the circular depth table fo
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has nine stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, the velocity-head term DV of the water-surface slope beyond its sign, the cost routine TSTCST, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
+- Transport has ten stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, the velocity-head term DV of the water-surface slope beyond its sign, the cost routine TSTCST, and the melt index in INFIL. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Thirty-four places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Forty places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
 - Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.
 - Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.
@@ -1437,8 +1577,8 @@ One more thing reaches this conduit. DEPT 73-75 read the circular depth table fo
 
 ## How to rerun it
 
-`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
+`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
 
 ## AI use
 
-Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, and wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40. Bob is responsible for what is published.
+Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and harness with which SLOP.c is compiled for finding 72. Bob is responsible for what is published.
