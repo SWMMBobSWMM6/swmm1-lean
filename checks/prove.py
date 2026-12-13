@@ -746,6 +746,40 @@ tbFinda = tbQ[1][1:] + [Fr(0)]
 EX["Tabular"] = [M.tabVisit(30, -1, 51, 60)[:4] == [30, 29, 28, 27], M.findaLoop(Fr(27, 25), tbFinda, 1) == 48, M.findaLoop(Fr(11, 10), tbFinda, 1) is None,
                  (tbD[1][2], tbD[1][3], tbD[1][4], tbD[1][5]) == (Fr(8574, 100000), Fr(24194, 100000), Fr(41581, 100000), Fr(1528, 10000))]
 
+# ---------------------------------------------------------------- Qfull
+def rdiv0(x): return M.rdiv(x, Fr(0))
+qfN, qfJ = z3.Ints("qfniter qfj")
+reg("level_of_call", "z3", refute([qfN >= 0, qfJ >= 0], (qfN + qfJ > qfN) == (0 < qfJ))[0], "all natural numbers: unsat")
+qfO, qfT, qfE, qfB, qfQ, qfQ2 = RV("qfold qftarget qfeps qfbase qfq qfq2")
+zRx = lambda o_, t_: o_ + (t_ - o_) / 2
+Z("relax_halves_gap", [], qfT - zRx(qfO, qfT) == (qfT - qfO) / 2)
+Z("relax_between", [qfO <= qfT], And(qfO <= zRx(qfO, qfT), zRx(qfO, qfT) <= qfT))
+qfG, qfP = RV("qfgap qfpow")
+st_rn, _ = refute([(qfT - zRx(qfQ, qfT) - qfG) == 0, qfG * qfP == qfT - zRx(qfQ, qfT)], qfG * (qfP * 2) == qfT - qfQ)
+ok_rn = all((lambda t, q, k: (t - M.relaxN(t, k, q)) * Fr(2) ** k == t - q)(rfr(0, 90), rfr(0, 90), random.randint(0, 12)) for _ in range(200))
+reg("relax_n_gap", "z3+exact", st_rn and ok_rn, "induction step by z3 over all reals; 200 random cases of 0 to 12 calls exactly")
+Z("converged_within_half", [-(qfE * qfT) < qfT - qfO, qfT - qfO < qfE * qfT], And(-(qfE * qfT) / 2 < qfT - zRx(qfO, qfT), qfT - zRx(qfO, qfT) < qfE * qfT / 2))
+qfR = z3.Function("qfsqrt", z3.RealSort(), z3.RealSort()); qfP1 = z3.Real("qfp1")
+Z("qfull_target_ge_base", [Implies(tbSl <= zWs, qfR(tbSl) <= qfR(zWs)), qfP1 >= 0], qfP1 * qfR(tbSl) <= qfP1 * qfR(zWs), "all reals, any non-decreasing square root")
+Z("relax_ge_base", [qfB <= qfQ, qfB <= qfT], qfB <= zRx(qfQ, qfT))
+ok_rl = all((lambda b, q, ts: M.relaxList(q, ts) >= b)(rfr(0, 20), rfr(20, 90), [rfr(20, 90) for _ in range(random.randint(0, 30))]) for _ in range(200))
+reg("qfull_ge_base", "z3+exact", R["relax_ge_base"]["ok"] and ok_rl, "induction step is relax_ge_base (z3); 200 random runs of 0 to 30 calls exactly")
+qfD = z3.Real("qfdepth")
+Z("wslope_uniform", [], If(tbSl + tbP2 * (qfD - qfD) + 0 < tbSl, tbSl, tbSl + tbP2 * (qfD - qfD) + 0) == tbSl, "all reals, any depth value")
+st_c1, _ = refute([qfull_ != 0, wd_ != 0], zc1 * qfull_ == afull_ * dxdt_ * wt_ / wd_)
+ok_c1 = all((lambda wt, dx, af, qf: M.routC1(Fr(0), wt, dx, af, qf) * qf == rdiv0(af * dx * wt))(rfr(0, 1), rfr(0, 20), rfr(1, 30), rfr(1, 90)) for _ in range(100))
+reg("c1_times_qfull", "z3+exact", st_c1 and ok_c1, "all reals with WD nonzero by z3; WD = 0 (Lean's x/0 = 0) on 100 random cases exactly")
+qfF1, qfF2 = RV("qff1 qff2")
+Z("ps_falls_when_qfull_rises", [qfQ > 0, qfF1 > 0, qfF1 < qfF2], qfQ / qfF2 < qfQ / qfF1)
+qfGf = z3.Function("qffinda", z3.RealSort(), z3.RealSort())
+Z("upstream_area_falls_when_qfull_rises", [Implies(qfQ / qfF2 <= qfQ / qfF1, qfGf(qfQ / qfF2) <= qfGf(qfQ / qfF1)), qfQ > 0, qfF1 > 0, qfF1 < qfF2], qfGf(qfQ / qfF2) <= qfGf(qfQ / qfF1), "all reals, any non-decreasing FINDA")
+qfQL, qfAL, qfSi, qfSL, qfAl = RV("qfql qfal qfsi qfsl qfalpha")
+Z("tab_neighbour_residual", [qfQL + qfSi * (qfAl - qfAL) + tbC1 * qfAl + tbC2 == 0], (qfQL + qfSL * (qfAl - qfAL)) + tbC1 * qfAl + tbC2 == (qfSL - qfSi) * (qfAl - qfAL))
+Z("steady_box", [], zbox(O, O) == oq2 - oq1)
+zc2s = ((1 - wd_) * oq2 - (1 - wd_) * oq1 - wd_ * oq1 + dxdt_ * ((1 - wt_) * oa1 - (1 - wt_) * oa1 - wt_ * oa2)) / qfull_ / wd_
+Z("steady_gain", [qfull_ != 0, wd_ != 0, alpha_ * afull_ == oa2, ps_ * qfull_ == oq2], oq2 - oq1 == qfull_ * wd_ * (ps_ + zc1 * alpha_ + zc2s))
+EX["Qfull"] = [M.relaxN(Fr(26), 4, Fr(10)) == 25]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -803,6 +837,11 @@ ctrl("a line crosses the printed circular flow table at most once", sum(1 for i 
 ctrl("FINDA finds an area for every flow ratio", M.findaLoop(Fr(11, 10), tbFinda, 1) is not None)
 ctrl("the printed circular depth table never falls", M.falls(tbD[1]) == [])
 ctrl("a pipe shallower upstream than downstream keeps its own slope whatever the depth values", refute([tbP2 >= 0, tbDv <= 0], zWs == tbSl)[0])
+ctrl("four calls bring QFULL to its target", M.relaxN(Fr(26), 4, Fr(10)) == 26)
+ctrl("one call can leave QFULL below the base value", not refute([qfB <= qfQ, qfB <= qfT], qfB <= zRx(qfQ, qfT))[0])
+ctrl("an answer read on the next segment leaves no residual", refute([qfQL + qfSi * (qfAl - qfAL) + tbC1 * qfAl + tbC2 == 0], (qfQL + qfSL * (qfAl - qfAL)) + tbC1 * qfAl + tbC2 == 0)[0])
+ctrl("a settled conduit passes on exactly what it receives", refute([qfull_ != 0, wd_ != 0, alpha_ * afull_ == oa2, ps_ * qfull_ == oq2], oq2 == oq1)[0])
+ctrl("a larger QFULL gives the same inflow a larger share", refute([qfQ > 0, qfF1 > 0, qfF1 < qfF2], qfQ / qfF2 > qfQ / qfF1)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

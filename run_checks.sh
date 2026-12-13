@@ -12,6 +12,7 @@ python3 storage_dt_check.py # stage 17: SROUTE with DT converted once and twice
 python3 tstorage_check.py   # stage 21: Transport's storage element, plug volumes, the pumped outlet
 python3 gen_shape_data.py --check   # Swmm1/ShapeData.lean is what the DATA cards say
 python3 tabular_check.py    # stage 22: the shape tables, the table solve, FINDA, the water-surface slope
+python3 route_check.py      # stage 23: the iteration on QFULL, a chain of circular pipes
 python3 cards.py            # Fortran against C, card by card
 python3 doloops.py           # add -v for the table of data-dependent loops
 python3 allblocks.py         # add -v for the lists

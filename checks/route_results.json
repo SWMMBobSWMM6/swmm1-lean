@@ -1,0 +1,255 @@
+{
+ "W1 a steady inflow settles; QFULL stays at its base value; for some inflows the chain passes on more than it receives": {
+  "ok": true,
+  "inflows_tried": 60,
+  "inflows_with_a_gain": 8,
+  "gains": [
+   {
+    "inflow_over_qfull": 0.07,
+    "gain_over_qfull": 0.0002536054919755621,
+    "gain_percent_of_inflow": 0.36229355996508866
+   },
+   {
+    "inflow_over_qfull": 0.105,
+    "gain_over_qfull": 0.00020661447047402002,
+    "gain_percent_of_inflow": 0.19677568616573335
+   },
+   {
+    "inflow_over_qfull": 0.185,
+    "gain_over_qfull": 0.0004908697682678504,
+    "gain_percent_of_inflow": 0.26533500987451375
+   },
+   {
+    "inflow_over_qfull": 0.20500000000000002,
+    "gain_over_qfull": 0.00016350345731998975,
+    "gain_percent_of_inflow": 0.07975778405853158
+   },
+   {
+    "inflow_over_qfull": 0.23,
+    "gain_over_qfull": 0.0004180170141752394,
+    "gain_percent_of_inflow": 0.181746527902278
+   },
+   {
+    "inflow_over_qfull": 0.25,
+    "gain_over_qfull": 9.46817258245e-05,
+    "gain_percent_of_inflow": 0.0378726903298
+   },
+   {
+    "inflow_over_qfull": 0.275,
+    "gain_over_qfull": 0.0002484998106266133,
+    "gain_percent_of_inflow": 0.09036356750058665
+   },
+   {
+    "inflow_over_qfull": 0.3,
+    "gain_over_qfull": 0.0004192007359836784,
+    "gain_percent_of_inflow": 0.13973357866122615
+   }
+  ],
+  "largest_gain_over_qfull": 0.0004908697682678504,
+  "bound_over_qfull": 0.00055,
+  "largest_gain_with_epsil_1e_12": 1.6798765830753193e-16,
+  "note": "8 of 60 steady inflows: outflow above inflow by up to 4.9e-04 of QFULL (bound 10*WD*EPSIL = 5.5e-04); none with EPSIL = 1e-12; both depth tables the same"
+ },
+ "W2 every step of every run satisfies the four-point continuity equation within EPSIL": {
+  "ok": true,
+  "largest_residual_over_qfull_wd": {
+   "printed": 9.991748305367354e-05,
+   "repaired": 9.98853920811922e-05,
+   "flagged": 9.988539208120586e-05
+  },
+  "water_made_cuft": {
+   "epsil_default": 33.4968441020319,
+   "epsil_1e_12": -0.13430980987322982
+  },
+  "volume_in_cuft": 83748.68909890146,
+  "volume_out_cuft": {
+   "printed": 83778.42052218781,
+   "repaired": 83778.09592679214,
+   "flagged": 83778.91523052387
+  },
+  "note": "largest residual 1.0e-04 of QFULL*WD; volume in 83749 cu ft, out 83778 (printed) and 83778 (repaired)"
+ },
+ "W3 with the printed depth table a smooth daily wave leaves the chain with oscillations": {
+  "ok": true,
+  "turning_points": {
+   "inflow": 1,
+   "printed": 17,
+   "repaired": 1
+  },
+  "largest_difference": {
+   "step": 194,
+   "inflow": 0.8979111845474185,
+   "printed": 1.2075524186936306,
+   "repaired": 0.9828765509082398,
+   "percent": 22.85901190518547
+  },
+  "largest_slope_ratio": {
+   "printed": 3.543329876361275,
+   "repaired": 1.0093857813007379
+  },
+  "largest_qfull_over_base": {
+   "printed": 1.4478552780438654,
+   "repaired": 1.0043737295988453
+  },
+  "qbase": 21.148658863358957,
+  "series": [
+   {
+    "step": 184,
+    "inflow": 1.0858039490941866,
+    "printed": 1.1697873292080179,
+    "repaired": 1.1696774606910383
+   },
+   {
+    "step": 186,
+    "inflow": 1.0473829677384663,
+    "printed": 1.1473246501499563,
+    "repaired": 1.1354397574450275
+   },
+   {
+    "step": 188,
+    "inflow": 1.0092793676864291,
+    "printed": 1.1788013097953054,
+    "repaired": 1.0965331829209397
+   },
+   {
+    "step": 190,
+    "inflow": 0.9715975882572687,
+    "printed": 1.1891590618494052,
+    "repaired": 1.0591036174680544
+   },
+   {
+    "step": 192,
+    "inflow": 0.9344409125891731,
+    "printed": 1.0793805788843245,
+    "repaired": 1.02073170520065
+   },
+   {
+    "step": 194,
+    "inflow": 0.8979111845474185,
+    "printed": 1.2075524186936306,
+    "repaired": 0.9828765509082398
+   },
+   {
+    "step": 196,
+    "inflow": 0.8621085295774168,
+    "printed": 0.8861862683700474,
+    "repaired": 0.9455924464869677
+   },
+   {
+    "step": 198,
+    "inflow": 0.8271310802678292,
+    "printed": 1.0001663939041967,
+    "repaired": 0.9088763028054375
+   },
+   {
+    "step": 200,
+    "inflow": 0.7930747073759608,
+    "printed": 0.7062353457689802,
+    "repaired": 0.8729845944448136
+   },
+   {
+    "step": 202,
+    "inflow": 0.7600327570526791,
+    "printed": 0.7320897957334422,
+    "repaired": 0.8408458112998101
+   }
+  ],
+  "calls_per_conduit_step": {
+   "printed": 1.8458333333333334,
+   "repaired": 1.645
+  },
+  "note": "turning points: inflow 1, repaired 1, printed 17; at step 194 printed 1.208 cfs, repaired 0.983 (23%); slope used up to 3.54 times the pipe's"
+ },
+ "W4 without the iteration the printed table does no harm": {
+  "ok": true,
+  "turning_points": 1,
+  "largest_difference_from_repaired_percent": 0.4953124335094653,
+  "calls": 2400,
+  "note": "conduits flagged supercritical: 1 turning point, within 0.5% of the repaired run"
+ },
+ "W5 QFULL never goes below FIRST's value; four calls go 15/16 of the way": {
+  "ok": true,
+  "min_qfull_over_base": {
+   "printed": 1.0,
+   "repaired": 1.0
+  },
+  "note": "smallest QFULL over base 1.000000"
+ },
+ "W6 four pipe sizes: the flatter the pipe for its size, the worse": {
+  "ok": true,
+  "rows": [
+   {
+    "diam": 1.5,
+    "length": 200.0,
+    "slope": 0.004,
+    "flag_no": true,
+    "depth_term_over_slope": 0.49314375000000005,
+    "turns_printed": 1,
+    "turns_repaired": 1,
+    "percent": 1.2832799125943624,
+    "slope_ratio": 1.031492273870918,
+    "qfull_ratio": 1.0142539229707066,
+    "residual": 9.992518676449222e-05
+   },
+   {
+    "diam": 2.0,
+    "length": 250.0,
+    "slope": 0.002,
+    "flag_no": true,
+    "depth_term_over_slope": 1.05204,
+    "turns_printed": 15,
+    "turns_repaired": 1,
+    "percent": 15.817687678059594,
+    "slope_ratio": 1.7473387754286243,
+    "qfull_ratio": 1.22738239766755,
+    "residual": 9.98866123347849e-05
+   },
+   {
+    "diam": 3.0,
+    "length": 300.0,
+    "slope": 0.001,
+    "flag_no": true,
+    "depth_term_over_slope": 2.6301,
+    "turns_printed": 17,
+    "turns_repaired": 1,
+    "percent": 22.85901190518547,
+    "slope_ratio": 3.543329876361275,
+    "qfull_ratio": 1.4478552780438654,
+    "residual": 9.991748305367354e-05
+   },
+   {
+    "diam": 4.0,
+    "length": 400.0,
+    "slope": 0.0008,
+    "flag_no": true,
+    "depth_term_over_slope": 3.2876250000000002,
+    "turns_printed": 13,
+    "turns_repaired": 1,
+    "percent": 37.46461878724241,
+    "slope_ratio": 4.112829623104708,
+    "qfull_ratio": 1.5682224084558167,
+    "residual": 9.98428971114983e-05
+   }
+  ],
+  "note": "1.5 ft at 0.0040: 1 turning points, 1%; 2.0 ft at 0.0020: 15 turning points, 16%; 3.0 ft at 0.0010: 17 turning points, 23%; 4.0 ft at 0.0008: 13 turning points, 37%"
+ },
+ "W7 the upward search accepts some answers from a segment that does not hold them": {
+  "ok": true,
+  "accepted": 4430,
+  "from_another_segment": 349,
+  "share": 0.07878103837471784,
+  "segments_tried_per_call": 5.2702031602708805,
+  "largest_residual_over_qfull_wd": 9.991748305367354e-05,
+  "note": "349 of 4430 answers (8%); largest residual 9.99e-05 against EPSIL = 1e-4; 5.3 segments tried a call"
+ },
+ "W8 in exact arithmetic a settled conduit gains QFULL*WD times the residual of its answer": {
+  "ok": true,
+  "inflows": 399,
+  "with_a_gain": 159,
+  "largest_gain_over_qfull": 5.4274085354797594e-05,
+  "all_gains_from_another_segment": true,
+  "gains_positive": 111,
+  "bound_over_qfull": 5.5e-05,
+  "note": "159 of 399 steady inflows settle with outflow different from inflow, each on an answer taken from the segment below; largest 5.43e-05 of QFULL (bound WD*EPSIL = 5.50e-05); none with EPSIL = 0"
+ }
+}

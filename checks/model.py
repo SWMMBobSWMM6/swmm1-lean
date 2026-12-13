@@ -294,3 +294,12 @@ def findaArea(ps, q, found, stale, afull):
 def wslopeCard(slope, p2, d1, d2, dv):
     w = slope + p2 * (d1 - d2) + dv
     return slope if w < slope else w
+
+# ---- stage 23: the iteration on QFULL (Qfull.lean)
+def qfullRelax(qold, target): return qold + (target - qold) / 2
+def relaxN(target, k, q):
+    for _ in range(k): q = qfullRelax(q, target)
+    return q
+def relaxList(q, ts):
+    for t in ts: q = qfullRelax(q, t)
+    return q

@@ -1,7 +1,7 @@
 {
- "theorems": 281,
- "checked": 281,
- "passed": 281,
+ "theorems": 296,
+ "checked": 296,
+ "passed": 296,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -19,6 +19,10 @@
    "in_lean": 7
   },
   "Plugs": {
+   "evaluated": 1,
+   "in_lean": 1
+  },
+  "Qfull": {
    "evaluated": 1,
    "in_lean": 1
   },
@@ -117,7 +121,12 @@
   "a line crosses the printed circular flow table at most once": "refused, as it should be",
   "FINDA finds an area for every flow ratio": "refused, as it should be",
   "the printed circular depth table never falls": "refused, as it should be",
-  "a pipe shallower upstream than downstream keeps its own slope whatever the depth values": "refused, as it should be"
+  "a pipe shallower upstream than downstream keeps its own slope whatever the depth values": "refused, as it should be",
+  "four calls bring QFULL to its target": "refused, as it should be",
+  "one call can leave QFULL below the base value": "refused, as it should be",
+  "an answer read on the next segment leaves no residual": "refused, as it should be",
+  "a settled conduit passes on exactly what it receives": "refused, as it should be",
+  "a larger QFULL gives the same inflow a larger share": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1527,6 +1536,81 @@
    "kind": "exact",
    "ok": true,
    "detail": "exact arithmetic on the printed table"
+  },
+  "level_of_call": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all natural numbers: unsat"
+  },
+  "relax_halves_gap": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "relax_between": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "relax_n_gap": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3 over all reals; 200 random cases of 0 to 12 calls exactly"
+  },
+  "converged_within_half": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "qfull_target_ge_base": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any non-decreasing square root: unsat"
+  },
+  "relax_ge_base": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "qfull_ge_base": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step is relax_ge_base (z3); 200 random runs of 0 to 30 calls exactly"
+  },
+  "wslope_uniform": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any depth value: unsat"
+  },
+  "c1_times_qfull": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals with WD nonzero by z3; WD = 0 (Lean's x/0 = 0) on 100 random cases exactly"
+  },
+  "ps_falls_when_qfull_rises": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "upstream_area_falls_when_qfull_rises": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any non-decreasing FINDA: unsat"
+  },
+  "tab_neighbour_residual": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "steady_box": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "steady_gain": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
   }
  }
 }

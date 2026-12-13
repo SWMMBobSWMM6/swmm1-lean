@@ -8,7 +8,7 @@ routing; stage 16, plug flow; stage 17, the time step and the flow splits in TRE
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 13 December 2026: all twenty-three files compile under Lean 4.24.0.** 281 theorems, no `sorry`,
+**Status, 13 December 2026: all twenty-four files compile under Lean 4.24.0.** 296 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -39,7 +39,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Special.lean` | Stage 20. Transport elements that are not conduits: lift station, flow dividers, backwater, how their outflows are picked up |
 | `Swmm1/TStorage.lean` | Stage 21. Transport's internal storage element (TSTORG, TSROUT, TPLUGS, TSTRDT): one time step, the plug volumes booked after the call, the pumped outlet, the two outlets |
 | `Swmm1/Tabular.lean`, `Swmm1/ShapeData.lean` | Stage 22. Conduits routed by table (the circular pipe and ten other types): the solve, IOLD, FINDA, the depth tables and the water-surface slope. ShapeData holds the printed tables, generated from the DATA cards |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 281 theorems, and its output |
+| `Swmm1/Qfull.lean` | Stage 23. The iteration on QFULL (ROUT 55-82): half steps to a target never below FIRST's value, what a larger QFULL does, the tolerance in steady flow |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 296 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -47,6 +48,7 @@ C engine. Read `FINDINGS.md` first.
 | `checks/plugs_port.py`, `checks/plugs_check.py` | PLUGS in exact rational arithmetic (not the engine), and three checks of stage 16 |
 | `checks/storage_dt_check.py` | SROUTE, INTERP and the orifice table in exact rational arithmetic (not the engine), and four checks of stage 17 |
 | `checks/shape_tables.py`, `checks/gen_shape_data.py`, `checks/tabular_check.py` | The shape tables parsed from the DATA cards, the generator of ShapeData.lean, and six checks of stage 22 (ports, not the engine) |
+| `checks/route_port.py`, `checks/route_check.py` | A chain of circular pipes as the cards route it, in float64 (not the engine), and eight checks of stage 23 |
 | `checks/tstorage_port.py`, `checks/tstorage_check.py` | The pumped-outlet cards of TSTORG in exact rational arithmetic (not the engine), and seven checks of stage 21 |
 | `checks/cards.py` | Fortran against C, card by card (614 cards) |
 | `checks/doloops.py` | Census of the 58 Runoff DO loops: one-trip against zero-trip |
@@ -65,7 +67,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 281 statements without Lean (53 false controls
+It builds four engines from `engine/c`, checks all 296 statements without Lean (58 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.
