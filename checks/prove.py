@@ -972,6 +972,37 @@ reg("tc_second", "exact", all(M.tcSecond(c, n) == n * c for n in range(0, 60) fo
 reg("tc_inlet_closed", "exact", all(2 * M.tcInlet(c1, c2, n) == 2 * n * c1 + n * (n + 1) * c2 for n in range(0, 60) for c1, c2 in ((Fr(1), Fr(1)), (rfr(-3, 9), rfr(-3, 9)))), "n = 0..59")
 EX["SfqualLoads"] = [M.atotInlet([Fr(10)] * 3) == 40, M.atotInlet([Fr(5)] * 6) == 80, M.atotInlet([Fr(1)] * 8) == 26, M.coliFactor(4) == M.coliFactor(5), M.tcInlet(Fr(1), Fr(1), 36) == 702]
 
+# ---------------------------------------------------------------- Melt
+mlY1, mlY2, mlK, mlA, mlB, mlD, mlE = z3.Ints("mly1 mly2 mlk mla mlb mld mle")
+zf30 = lambda a: If(a >= 0, a / 30, -((-a) / 30))                       # z3's integer / rounds down for a positive divisor
+zint = lambda y1, y2, k: zf30((y2 - y1) * k) + y1
+Z("fdiv30_toward_zero", [], And(z3.Implies(mlA >= 0, And(30 * zf30(mlA) <= mlA, mlA < 30 * zf30(mlA) + 30)), z3.Implies(mlA <= 0, And(mlA <= 30 * zf30(mlA), 30 * zf30(mlA) < mlA + 30))), "all integers")
+R["fdiv30_toward_zero"]["ok"] &= all((30 * M.fdiv30(a) <= a < 30 * M.fdiv30(a) + 30) if a >= 0 else (a <= 30 * M.fdiv30(a) < a + 30) for a in range(-2000, 2001)) and all(M.fdiv30(a) == int(a / 30) for a in range(-2000, 2001))
+Z("interp_start", [], zint(mlY1, mlY2, 0) == mlY1, "all integers")
+Z("interp_end", [], zint(mlY1, mlY2, 30) == mlY2, "all integers")
+mlGrid = [(y1, y2, k) for y1 in list(range(0, 61, 7)) + [381, 807, 1265] for y2 in list(range(0, 61, 5)) + [534, 939, 1166] for k in range(0, 31)]
+reg("interp_between_rising", "exact", all(y1 <= M.interpDay(y1, y2, k) <= y2 for y1, y2, k in mlGrid if y1 <= y2), "%d grid points, k = 0..30" % len(mlGrid))
+reg("interp_between_falling", "exact", all(y2 <= M.interpDay(y1, y2, k) <= y1 for y1, y2, k in mlGrid if y2 <= y1), "the same grid")
+def ml_idx():
+    tab = [random.choice((random.randint(0, 1500), random.randint(700, 800))) for _ in range(400)]
+    return (lambda i: tab[i] if i < 400 else 0), tab
+mlCases = [ml_idx() for _ in range(600)]; mlFI = [(f, i) for f in (0, 1, 5, 60, 360) for i in (1, 2, 17, 300)]
+reg("first_above_bounds", "exact", all(i <= M.firstAbove(idx, f, i) <= i + f for idx, tab in mlCases for f, i in mlFI if i + f < 400), "600 random daily tables, 20 pairs of start day and days left")
+reg("first_above_found", "exact", all(idx(M.firstAbove(idx, f, i)) > 750 for idx, tab in mlCases for f, i in mlFI if i + f < 400 and M.firstAbove(idx, f, i) < i + f), "the same")
+reg("mfrez_no_freezing", "exact", all(M.firstAbove(lambda j: c, f, i) == i + f for c in (0, 700, 750) for f in range(0, 365, 7) for i in (1, 5, 200)), "three tables never above 750")
+reg("freeze_area_grows", "exact", all(M.freezeRun(idx, f, i, acc)[1] >= acc for idx, tab in mlCases for f, i in mlFI if i + f < 400 for acc in (0, -50, 999)), "600 random daily tables")
+reg("freeze_area_positive", "exact", all(M.freezeRun(idx, f + 1, i, 0)[1] >= 1 for idx, tab in mlCases for f, i in mlFI if i + f + 1 < 400 and idx(i) > 750), "the same, starting on a day above 750")
+reg("melt_end_bounds", "exact", all(i <= M.meltEnd(idx, na, f, i, acc) <= i + f for idx, tab in mlCases for f, i in mlFI if i + f < 400 for na in (1, 500, 40000) for acc in (0, -30)), "600 random daily tables, three areas")
+Z("melt_span_positive", [z3.Not(mlD < mlB), z3.Not(mlD >= mlE)], And(0 <= mlD - mlB, mlD - mlB < mlE - mlB, 0 < mlE - mlB), "all integers")
+mlR, mlS, mlG, mlDi, mlRi, mlSi, mlCa, mlCy, mlCp = RV("mlr mls mlg mldi mlri mlsi mlca mlcy mlcp")
+Z("sinfil_range", [mlR >= 0, mlS >= 0, mlS <= 1], And(0 <= mlR * mlS, mlR * mlS <= mlR))
+Z("groundwater_replaces", [mlG > 0], If(mlG > 0, mlG, mlRi + mlSi + mlDi) == mlG)
+reg("tstc_type9_falls_into_pumps", "exact", M.tstrBranch(9) == 2900 and M.tstcBranch(9) == M.tstcBranch(6) == 4600, "the two lists of labels")
+reg("flooded_unit_ends_the_summary", "exact", all(M.tstcPrinted(k, [(True, True)] + rest) == [] for k in (1, 2) for rest in ([], [(True, False)], [(False, False), (True, False)], [(True, True)])), "four tails")
+Z("tstc_cost_units", [], mlCa * 43560 / 43560 + mlCy * 27 / 27 + mlCp == mlCa + mlCy + mlCp)
+EX["Melt"] = [M.interpDay(0, 10, 29) == 9, M.interpDay(10, 0, 1) == 10, M.firstAbove(lambda j: 700, 360, 1) == 361, M.meltEnd(lambda j: 700, 1000, 61, 300, 0) == 319,
+              M.meltEnd(lambda j: 749, 1000, 61, 300, 0) == 361, M.tstcPrinted(1, [(True, True), (True, False)]) == [], M.tstcPrinted(1, [(True, False), (True, True)]) == [1]]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -1056,6 +1087,11 @@ ctrl("ATOT is the area of the inlet", all(M.atotInlet(l) == M.qsum(l) for l in s
 ctrl("an inlet's coliforms follow the land use of each subarea", all(M.coliSum(2, Fr(5), [p1, p2]) == M.sfcoli(2, p1, Fr(5)) + M.sfcoli(3, p2, Fr(5)) for p1, p2 in zip(sqL(40), sqL(40))))
 ctrl("TCCOLI of an inlet with two subareas is the sum of the two concentrations over the steps", all(M.tcInlet(Fr(1), Fr(1), n) == 2 * n for n in range(0, 40)))
 ctrl("more dust and dirt gives more washoff in the first step", refute([sqTot > 0, sqD > sqTot, sqAs > 0, sqRate > 0, sqCc > 0], sqAs * sqRate * sqCc * sqD / sqD > sqAs * sqRate * sqCc * sqTot / sqTot)[0])
+ctrl("FORTRAN's integer division rounds down", refute([], 30 * zf30(mlA) <= mlA)[0])
+ctrl("a line and its mirror image give mirror-image tables", all(M.interpDay(a, b, k) == M.interpDay(b, a, 30 - k) for a, b, k in mlGrid))
+ctrl("with groundwater given the four sources are added", refute([mlG > 0, mlDi > 0], If(mlG > 0, mlG, mlRi + mlSi + mlDi) == mlG + mlRi + mlSi + mlDi)[0])
+ctrl("the cost summary treats outlet type 9 as a gravity outlet", M.tstcBranch(9) == M.tstcBranch(2))
+ctrl("a flooded unit leaves the other units' summaries alone", all(M.tstcPrinted(1, [(True, True)] + rest) == M.tstcPrinted(2, rest) for rest in ([(True, False)], [(True, False), (True, False)])))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

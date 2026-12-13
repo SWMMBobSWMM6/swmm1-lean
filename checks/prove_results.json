@@ -1,7 +1,7 @@
 {
- "theorems": 381,
- "checked": 381,
- "passed": 381,
+ "theorems": 398,
+ "checked": 398,
+ "passed": 398,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -23,6 +23,10 @@
    "in_lean": 2
   },
   "Loops": {
+   "evaluated": 7,
+   "in_lean": 7
+  },
+  "Melt": {
    "evaluated": 7,
    "in_lean": 7
   },
@@ -164,7 +168,12 @@
   "ATOT is the area of the inlet": "refused, as it should be",
   "an inlet's coliforms follow the land use of each subarea": "refused, as it should be",
   "TCCOLI of an inlet with two subareas is the sum of the two concentrations over the steps": "refused, as it should be",
-  "more dust and dirt gives more washoff in the first step": "refused, as it should be"
+  "more dust and dirt gives more washoff in the first step": "refused, as it should be",
+  "FORTRAN's integer division rounds down": "refused, as it should be",
+  "a line and its mirror image give mirror-image tables": "refused, as it should be",
+  "with groundwater given the four sources are added": "refused, as it should be",
+  "the cost summary treats outlet type 9 as a gravity outlet": "refused, as it should be",
+  "a flooded unit leaves the other units' summaries alone": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -2074,6 +2083,91 @@
    "kind": "exact",
    "ok": true,
    "detail": "n = 0..59"
+  },
+  "fdiv30_toward_zero": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all integers: unsat"
+  },
+  "interp_start": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all integers: unsat"
+  },
+  "interp_end": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all integers: unsat"
+  },
+  "interp_between_rising": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "5952 grid points, k = 0..30"
+  },
+  "interp_between_falling": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the same grid"
+  },
+  "first_above_bounds": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random daily tables, 20 pairs of start day and days left"
+  },
+  "first_above_found": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the same"
+  },
+  "mfrez_no_freezing": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "three tables never above 750"
+  },
+  "freeze_area_grows": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random daily tables"
+  },
+  "freeze_area_positive": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the same, starting on a day above 750"
+  },
+  "melt_end_bounds": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random daily tables, three areas"
+  },
+  "melt_span_positive": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all integers: unsat"
+  },
+  "sinfil_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "groundwater_replaces": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tstc_type9_falls_into_pumps": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the two lists of labels"
+  },
+  "flooded_unit_ends_the_summary": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "four tails"
+  },
+  "tstc_cost_units": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
   }
  }
 }

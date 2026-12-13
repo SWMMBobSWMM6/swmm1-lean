@@ -5,7 +5,7 @@
  ],
  [
   "p",
-  "Robert E. Dickinson and Claude (Anthropic). Version 0.21, 13 December 2026. US customary units, as on the 1971 cards."
+  "Robert E. Dickinson and Claude (Anthropic). Version 0.22, 13 December 2026. US customary units, as on the 1971 cards."
  ],
  [
   "h2",
@@ -13,11 +13,11 @@
  ],
  [
   "p",
-  "Twenty-eight stages are done: 381 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
+  "Twenty-eight stages are done: 398 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
  ],
  [
   "p",
-  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 223 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 80 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
+  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 230 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 85 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
  ],
  [
   "p",
@@ -62,6 +62,10 @@
  [
   "p",
   "Stage 28 finished SFQUAL, Runoff's surface quality routine, on the engine. The largest finding of the stage is in the nine cards that add up the area draining to an inlet. They run again at every subarea of the inlet and add the later subareas again, so an inlet with three or more quality subareas gets too large an area, too small a runoff per acre, and too little washoff. Thirty acres on one inlet gave 193 lb of suspended solids as one or two subareas, 124 lb as three and 32 lb as six, with the same water (finding 86). The coliform factor is looked up with the inlet's subscript, not the subarea's (finding 87), and the average coliform concentration of the summary comes from an array used with both subscripts (finding 88)."
+ ],
+ [
+  "p",
+  "Stage 29 compiled two more routines of the C translation, both in Transport: INFIL, for its melt index, and TSTCST, the cost summary of the storage element. The melt cards are sound as arithmetic: 3,000 cases gave the same melt in a port of the cards and in the compiled C, and the division on INFI 96 cannot be by zero (finding 91). What the user has to know is that the 360-day year of the degree-day card does not wrap. The same climate gave a freezing area NAREA1 of 29,109 when the card starts in January and 43,139 when it starts in July or October, and on 15 June a melt of 0, 52 and 59 percent of RSMAX for the three starts (finding 92). In TSTCST an outlet of type 9 runs into the pump cards and divides by a pumping rate no card of that type reads (finding 94), and a flooded unit ends the summary for the unit after it (finding 95)."
  ],
  [
   "h2",
@@ -352,6 +356,13 @@
      "SFQU184-289, 428",
      "ATOT for an inlet is the first two areas, twice the third, three times the fourth and so on, never below the true area and above it from the third subarea. Soluble BOD washed off and catch-basin BOD never exceed what was held. An inlet's coliforms are one factor times its solids. TCCOLI of a two-subarea inlet after n steps holds n c1 + n(n+1)/2 c2.",
      "The Runoff C engine and two changed copies of sfqual.c: thirty acres split one to six ways, a bit-for-bit check of ATOT, coliform factors read from the tape, the printed average coliforms against the two-subscript total, zero dry days, a land use of 7; eight checks, all pass. Three places checked against the listing page images"
+    ],
+    [
+     "29",
+     "Melt",
+     "INFI 18-103; TSTC 31-93; TSTR150, 182",
+     "The daily table keeps the twelve monthly values and every day lies between its two months; FORTRAN's division drops the fraction downward on a rising stretch and upward on a falling one. MFREZ is a day above 750 or 361; the freezing area is at least 1; MLTEN is between MLTBE and 361; the divisor of INFI 96 is positive. A groundwater figure replaces the other three sources. Outlet type 9 takes the branch of type 6 in TSTCST; a flooded unit ends the list of summaries; an acre and a cubic yard cost the two unit prices.",
+     "INFIL.c and TSTCST.c compiled unchanged: 3,000 melt cases against a port, one climate with three starting months, a storm on day 360, the groundwater case; 300 cost summaries, flooded units, the nine outlet types."
     ]
    ],
    "widths": [
@@ -3420,12 +3431,268 @@
   ]
  ],
  [
+  "h2",
+  "91. Transport: the melt index of INFIL (properties, and three things to know)"
+ ],
+ [
+  "code",
+  "      NY=((NY2-NY1)*(NX-NX1))/30 + NY1                                  INFI 44\nC     DETERMINE BEGINNING OF FREEZING PERIOD(MFREZ)                     INFI 69\n      DO 150 I=1,360                                                    INFI 70\n      IF(NDXDAY(I).GT.750) GO TO 160                                    INFI 71\n  150 CONTINUE                                                          INFI 72\n  160 MFREZ=I                                                           INFI 73\n      DO 180 I=MLTBE,360                                                INFI 85\n      NTOT=NTOT+(750-NDXDAY(I))                                         INFI 86\n      IF(NTOT.GE.NAREA1) GO TO 185                                      INFI 87\n  180 CONTINUE                                                          INFI 88\nC     IF EQUAL AREA NOT REACHED SET MLTEN=360                           INFI 89\n  185 MLTEN=I                                                           INFI 90\n      XXARG= ((XNDYUD-XMLTBE)/(XMLTEN-XMLTBE))*3.1416                   INFI 96\n      SINFIL=RSMAX*SIN(XXARG)                                           INFI 97"
+ ],
+ [
+  "p",
+  "INFIL estimates the infiltration into the sewers from four sources: a base flow DINFIL, a groundwater figure GINFIL, a rain figure RINFIL and the melt SINFIL. The melt is the only one computed. The user gives twelve monthly degree-day values and the day of the storm, NDYUD, in a year of twelve 30-day months. The cards put the monthly values on the 15th of each month, fill in the days between by integer interpolation, call the days above 750 the freezing period, add up the excess over 750 (NAREA1), and let the melt run from the first day back at or below 750 (MLTBE) until the shortfall below 750 has made up that area (MLTEN). Between the two days the melt is RSMAX times a half sine wave."
+ ],
+ [
+  "bullets",
+  [
+   "Theorems `interp_start`, `interp_end`, `interp_between_rising`, `interp_between_falling`: the twelve monthly values are kept, and every daily value lies between the two monthly values on either side. Check C2: 2,000 tables, and days 1 to 15 equal days 361 to 375, so the year closes on itself in the table.",
+   "Theorems `first_above_bounds`, `first_above_found`, `mfrez_no_freezing`: MFREZ is a day above 750, or 361 when no day is; with 361 the test at INFI 75 sends every storm day to SINFIL = 0. Theorem `freeze_area_positive`: once the search has stopped on a freezing day, NAREA1 is at least 1.",
+   "Theorems `melt_end_bounds`, `melt_span_positive`, `sinfil_range`: MLTEN is never before MLTBE and never past 361; a storm day that passes the tests at INFI 84 and INFI 91 has MLTBE at or before it and MLTEN after it, so XMLTEN - XMLTBE on INFI 96 is at least 1; SINFIL is between zero and RSMAX. Check C3: 3,000 cases, 416 of them inside a melt period, none outside the range; SINFIL is zero on the first day of the melt and on every day outside it.",
+   "Check C1: a port of the cards in integer arithmetic (`checks/infil_port.py`) and `engine_all/c/INFIL.c`, compiled unchanged, gave the same SINFIL in 3,000 cases, 474 of them with melt; largest relative difference 7.9e-06, which is single precision.",
+   "To know, first: FORTRAN's integer division drops the fraction toward zero (theorem `fdiv30_toward_zero`). On a rising stretch the daily value is the straight line rounded down, on a falling stretch rounded up, so a fall is not the mirror image of a rise. From 0 to 10 in thirty days, day 29 is 9; from 10 to 0, day 1 is still 10. The difference is under one degree-day.",
+   "To know, second: MFREZ = 361, MLTBE = 361 and MLTEN = 361 all come from reading the DO variable after the loop has run out. The C translation leaves 361 there. The FORTRAN standard of 1966 calls the variable undefined at that point; the cards rely on the compiler leaving 361.",
+   "To know, third: the comment at INFI 89 says MLTEN is set to 360 when the equal area is not reached. The card after it stores the DO variable, 361. Check C5: melt from day 269, MLTEN 361, and a storm on day 360 still gets a melt of 3.41 percent of RSMAX. With 360 it would get none."
+  ]
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/INFI17-60_volume_IV_listing_page72.png",
+   "caption": "Volume IV program listing, PDF page 72: cards INFI 17 to INFI 60."
+  }
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/INFI61-104_volume_IV_listing_page73.png",
+   "caption": "Volume IV program listing, PDF page 73: cards INFI 61 to INFI104."
+  }
+ ],
+ [
+  "h2",
+  "92. Transport: the melt depends on the month the degree-day card starts with"
+ ],
+ [
+  "code",
+  "C     STORM OCCURED AFTER FREEZING BEGAN                                INFI 76\n      NTOT=0                                                            INFI 77\n      DO 170 I=MFREZ,360                                                INFI 78\n      IF(NDXDAY(I).LE.750) GO TO 175                                    INFI 79\n  170 NTOT=NTOT+(NDXDAY(I)-750)                                         INFI 80\n  175 NAREA1=NTOT                                                       INFI 81\n      MLTBE=I                                                           INFI 82"
+ ],
+ [
+  "p",
+  "The searches for the freezing period and for the melt run from day 1 to day 360 of the card's year and stop there. The interpolation closes the year on itself; the searches do not. So the answer depends on which month is in the first column of the degree-day card, and the cards themselves do not name it."
+ ],
+ [
+  "p",
+  "Check C4 entered one climate three ways. The monthly values, January to December, are 1265, 1086, 939, 534, 260, 72, 0, 12, 117, 381, 807, 1166: above 750 from mid November to late March. The storm day is given as the same calendar date in each layout, and RSMAX is 100, so the melt reads as percent."
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "First month on the card",
+    "MFREZ",
+    "Freezing area NAREA1",
+    "MLTBE",
+    "MLTEN",
+    "What happens"
+   ],
+   "rows": [
+    [
+     "January",
+     1,
+     "29,109",
+     89,
+     164,
+     "Day 1 is already freezing. November and December are at the far end of the array and are not counted."
+    ],
+    [
+     "July",
+     132,
+     "43,139",
+     269,
+     361,
+     "The whole winter is counted. The melt runs into the end of the array: MLTEN is 361."
+    ],
+    [
+     "October",
+     42,
+     "43,139",
+     179,
+     274,
+     "The whole winter and the whole melt are inside the array."
+    ]
+   ],
+   "widths": [
+    1500,
+    900,
+    1500,
+    900,
+    900,
+    3660
+   ]
+  }
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "Storm day",
+    "SINFIL, January start",
+    "SINFIL, July start",
+    "SINFIL, October start"
+   ],
+   "rows": [
+    [
+     "1 March",
+     "0.0",
+     "0.0",
+     "0.0"
+    ],
+    [
+     "1 April",
+     "8.4",
+     "6.8",
+     "6.6"
+    ],
+    [
+     "15 April",
+     "62.1",
+     "52.0",
+     "50.5"
+    ],
+    [
+     "1 May",
+     "97.4",
+     "88.8",
+     "87.1"
+    ],
+    [
+     "15 May",
+     "93.7",
+     "100.0",
+     "99.9"
+    ],
+    [
+     "1 June",
+     "51.8",
+     "85.4",
+     "88.7"
+    ],
+    [
+     "15 June",
+     "0.0",
+     "52.0",
+     "58.8"
+    ],
+    [
+     "1 July",
+     "0.0",
+     "0.0",
+     "9.9"
+    ],
+    [
+     "15 July",
+     "0.0",
+     "0.0",
+     "0.0"
+    ]
+   ],
+   "widths": [
+    2340,
+    2340,
+    2340,
+    2340
+   ]
+  }
+ ],
+ [
+  "p",
+  "The melt begins on the same calendar day in all three. With a January start the freezing area is 67 percent of the full one, the melt is over in mid June, and a storm on 15 June gets no melt where the October layout gives 59 percent of RSMAX. The largest difference between the January and October columns is 58.8; between July and October, 9.9. The numbers are from `engine_all/c/INFIL.c`, compiled unchanged."
+ ],
+ [
+  "p",
+  "For a climate that freezes over the turn of the year, a card that starts in a month after the melt and before the freeze holds both. A card that starts in January holds half a winter."
+ ],
+ [
+  "h2",
+  "93. Transport: a groundwater figure replaces the other three sources, and the table prints all four"
+ ],
+ [
+  "code",
+  "      SINFIL=0.0                                                        INFI 19\n      IF(GINFIL)10,10,50                                                INFI 20\n   40 QINF=RINFIL+SINFIL+DINFIL                                         INFI100\n      GO TO 60                                                          INFI101\n   50 QINF=GINFIL                                                       INFI102\n      WRITE(6,620)DINFIL,GINFIL,SINFIL,RINFIL                           INFI115\n  615 FORMAT('0',20X,'TOTAL AREA INFILTRATION(IN GPM) DUE TO:'//,       INFI130\n     110X,'BASE FLOW',5X,'GROUND WATER',11X,'MELT    ',5X,'  RAIN'//)   INFI131"
+ ],
+ [
+  "p",
+  "Theorem `groundwater_replaces`: with GINFIL above zero, the infiltration apportioned to the conduits is GINFIL, whatever the other three are. The melt cards are skipped, so SINFIL is printed as zero. DINFIL and RINFIL are printed as the user gave them, under a heading that says the total is due to the four columns."
+ ],
+ [
+  "p",
+  "Check C6, the compiled C: base flow 50 gpm, groundwater 30, rain 20, a storm day inside the melt. The table printed 50, 30, 0 and 20, and the one conduit received 30.0 gpm. With the groundwater card left at zero, the same deck sent 169.9 gpm. A reader who adds the printed row gets 100 gpm; the conduits got 30."
+ ],
+ [
+  "h2",
+  "94. Transport's storage element: the cost summary sends outlet type 9 through the pump cards"
+ ],
+ [
+  "code",
+  " 2000   K = ISTOUT(KSTOR)                                               TSTR149\n      GO TO (2100,2200, 906, 906, 906,2600, 906, 906,2900), K           TSTR150\n 2600 READ(5,526)  QPUMP(KSTOR),DSTART(KSTOR),DSTOP(KSTOR)              TSTR182\n\n        K = ISTOUT(KSTOR)                                               TSTC 44\n      GO TO (8000,8000, 901, 901,4600,4600, 901, 901), K                TSTC 45\nC                   FOLLOWING IS TEMPORARY, DOWN TO 8000                TSTC 51\n 4600   DTMORE(KSTOR) = STORF(KSTOR)/(QPUMP(KSTOR)*DT)                  TSTC 53\n        DTPUMP(KSTOR) = DTON(KSTOR) - 1.0 + DTMORE(KSTOR)               TSTC 54\n      WRITE(6,602)  DTMORE(KSTOR),DTPUMP(KSTOR)                         TSTC 55"
+ ],
+ [
+  "p",
+  "The input routine reads four kinds of outlet for Transport's storage element: types 1 and 2 (gravity), 6 (pumps) and 9 (gravity with a fixed weir and an orifice). Its computed GO TO has nine labels. The cost summary's has eight. With K = 9 the computed GO TO has no label to go to. The C translation passes to the next statement, as IBM's FORTRAN IV did for a value outside the list, and the next statement is 4600, the first of the pump cards. Theorem `tstc_type9_falls_into_pumps`: type 9 has a branch of its own in TSTRDT and takes the branch of type 6 in TSTCST."
+ ],
+ [
+  "p",
+  "QPUMP is read on one card, TSTR182, for type 6. For a type 9 unit the word holds what storage held. Check D3, `engine_all/c/TSTCST.c` compiled unchanged with storage at zero: a type 6 unit with 6,000 cu ft left, pumped at 4 cfs with a 300-second step, prints 5.0 steps to empty and 16.0 steps pumped. A type 9 unit with the same 6,000 cu ft prints the two pump lines with inf and inf; with nothing left in the basin, nan and nan, zero over zero. The cost lines after them are right. Types 1 and 2 print no pump lines."
+ ],
+ [
+  "p",
+  "The same list sends types 3, 4, 7 and 8 to a STOP with the message that the type is not presently modelled. TSTRDT has already stopped the run for those and for type 5, so the STOP cannot be reached. Type 5 has the pump label in TSTCST and the error label in TSTRDT."
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TSTC31-59_volume_IV_listing_page111.png",
+   "caption": "Volume IV program listing, PDF page 111: cards TSTC 31 to TSTC 59."
+  }
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TSTR147-151_volume_IV_listing_page99.png",
+   "caption": "Volume IV program listing, PDF page 99: cards TSTR147 to TSTR151."
+  }
+ ],
+ [
+  "h2",
+  "95. Transport's storage element: a flooded unit ends the cost summary, and the costs themselves are sound"
+ ],
+ [
+  "code",
+  "      DO 9000  KSTOR=1,NSTOR                                            TSTC 31\n      IF (ICOST(KSTOR) .LT.1)  GO TO 9000                               TSTC 32\n      WRITE(6,601)  KSTOR                                               TSTC 34\n      IF (IFLOOD(KSTOR) .EQ. 1)  GO TO 902                              TSTC 36\n        CLAND(KSTOR)  = CPACRE(KSTOR)*APLAN(KSTOR)/43560.0              TSTC 38\n        CSTOR(KSTOR)  = CPCUYD(KSTOR)*STORMX(KSTOR)/27.0                TSTC 39\n        CTOTAL(KSTOR) = CLAND(KSTOR) + CSTOR(KSTOR) + CPS(KSTOR)        TSTC 40\n 9000 CONTINUE                                                          TSTC 79\n      GO TO 9999                                                        TSTC 80\n  902 WRITE(6,692)                                                      TSTC 90\n  692 FORMAT('0', 10X, '***  UNIT FLOODED, SO SUMMARY IS INVALID')      TSTC 91\n 9999 RETURN                                                            TSTC 93"
+ ],
+ [
+  "p",
+  "The message for a flooded unit is outside the loop over units, and after it the routine returns. Theorem `flooded_unit_ends_the_summary`: when a unit that asked for costs is flooded, no later unit gets a summary. Transport allows two storage units. Check D2, the compiled C: with unit 1 flooded the output is the heading for unit 1 and the message, and nothing for unit 2, whose costs were asked for and which did not flood. With unit 2 flooded, unit 1 is printed in full. A flooded unit that did not ask for costs is passed over by TSTC 32 and does no harm."
+ ],
+ [
+  "p",
+  "Theorem `tstc_cost_units`: one acre of land (43,560 sq ft) costs CPACRE and one cubic yard of storage (27 cu ft) costs CPCUYD, and the total adds the pump station. Check D1: 300 units through the compiled C, each printed cost equal to the cards' formula to single precision."
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TSTC61-94_volume_IV_listing_page112.png",
+   "caption": "Volume IV program listing, PDF page 112: cards TSTC 61 to TSTC 94."
+  }
+ ],
+ [
   "h1",
   "What this does not show"
  ],
  [
   "bullets",
   [
+   "Stage 29 compiled two routines. `engine_all/c/INFIL.c` and `TSTCST.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, and storage starts at zero. `SIN` is not modelled in Lean: the theorem takes the sine as a number between 0 and 1, which holds because the argument is at most 359/360 of 3.1416, below pi. The degree-day values of finding 92 are chosen for the test; none is from a 1971 deck. Which month the User's Manual tells the user to start the degree-day card with was not looked up, so finding 92 says what the cards do with each start, not that a 1971 user was led to the wrong one. What an IBM 360 left in a DO variable after the loop ran out, and what it did on the division by zero of finding 94 (an interrupt, with or without the run going on), are not known from this work. That IBM's FORTRAN IV went on to the next statement when a computed GO TO had no label for the value is from the language manual as Claude knows it; the manual was not re-read for this report. The rest of INFIL, the apportioning by conduit, is in stage 15. TSTCST's place in a full Transport run was read from the cards, not run.",
    "Stage 28 ran generated decks, not 1971 decks; how many quality subareas a real deck put on one inlet is not known from this work. The comment at SFQU217 calls a subarea a common land use, and there are five land uses, which fits the loop of five at SFQU190; the finding holds from three. The two changed copies of `sfqual.c` measure findings 86 and 87 and are not repairs: what the authors meant ATOT to be was not looked up in the User's Manual. `EXP` is not modelled in Lean; ERT and CBCENT are numbers between 0 and 1. Not examined: subareas of one inlet on cards that are not consecutive, CCOLI on steps without runoff (it keeps its last value), and the print-back of the summary beyond the average coliform column.",
    "Stage 27 models the queue as a list in Lean, not the array NGUT with its index NSPOT. That the array cards do what the list does rests on the port of check A2 and on the engine. The engine is the Runoff C of this project, not the 1971 program: its storage follows the COMMON cards word for word, which is why reading gutter 0 lands on NGUT(160) and PCTZER, but what an IBM 360 did at GUTT 34 with that subscript (an addressing exception, or a word from elsewhere in storage) is not known. The double computation of finding 84 was measured on one deck. A gutter number on two cards, which would put a gutter in the queue twice, was not examined.",
    "Stage 26 compiled two routines. `engine_all/c/HIGHRF.c` and `TRLINK.c` are unchanged, but the header they include is a stand-in written for this report, `pow_dd` is defined in the harness as C's `pow`, and the harness does what TREAT does around the calls (the level 4 inflow, the starting values of the ranges). The filter's data (OPRAMA 24, HM 15, SQM 4, the storms) are chosen for the test; none is from a 1971 deck or from the User's Manual, and how often a real run reached a backwash is not known from this work. Whether any 1971 run used the filter with a step below 10 minutes is not known. The compiled C is IEEE single precision, not IBM. The print of finding 81 was not run. The solids account of finding 79 (the backwash water against the pounds removed) was measured, not explained. The chemical doses (HIGH125-129) and the filter's cost cards were not looked at. In Lean the power 1.18 is an unknown function.",
@@ -3442,9 +3709,9 @@
    "Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.",
    "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
    "Not modelled in Runoff: HCURVE and the printing code.",
-   "Transport has ten stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, the velocity-head term DV of the water-surface slope beyond its sign, the cost routine TSTCST, and the melt index in INFIL. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.",
+   "Transport has eleven stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, and the velocity-head term DV of the water-surface slope beyond its sign. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.",
    "Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.",
-   "The Fortran is a 2026 transcription of a scanned listing. Fifty-two places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287). The rest rests on the earlier transcription work.",
+   "The Fortran is a 2026 transcription of a scanned listing. Fifty-seven places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287, INFI 17-60, INFI 61-104, TSTC 31-59, TSTC 61-94, TSTR147-151). The rest rests on the earlier transcription work.",
    "Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.",
    "Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.",
    "Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.",
@@ -3461,7 +3728,7 @@
  ],
  [
   "p",
-  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
+  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
  ],
  [
   "h1",
@@ -3469,6 +3736,6 @@
  ],
  [
   "p",
-  "Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c and TRLINK.c are compiled for findings 72 to 81, and the two changed copies of sfqual.c that measure findings 86 and 87. Bob is responsible for what is published."
+  "Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c and TSTCST.c are compiled for findings 72 to 81 and 91 to 95, and the two changed copies of sfqual.c that measure findings 86 and 87. Bob is responsible for what is published."
  ]
 ]

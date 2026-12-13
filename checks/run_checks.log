@@ -3,10 +3,10 @@ one-trip variant written; 2 loop lines changed, 2 counters added
 wrote c/sfqual_atot.c (1 line changed) and c/sfqual_kland.c (4 lines changed)
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 381 | checked: 381 | passed: 381
-by method: {'exact': 121, 'z3': 223, 'z3+exact': 30, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 80 of 80
+theorems in Lean files: 398 | checked: 398 | passed: 398
+by method: {'exact': 131, 'z3': 230, 'z3+exact': 30, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Melt': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 85 of 85
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -101,6 +101,17 @@ PASS B6 land use 7 on the second card: it gets the dust and dirt and the BOD of 
 PASS B7 the catch basins, the solids and the soluble BOD never give more than they held; with 3 and with 6 dry days (twice the dust) the first wet step washes off the same pounds first wet step 0.0017 lb/min both ways; storm totals 121.5 and 172.1 lb
 PASS B8 the cards as the report quotes them, and the same statements in the C SFQU186, 188-200, 215, 221-224, 227, 274, 283, 428
 SFQUAL load checks: all pass
+PASS C1 the port of the melt cards gives the SINFIL the compiled C prints 3,000 cases, 474 of them with melt; largest relative difference 7.9e-06
+PASS C2 the daily table keeps the twelve mid-month values, every day lies between its two months, and the dropped fraction goes down on a rising stretch and up on a falling one 2,000 tables: 392,646 day values on rising stretches, 351,354 on falling
+PASS C3 SINFIL is between 0 and RSMAX, zero outside the melt period and on its first day; a year never above 750 or always above it gives zero 3,000 cases, 416 inside a melt period
+PASS C4 one climate, three starting months: the freezing area, the end of the melt and SINFIL on a given date all depend on where the 360-day year starts freezing area 29109, 43139, 43139 for a January, July, October start; SINFIL on 1 June (RSMAX 100): 51.8, 85.4, 88.7
+PASS C5 when the shortfall never makes up the freezing area the DO loop runs out with I = 361, and MLTEN is 361: a storm on day 360 still gets melt July start: melt from day 269, MLTEN 361, SINFIL on day 360 = 3.41
+PASS C6 with a groundwater figure the conduit gets GINFIL alone; the table still prints the base flow and rain figures beside it, and the melt as zero printed base 50, groundwater 30, melt 0, rain 20; apportioned 30.0 gpm. Without the groundwater figure: 169.9 gpm
+PASS D1 the compiled TSTCST prints land at CPACRE*APLAN/43560, storage at CPCUYD*STORMX/27 and their sum with the pump station 300 units
+PASS D2 a flooded unit that asked for costs ends the routine, so the unit after it gets no summary; outlet types 3, 4, 7 and 8 stop the run unit 1 flooded: heading for unit 1, the flood message, nothing for unit 2
+PASS D3 outlet type 9 (weir and orifice) gets the two pump lines: STORF over QPUMP*DT, with a QPUMP no card of that type reads type 6: 5.0 steps to empty; type 9 with QPUMP = 0: inf (STORF 6,000 cu ft) or nan (STORF 0)
+PASS D4 the cards as the report quotes them; QPUMP is read on one card, TSTR182, for outlet type 6; the C has the same eight cases and falls into L4600 INFI 20-102, TSTC 36-93, TSTR150, TSTR182
+melt and storage-cost checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -111,8 +122,8 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-✔ [30/32] Built Swmm1.SfqualLoads (1.3s)
-✔ [31/32] Built Swmm1 (626ms)
-Build completed successfully (32 jobs).
-Lean: build passed; 381 theorems, axioms listed in checks/axioms.txt
+✔ [31/33] Built Swmm1.Melt (2.2s)
+✔ [32/33] Built Swmm1 (301ms)
+Build completed successfully (33 jobs).
+Lean: build passed; 398 theorems, axioms listed in checks/axioms.txt
 All checks passed.

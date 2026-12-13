@@ -386,3 +386,31 @@ def tcInlet(c1, c2, n):
     t = Fr(0)
     for k in range(1, n + 1): t = t + c1 + k * c2
     return t
+
+# ---- stage 29: the melt part of INFIL and TSTCST (Melt.lean)
+def fdiv30(a): return a // 30 if a >= 0 else -((-a) // 30)
+def interpDay(y1, y2, k): return fdiv30((y2 - y1) * k) + y1
+def firstAbove(idx, f, i):
+    while f > 0:
+        if idx(i) > 750: return i
+        f -= 1; i += 1
+    return i
+def freezeRun(idx, f, i, acc):
+    while f > 0:
+        if idx(i) <= 750: return (i, acc)
+        acc += idx(i) - 750; f -= 1; i += 1
+    return (i, acc)
+def meltEnd(idx, narea, f, i, acc):
+    while f > 0:
+        if acc + (750 - idx(i)) >= narea: return i
+        acc += 750 - idx(i); f -= 1; i += 1
+    return i
+def qinf(d, g, r, s): return g if g > 0 else r + s + d
+def tstrBranch(k): return {1: 2100, 2: 2200, 3: 906, 4: 906, 5: 906, 6: 2600, 7: 906, 8: 906, 9: 2900}.get(k, 2100)
+def tstcBranch(k): return {1: 8000, 2: 8000, 3: 901, 4: 901, 5: 4600, 6: 4600, 7: 901, 8: 901}.get(k, 4600)
+def tstcPrinted(k, units):
+    if not units: return []
+    (cost, flood), rest = units[0], units[1:]
+    if not cost: return tstcPrinted(k + 1, rest)
+    return [] if flood else [k] + tstcPrinted(k + 1, rest)
+def tstcTotal(cpacre, aplan, cpcuyd, stormx, cps): return cpacre * aplan / Fr(43560) + cpcuyd * stormx / Fr(27) + cps

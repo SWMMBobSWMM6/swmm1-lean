@@ -1,0 +1,172 @@
+{
+ "C1 the port of the melt cards gives the SINFIL the compiled C prints": {
+  "ok": true,
+  "cases": 3000,
+  "with_melt": 474,
+  "largest_relative_difference": 7.924979622475362e-06,
+  "note": "3,000 cases, 474 of them with melt; largest relative difference 7.9e-06"
+ },
+ "C2 the daily table keeps the twelve mid-month values, every day lies between its two months, and the dropped fraction goes down on a rising stretch and up on a falling one": {
+  "ok": true,
+  "tables": 2000,
+  "note": "2,000 tables: 392,646 day values on rising stretches, 351,354 on falling"
+ },
+ "C3 SINFIL is between 0 and RSMAX, zero outside the melt period and on its first day; a year never above 750 or always above it gives zero": {
+  "ok": true,
+  "cases": 3000,
+  "inside_melt": 416,
+  "note": "3,000 cases, 416 inside a melt period"
+ },
+ "C4 one climate, three starting months: the freezing area, the end of the melt and SINFIL on a given date all depend on where the 360-day year starts": {
+  "ok": true,
+  "layouts": {
+   "January": {
+    "mfrez": 1,
+    "mltbe": 89,
+    "mlten": 164,
+    "narea1": 29109,
+    "melt_begins_calendar": 89,
+    "melt_ends_card_day": 164
+   },
+   "July": {
+    "mfrez": 132,
+    "mltbe": 269,
+    "mlten": 361,
+    "narea1": 43139,
+    "melt_begins_calendar": 89,
+    "melt_ends_card_day": 361
+   },
+   "October": {
+    "mfrez": 42,
+    "mltbe": 179,
+    "mlten": 274,
+    "narea1": 43139,
+    "melt_begins_calendar": 89,
+    "melt_ends_card_day": 274
+   }
+  },
+  "table": [
+   {
+    "date": "1 March",
+    "january": 0.0,
+    "july": 0.0,
+    "october": 0.0
+   },
+   {
+    "date": "1 April",
+    "january": 8.36780357,
+    "july": 6.8242569,
+    "october": 6.60907364
+   },
+   {
+    "date": "15 April",
+    "january": 62.1148987,
+    "july": 51.9585037,
+    "october": 50.4766579
+   },
+   {
+    "date": "1 May",
+    "january": 97.3579636,
+    "july": 88.7886353,
+    "october": 87.1485443
+   },
+   {
+    "date": "15 May",
+    "january": 93.7280426,
+    "july": 100.0,
+    "october": 99.8770142
+   },
+   {
+    "date": "1 June",
+    "january": 51.8021889,
+    "july": 85.4416885,
+    "october": 88.7220688
+   },
+   {
+    "date": "15 June",
+    "january": 0.0,
+    "july": 51.9578896,
+    "october": 58.7780571
+   },
+   {
+    "date": "1 July",
+    "january": 0.0,
+    "july": 0.0,
+    "october": 9.90384865
+   },
+   {
+    "date": "15 July",
+    "january": 0.0,
+    "july": 0.0,
+    "october": 0.0
+   }
+  ],
+  "largest_january_vs_october": 58.7780571,
+  "largest_july_vs_october": 9.90384865,
+  "note": "freezing area 29109, 43139, 43139 for a January, July, October start; SINFIL on 1 June (RSMAX 100): 51.8, 85.4, 88.7"
+ },
+ "C5 when the shortfall never makes up the freezing area the DO loop runs out with I = 361, and MLTEN is 361: a storm on day 360 still gets melt": {
+  "ok": true,
+  "mltbe": 269,
+  "mlten": 361,
+  "sinfil_day_360": 3.41338682,
+  "note": "July start: melt from day 269, MLTEN 361, SINFIL on day 360 = 3.41"
+ },
+ "C6 with a groundwater figure the conduit gets GINFIL alone; the table still prints the base flow and rain figures beside it, and the melt as zero": {
+  "ok": true,
+  "printed": [
+   50.0,
+   30.0,
+   0.0,
+   20.0
+  ],
+  "to_the_conduit_gpm": 30.00000247464,
+  "without_groundwater_gpm": 169.8770127384,
+  "note": "printed base 50, groundwater 30, melt 0, rain 20; apportioned 30.0 gpm. Without the groundwater figure: 169.9 gpm"
+ },
+ "D1 the compiled TSTCST prints land at CPACRE*APLAN/43560, storage at CPCUYD*STORMX/27 and their sum with the pump station": {
+  "ok": true,
+  "units": 300,
+  "note": "300 units"
+ },
+ "D2 a flooded unit that asked for costs ends the routine, so the unit after it gets no summary; outlet types 3, 4, 7 and 8 stop the run": {
+  "ok": true,
+  "first_flooded": {
+   "headings": [
+    1
+   ],
+   "summaries": 0
+  },
+  "second_flooded": {
+   "headings": [
+    1,
+    2
+   ],
+   "summaries": 1
+  },
+  "note": "unit 1 flooded: heading for unit 1, the flood message, nothing for unit 2"
+ },
+ "D3 outlet type 9 (weir and orifice) gets the two pump lines: STORF over QPUMP*DT, with a QPUMP no card of that type reads": {
+  "ok": true,
+  "type6": [
+   5.0,
+   16.0
+  ],
+  "type9_qpump_zero": [
+   "inf",
+   "inf"
+  ],
+  "type9_all_zero": [
+   "nan",
+   "nan"
+  ],
+  "note": "type 6: 5.0 steps to empty; type 9 with QPUMP = 0: inf (STORF 6,000 cu ft) or nan (STORF 0)"
+ },
+ "D4 the cards as the report quotes them; QPUMP is read on one card, TSTR182, for outlet type 6; the C has the same eight cases and falls into L4600": {
+  "ok": true,
+  "qpump_read_on": [
+   "TSTR182"
+  ],
+  "note": "INFI 20-102, TSTC 36-93, TSTR150, TSTR182"
+ }
+}

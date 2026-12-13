@@ -1,5 +1,6 @@
 import Swmm1
 open Swmm1
+
 #print axioms trips_agree
 #print axioms trips_differ
 #print axioms blockM_pos
@@ -381,3 +382,20 @@ open Swmm1
 #print axioms coli_inlet_one_factor
 #print axioms tc_second
 #print axioms tc_inlet_closed
+#print axioms fdiv30_toward_zero
+#print axioms interp_start
+#print axioms interp_end
+#print axioms interp_between_rising
+#print axioms interp_between_falling
+#print axioms first_above_bounds
+#print axioms first_above_found
+#print axioms mfrez_no_freezing
+#print axioms freeze_area_grows
+#print axioms freeze_area_positive
+#print axioms melt_end_bounds
+#print axioms melt_span_positive
+#print axioms sinfil_range
+#print axioms groundwater_replaces
+#print axioms tstc_type9_falls_into_pumps
+#print axioms flooded_unit_ends_the_summary
+#print axioms tstc_cost_units
