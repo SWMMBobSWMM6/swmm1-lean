@@ -207,3 +207,12 @@ def plugGone(sumLP, sEnd): return sumLP - sEnd
 def plugFront(vokk, mid, back): return vokk - (mid + back)
 def plugCap(back, vokk): return vokk if back > vokk else back
 def plugBranch(back): return 1300 if back < 0 else (1400 if back == 0 else 2000)
+
+# ---- Treat.lean
+def treatThrough(qqif, qdesyn): return qqif if qqif < qdesyn else qdesyn
+def ofact(qqif, qdesyn): return rdiv(qqif - treatThrough(qqif, qdesyn), qqif)
+def fr2st(qomax, qqif): return rdiv(qomax, qqif)
+def treatClock(fuel, kmin, khour):
+    while fuel > 0 and kmin >= 60:
+        kmin -= 60; khour = khour + 1 - 24 if khour + 1 > 23 else khour + 1; fuel -= 1
+    return (kmin, khour)

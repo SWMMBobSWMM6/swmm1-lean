@@ -5,7 +5,7 @@
  ],
  [
   "p",
-  "Robert E. Dickinson and Claude (Anthropic). Version 0.9, 12 December 2026. US customary units, as on the 1971 cards."
+  "Robert E. Dickinson and Claude (Anthropic). Version 0.10, 13 December 2026. US customary units, as on the 1971 cards."
  ],
  [
   "h2",
@@ -13,11 +13,11 @@
  ],
  [
   "p",
-  "Sixteen stages are done: 189 theorems in sixteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stage 16 to Storage for plug flow. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
+  "Seventeen stages are done: 200 theorems in seventeen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 and 17 to Storage for plug flow, the time step and the flow splits in TREAT. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
  ],
  [
   "p",
-  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 123 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 34 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
+  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 133 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 36 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
  ],
  [
   "p",
@@ -26,6 +26,10 @@
  [
   "p",
   "The largest finding so far is number 24, in the Receiving Water Block. On the step in which the last rain time is reached, the rain rate is not divided by the time step. In the example deck of the 1971 User's Manual this puts 5.25 inches of rain on the estuary in one five-minute step where 0.0175 inch fell, and the stage table printed in that manual (Table 6-4) carries the jump: a Python port of the routine matches the printed table to 0.0026 ft with the cards as printed and misses it by 0.34 ft with the division put in."
+ ],
+ [
+  "p",
+  "Two more findings change results on ordinary decks. Finding 40: the Storage Block converts its time step from minutes to seconds twice on the way into SROUTE, so a basin with a gravity outlet stores 60 times the volume booked and passes on one sixtieth of its rated outflow. In a ported run a 200,000 cu ft basin ran off the top of its table at step 4 after 2100 cu ft had entered. The pumped outlet, which the Volume II example uses, does not go through SROUTE. Finding 38: in a plug-flow basin one card makes each plug release between 41 and 134 percent of itself."
  ],
  [
   "h2",
@@ -108,7 +112,7 @@
  ],
  [
   "h2",
-  "The sixteen stages"
+  "The seventeen stages"
  ],
  [
   "table",
@@ -232,6 +236,13 @@
      "PLUG 23-41, 58-75; STRA139, 177-184, 201-204; TPLU 40A-43",
      "Card PLUG 30 makes BACK too large by VOLOUT - VOLIN with the storage STRAGE passes; the outflow volume still adds up, but plugs release more or less than themselves; an exact zero part-plug stops the run.",
      "Three checks S1-S3 with PLUGS ported to exact arithmetic"
+    ],
+    [
+     "17",
+     "Treat",
+     "STOR 76; STRA 16; SROU 17, 31; STRD 31, 312-319; TREA194-200, 254-264, 289-322",
+     "DT is converted from minutes to seconds twice on the way into SROUTE, so a gravity basin stores 60 times the booked volume and passes on a sixtieth of its rated outflow; the no-flood split sends a full basin QOMAX even when less arrived; the bypass conserves; the clock is right.",
+     "Four checks T1-T4 with SROUTE, INTERP and the orifice table ported to exact arithmetic"
     ]
    ],
    "widths": [
@@ -717,7 +728,7 @@
  ],
  [
   "p",
-  "Theorem `sroute_balance`: while TERM is not negative, the storage changes by exactly DT/2 times (old plus new inflow, minus old plus new outflow), for any value INTERP returns. A coarse or wrong storage table changes the outflow hydrograph; it cannot lose or make water. `lerp_storage_nonneg`: if every table point has AO2DT2 no greater than ATERM, the interpolated storage is never negative, and `lerp_between` keeps the outflow between the two table values."
+  "Theorem `sroute_balance`: while TERM is not negative, the storage changes by exactly DT/2 times (old plus new inflow, minus old plus new outflow), for any value INTERP returns. A coarse or wrong storage table changes the outflow hydrograph; it cannot lose or make water. `lerp_storage_nonneg`: if every table point has AO2DT2 no greater than ATERM, the interpolated storage is never negative, and `lerp_between` keeps the outflow between the two table values. This is SROUTE in its own DT. Finding 40 is about which DT that is."
  ],
  [
   "p",
@@ -1231,7 +1242,7 @@
  ],
  [
   "p",
-  "Without the card every plug releases exactly itself, in exact arithmetic, in all six runs. As printed, plugs on the rising limb release less than themselves and plugs on the recession more, so a first flush is held back: with 300 mg/l in the first five plugs and 60 mg/l after, between 81 and 92 percent of the pollutant mass is released by the time the plugs have left. STRA232 keeps the rest on the reservoir ledger SBOD. This applies to plug-flow basins (IPOL = 1). Completely mixed basins (IPOL = 2) do not use FRAC."
+  "Without the card every plug releases exactly itself, in exact arithmetic, in all six runs. As printed, plugs on the rising limb release less than themselves and plugs on the recession more, so a first flush is held back: with 300 mg/l in the first five plugs and 60 mg/l after, between 81 and 92 percent of the pollutant mass is released by the time the plugs have left. STRA232 keeps the rest on the reservoir ledger SBOD. This applies to plug-flow basins (IPOL = 1). Completely mixed basins (IPOL = 2) do not use FRAC. For a pumped outlet STRAGE sets the storage itself (STRA 81, 120) and the table above is the whole story; for a gravity outlet finding 40 comes first."
  ],
  [
   "img",
@@ -1253,6 +1264,142 @@
   "Theorem `part_plug_zero_stops`: when the boundary between two plugs falls exactly at the outlet, BACK is zero and the program stops. The Lean example is a steady 600 cu ft per step through a basin holding 1,200 cu ft; the port stops there too (check S3). In floating point an exact zero needs volumes that add without rounding, which steady round-number flows can supply. The cards treat a legitimate state as a fatal error."
  ],
  [
+  "h2",
+  "40. Storage: the time step is converted twice on the way into SROUTE"
+ ],
+ [
+  "code",
+  "        DT     = DT/60.0                                                STOR 76\n      DT=DT*60.0                                                        STRD 31\n 4100   DT2    = 0.5*DT                                                 STRD312\n        AO2DT2(I) = QOUT*DT2                                            STRD318\n 4150   ATERM(I)  = QOUT*DT2 + STOR                                     STRD319\n      DT=DT*60.0                                                        STRA 16\n 3000 CALL SROUTE                                                       STRA139\n      DT=DT*60.0                                                        SROU 17\n        DT2    = DT/2.0                                                 SROU 31\n        STOR  = TERM - O2DT2                                            SROU 50\n        QOUST = O2DT2/DT2                                               SROU 51\n 9999 DT=DT/60.0                                                        SROU 74"
+ ],
+ [
+  "p",
+  "STORAG keeps DT in minutes (STOR 76), which is what TREAT uses. Each routine written for seconds multiplies DT by 60 on entry and divides on exit: STRDAT, STRAGE, SROUTE and PLUGS. STRDAT is called from TRTDAT with DT in minutes, so its table is built with DT in seconds. SROUTE and PLUGS are called only from STRAGE (STRA139, STRA184), after STRAGE has already converted, so inside SROUTE the time step is 60 times the number of seconds. The call tree was read from all 66 files; no other caller exists."
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/STRA1-26_volume_IV_listing_page177.png",
+   "caption": "Volume IV program listing, PDF page 177: cards STRA 1 to STRA 26."
+  }
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/SROU1-38_volume_IV_listing_page186.png",
+   "caption": "Volume IV program listing, PDF page 186: cards SROU 1 to SROU 38."
+  }
+ ],
+ [
+  "p",
+  "Theorem `sroute_single_dt_outflow`: with one conversion SROUTE passes on the rated outflow. Theorem `sroute_double_dt_outflow`: with the second conversion it passes on one sixtieth of the rated outflow. Theorem `sroute_double_dt_storage`: the storage moves by 60 times the inflow volume minus outflow volume that STRAGE books for the step. Theorem `sroute_double_dt_steady`: the basin can settle only where its rated outflow is 60 times the inflow."
+ ],
+ [
+  "p",
+  "SROUTE, INTERP and the orifice table of STRDAT were ported to exact rational arithmetic (`checks/storage_dt_check.py`) and one storm was routed through one basin: 20,000 sq ft of plan area, 10 ft deep, an orifice passing 4*sqrt(depth) cfs, 5-minute steps."
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "Step",
+    "Inflow, cfs",
+    "One conversion: outflow, cfs",
+    "One conversion: depth, ft",
+    "As printed: outflow, cfs",
+    "As printed: depth, ft"
+   ],
+   "rows": [
+    [
+     "1",
+     "1",
+     "0.029",
+     "0.007",
+     "0.029",
+     "0.437"
+    ],
+    [
+     "2",
+     "3",
+     "0.144",
+     "0.036",
+     "0.098",
+     "2.180"
+    ],
+    [
+     "3",
+     "6",
+     "0.398",
+     "0.099",
+     "0.165",
+     "6.111"
+    ],
+    [
+     "4",
+     "10",
+     "0.841",
+     "0.210",
+     "stopped",
+     "above the table"
+    ],
+    [
+     "5",
+     "14",
+     "1.491",
+     "0.373",
+     "stopped",
+     "above the table"
+    ],
+    [
+     "6",
+     "12",
+     "2.161",
+     "0.540",
+     "stopped",
+     "above the table"
+    ]
+   ],
+   "widths": [
+    900,
+    1300,
+    1900,
+    1800,
+    1700,
+    1760
+   ]
+  }
+ ],
+ [
+  "p",
+  "With one conversion the storm passes in 60 steps with a peak depth of 0.87 ft and a peak outflow of 3.47 cfs, and every step balances exactly. As printed the basin stands at 6.11 ft after 3 steps, having received 2100 cu ft of its 200000 cu ft, and passes on 0.165 cfs where its rating gives 9.89. On the next step TERM is above the last table value and SROUTE stops with its message at SROU 70."
+ ],
+ [
+  "p",
+  "This acts on the gravity outlets, ISTOUT 1 (orifice) and 2 (weir). The pumped outlet, ISTOUT 6, does its own bookkeeping at STRA 68-136 with DT in seconds once and does not call SROUTE. The storage example printed in Volume II (Kingman Lake) is pumped, so no printed table shows this. In PLUGS the second conversion touches only DETENT, the detention times, which no other routine reads. The f2c C has both conversions (STRAGE.c line 115, SROUTE.c line 75). The four cards are set flush left, unlike the cards around them, as PLUG 27 and PLUG 30 are."
+ ],
+ [
+  "h2",
+  "41. Storage: a full basin is sent QOMAX even when less arrived"
+ ],
+ [
+  "code",
+  "      IF (DEPTH .LT. DEPMAX)  GO TO 39                                  TREA254\n      IF (QQIF .LE. 0.0)  GO TO 39                                      TREA255\n        FR2ST      = QOMAX/QQIF                                         TREA256\n        QIN(KDT)   = FR2ST*QQIF                                         TREA257\n        BODIN(KDT) = FR2ST*BDIF                                         TREA258\n        QQOF = (1.0-FR2ST)*QQIF                                         TREA261\n        BDOF = (1.0-FR2ST)*BDIF                                         TREA262"
+ ],
+ [
+  "p",
+  "When the basin stands at its maximum depth, the inflow is cut to QOMAX, the basin's largest outflow, and the rest goes to overflow. Theorem `noflood_split_conserves`: the two parts add up. Theorem `noflood_sends_qomax`: the basin is sent exactly QOMAX. No card asks whether the inflow is above QOMAX. Theorem `noflood_negative_overflow`: when the basin is full and less than QOMAX arrives, the basin is sent more water than arrived and the overflow is negative. Theorem `noflood_load_scaled_up`: the same factor is put on BOD, solids and coliforms, so more pollutant is sent to the basin than arrived, and the negative overflow loads go into the storm totals at TREA313-315. The comment at TREA252 says the inflow MAY NEED TO BE REDUCED; the cards also raise it."
+ ],
+ [
+  "h2",
+  "42. Storage: the bypass conserves and the clock is right (properties)"
+ ],
+ [
+  "bullets",
+  [
+   "Theorem `treat_split_conserves`: at TREA289-322 every pound goes either to the plant or over the bypass. Theorem `ofact_range`: the bypassed fraction is between 0 and 1.",
+   "Theorem `treat_clock_right`: the clock at TREA194-200 tests `.LT. 60`. It ends with KMIN under 60 and KHOUR under 24 and carries the time of day forward exactly, for a time step that is a whole number of minutes. Transport's clock, which tests `.GT.60`, does not (finding 19)."
+  ]
+ ],
+ [
   "h1",
   "What this does not show"
  ],
@@ -1265,10 +1412,11 @@
    "Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.",
    "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
    "Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.",
-   "Transport has three stages. Not modelled there: FILTH, the shape tables behind PSI, the flow divider, lift station and backwater elements, the melt index in INFIL, and the element sequencing in SLOP. Storage has two stages, the routing in SROUTE and the plug bookkeeping in PLUGS; the pumped outlet (STRA 68-136), the detention times, treatment (TREAT) and the cost routines are not modelled. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.",
+   "Transport has three stages. Not modelled there: FILTH, the shape tables behind PSI, the flow divider, lift station and backwater elements, the melt index in INFIL, and the element sequencing in SLOP. Storage has three stages: the routing in SROUTE, the plug bookkeeping in PLUGS, and the time step with the two flow splits in TREAT. Not modelled: the pumped outlet (STRA 68-136), the treatment levels in TREAT (TREA330-800: screens, sedimentation, flotation, chlorination), SEDIM, HIGHRF, KILL and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.",
    "Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.",
-   "The Fortran is a 2026 transcription of a scanned listing. Nine places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204). The rest rests on the earlier transcription work.",
+   "The Fortran is a 2026 transcription of a scanned listing. Eleven places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38). The rest rests on the earlier transcription work.",
    "Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.",
+   "Stage 17 has no engine experiment. Its four checks use `checks/storage_dt_check.py`, SROUTE, INTERP and the orifice table in exact rational arithmetic, written for this report; it is not the engine. Finding 40 rests on the cards, two listing page images, the call tree and the algebra. Nobody has run a gravity-outlet deck through the 1971 program for this report.",
    "Stage 16 has no engine experiment. Its three checks use `checks/plugs_port.py`, PLUGS in exact rational arithmetic with a level-pool basin written for this report. The port is not the engine. That it gives every plug exactly back without card PLUG 30, through every branch the six runs reach, is the evidence that it follows the cards.",
    "Stage 13 has no engine experiment either. Its six checks use `checks/swflow_port.py`, a double-precision Python port of the hydraulic core of SWFLOW written for this report. The port is not the engine. Its agreement with the 1971 printed table to 0.003 ft is the evidence that it follows the cards.",
    "For Runoff no 1971 run exists to score against. Finding 9 predicts what an IBM 360 would have done; nobody has run it on one. For Receiving Water the User's Manual prints one table, used in finding 24."
@@ -1280,7 +1428,7 @@
  ],
  [
   "p",
-  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
+  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
  ],
  [
   "h1",
@@ -1288,6 +1436,6 @@
  ],
  [
   "p",
-  "Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, and wrote the Python ports of SWFLOW and PLUGS used in findings 24 and 38. Bob is responsible for what is published."
+  "Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, and wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40. Bob is responsible for what is published."
  ]
 ]

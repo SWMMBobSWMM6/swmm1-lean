@@ -544,6 +544,29 @@ pB0 = pSum + pVo - pVi - pSe; pCap = If(pB0 > pVo, pVo, pB0)
 Z("part_plug_zero_stops", [pVo >= 0, pSum - pSe == pVi - pVo], And(Not(pCap < 0), pCap == 0))
 EX["Plugs"] = [M.plugBranch(M.plugCap(M.plugBack(Fr(1200), Fr(600), Fr(600), Fr(1200)), Fr(600))) == 1400]
 
+# ---------------------------------------------------------------- Treat
+uTerm, uD, uO, uQinl, uQin, uQoul, uStl, uQ = RV("uterm ud uotab uqinl uqin uqoul ustorl uq")
+Z("sroute_single_dt_outflow", [uD != 0], uO * uD / uD == uO)
+Z("sroute_double_dt_outflow", [uD != 0], uO * uD / (60 * uD) == uO / 60)
+uT = (uQinl + uQin) * (60 * uD) - (uQoul * (60 * uD) - uStl)
+Z("sroute_double_dt_storage", [uD != 0, uT >= 0], (uT - uO * uD) - uStl == 60 * (uD * (uQin + uQinl) - uD * (uO * uD / (60 * uD) + uQoul)))
+uTs = (uQ + uQ) * (60 * uD) - ((uO / 60) * (60 * uD) - uStl)
+Z("sroute_double_dt_steady", [uD != 0, uTs >= 0, uTs - uO * uD == uStl], uO == 60 * uQ)
+uB, uF, uQd, uQm, uX = RV("ubdif uf uqdesyn uqomax ux")
+Z("treat_split_conserves", [], (1 - uF) * uB + uF * uB == uB)
+uOf = (uQ - If(uQ < uQd, uQ, uQd)) / uQ
+Z("ofact_range", [uQ > 0, uQd >= 0], And(0 <= uOf, uOf <= 1))
+Z("noflood_split_conserves", [uQ != 0], (uQm / uQ) * uX + (1 - uQm / uQ) * uX == uX)
+ok_nf0 = all((lambda qm, x: M.fr2st(qm, Fr(0)) * x + (1 - M.fr2st(qm, Fr(0))) * x == x)(rfr(0, 9), rfr(-9, 9)) for _ in range(50))
+R["noflood_split_conserves"]["ok"] &= ok_nf0; R["noflood_split_conserves"]["detail"] += "; QQIF = 0 (Lean's x/0 = 0) by 50 exact cases"
+Z("noflood_sends_qomax", [uQ != 0], (uQm / uQ) * uQ == uQm)
+Z("noflood_negative_overflow", [uQ > 0, uQ < uQm], And(uQ < (uQm / uQ) * uQ, (1 - uQm / uQ) * uQ < 0))
+Z("noflood_load_scaled_up", [uQ > 0, uQ < uQm, uB > 0], uB < (uQm / uQ) * uB)
+def clock_ok(fuel, kmin, khour):
+    a, b = M.treatClock(fuel, kmin, khour); return a < 60 and b < 24 and (b * 60 + a) % 1440 == (khour * 60 + kmin) % 1440
+reg("treat_clock_right", "exact", all(clock_ok(f_, km_, kh_) for f_ in range(0, 30) for kh_ in range(0, 24) for km_ in range(0, 60 * (f_ + 1), 7)), "fuel 0..29, every hour, KMIN in steps of 7 up to the bound")
+EX["Treat"] = [M.treatClock(3, 75, 23) == (15, 0)]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -582,6 +605,8 @@ ctrl("ROUTE is called once per conduit per step", all(M.routeCalls(n_, n_, n_) =
 ctrl("DWDAYS times one day's bed stays under the hourly rule's ceiling", 5 * M.dwBed(Fr(1, 2), Fr(1), 24) * (1 - Fr(1, 2)) <= Fr(1, 4))
 ctrl("PLUG 30-31 is exact with the storage at the end of the step", refute([], pSum + pVo - pVi - pSe == pSum - pSe)[0])
 ctrl("a part-plug of exactly zero lets the run go on", M.plugBranch(M.plugCap(M.plugBack(Fr(1200), Fr(600), Fr(600), Fr(1200)), Fr(600))) == 2000)
+ctrl("SROUTE passes on the rated outflow with DT converted twice", refute([uD != 0], uO * uD / (60 * uD) == uO)[0])
+ctrl("the no-flood split never sends the basin more than arrived", refute([uQ > 0, uQm >= 0], (uQm / uQ) * uQ <= uQ)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

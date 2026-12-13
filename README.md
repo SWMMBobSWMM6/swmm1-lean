@@ -4,11 +4,11 @@ Theorems about EPA SWMM Version 1 (October 1971, report 11024 DOC 10/71, Volume 
 listing): the Runoff Block (stages 1 to 9, Fortran cards and the C translation in
 `swmm1-runoff-engine`) and the Transport Block (stage 10, the routing equation; stage 11, quality
 routing, load units, the clock and infiltration; stage 15, the element loop in TRANS), the Storage Block (stage 12, level-pool
-routing; stage 16, plug flow) and the Receiving Water Block (stage 13, the flow routine SWFLOW; stage 14, quality).
+routing; stage 16, plug flow; stage 17, the time step and the flow splits in TREAT) and the Receiving Water Block (stage 13, the flow routine SWFLOW; stage 14, quality).
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 12 December 2026: all sixteen files compile under Lean 4.24.0.** 189 theorems, no `sorry`,
+**Status, 13 December 2026: all seventeen files compile under Lean 4.24.0.** 200 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -33,12 +33,14 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Swqual.lean` | Stage 14. Receiving Water quality: loads from cards and tape, advection, decay and reaeration, the day mean, the restart tape |
 | `Swmm1/Trans.lean` | Stage 15. Transport element loop: surcharge, infiltration and barrels, the iteration counter, dry-weather deposition |
 | `Swmm1/Plugs.lean` | Stage 16. Storage plug flow: which storage PLUGS needs, the outflow as a sum of plugs, the zero part-plug |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 189 theorems, and its output |
+| `Swmm1/Treat.lean` | Stage 17. Storage: the time step inside SROUTE, the bypass and no-flood splits in TREAT, the clock |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 200 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
 | `checks/swflow_port.py`, `checks/receiving_check.py` | A Python port of the hydraulic core of SWFLOW (not the engine), and six checks of stage 13 against Table 6-4 of the 1971 User's Manual |
 | `checks/plugs_port.py`, `checks/plugs_check.py` | PLUGS in exact rational arithmetic (not the engine), and three checks of stage 16 |
+| `checks/storage_dt_check.py` | SROUTE, INTERP and the orifice table in exact rational arithmetic (not the engine), and four checks of stage 17 |
 | `checks/cards.py` | Fortran against C, card by card (614 cards) |
 | `checks/doloops.py` | Census of the 58 Runoff DO loops: one-trip against zero-trip |
 | `checks/allblocks.py` | The 65-unit archive: its Runoff cards against ours, and all 402 DO loops |
@@ -56,7 +58,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 189 statements without Lean (34 false controls
+It builds four engines from `engine/c`, checks all 200 statements without Lean (36 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.
@@ -83,7 +85,7 @@ in `evidence/` come from is a U.S. EPA report (11024 DOC 10/71).
 
 ## AI use
 
-Claude (Anthropic) did this work on 12 December 2026 under the direction of Robert E. Dickinson,
+Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson,
 who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine
 source, the listing and the book. Claude read the cards, wrote the Lean files, the Python
 mirror and the checks, built the probe and one-trip variants of the engine, ran every check and

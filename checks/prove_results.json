@@ -1,7 +1,7 @@
 {
- "theorems": 189,
- "checked": 189,
- "passed": 189,
+ "theorems": 200,
+ "checked": 200,
+ "passed": 200,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -37,6 +37,10 @@
   "Trans": {
    "evaluated": 3,
    "in_lean": 3
+  },
+  "Treat": {
+   "evaluated": 1,
+   "in_lean": 1
   },
   "Tributary": {
    "evaluated": 1,
@@ -78,7 +82,9 @@
   "ROUTE is called once per conduit per step": "refused, as it should be",
   "DWDAYS times one day's bed stays under the hourly rule's ceiling": "refused, as it should be",
   "PLUG 30-31 is exact with the storage at the end of the step": "refused, as it should be",
-  "a part-plug of exactly zero lets the run go on": "refused, as it should be"
+  "a part-plug of exactly zero lets the run go on": "refused, as it should be",
+  "SROUTE passes on the rated outflow with DT converted twice": "refused, as it should be",
+  "the no-flood split never sends the basin more than arrived": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1028,6 +1034,61 @@
    "kind": "z3",
    "ok": true,
    "detail": "all reals: unsat"
+  },
+  "sroute_single_dt_outflow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "sroute_double_dt_outflow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "sroute_double_dt_storage": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "sroute_double_dt_steady": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "treat_split_conserves": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ofact_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "noflood_split_conserves": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat; QQIF = 0 (Lean's x/0 = 0) by 50 exact cases"
+  },
+  "noflood_sends_qomax": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "noflood_negative_overflow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "noflood_load_scaled_up": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "treat_clock_right": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "fuel 0..29, every hour, KMIN in steps of 7 up to the bound"
   }
  }
 }
