@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 328 | checked: 328 | passed: 328
-by method: {'exact': 87, 'z3': 205, 'z3+exact': 29, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 67 of 67
+theorems in Lean files: 354 | checked: 354 | passed: 354
+by method: {'exact': 96, 'z3': 221, 'z3+exact': 30, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Filth': (1, 1), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 73 of 73
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -74,6 +74,15 @@ PASS X7 SLOP writes only its table and has no STOP; the eight cards that read JR
 PASS X8 the six block names go where they should; any other name stops the run on the two inserted cards MAIN 45T and 45A, without which it would start Runoff RUNOFF typed as the block name: as printed STOP 1000; without 45T and 45A the next card is 260 CALL RUNOFF
 PASS X9 Runoff, Transport and Receiving Water step the tape counters; Storage does not name them and reads unit 10, writes unit 11; no card tests a counter against 10 INCNT: RECE  8, RUNO  6, TRAN244; IOUTCT: RUNO  7, SWFL 89, TRAN245
 SLOP and Executive Block checks: all pass
+PASS Z1 the port gives what the compiled C gives, step by step 300 storms, 45,322 steps (8,063 of them backwash), largest relative difference 1.3e-05
+PASS Z2 HIGH 65 divides by 659.0 where six cards divide by 695.0; five cards carry 10.0 minutes; SBOD, SREFF1, OPRA and BIG are stored where the report says BCRM as printed over BCRM with 695.0: 1.0546 on every backwash step; nothing else changes
+PASS Z3 the six time steps TRCHEK accepts: the first backwash starts at the same time, the later history depends on DT backwashes in 6 h of design flow, DT = 10, 5, 2.5, 2, 1, 0.5 min: 3, 5, 7, 7, 8, 8; with DT on the five cards: 3, 3, 3, 3, 3, 3
+PASS Z4 before the first backwash the bed is credited with what the flow loses, to 0.007 percent; after a backwash it is credited at SREFF1, set once on the last backwash step bed over flow in the first run: 1.00007 in 300 storms; after a backwash SREFF1 was below SREFFH in 0 of 475 runs, lowest 1.00 of it
+PASS Z5 the BOD concentration of the backwash water is the same after a short run and a long one: SBOD counts backwash steps only runs of 7 and 9 steps before backwash: BCRM 113/225/338/450 and 113/225/338/450 mg/L, SCRM 1980/2321/2663/3004 and 3584/3926/4267/4608 mg/L; BOD in the backwash water 33% and 27% of the pounds removed, solids 95% and 126%
+PASS Z6 an inflow below the backwash rate during a backwash gives a negative effluent flow and negative loads, passed on to level 5 backwash rate 15.63 cfs = 15.6% of design; inflow 10 cfs: effluent -5.62 cfs, -8.43 lb of solids and -10.54 lb of BOD out, on 4 steps
+PASS Z7 TRLINK's summary of the level 4 removal: maximum 10**12, average near 10**12, minimum the lowest backwash value 36 steps, 11 of them backwash: BOD maximum 1e+12, average 6.94e+11, minimum 112.5 mg/L; F12.1 has 12 columns and 10**12 needs 15
+PASS Z8 the design cards give an even number of units, four or more, at OPRAMA at the design flow; a backwash lasts ten minutes a unit at every accepted DT; the first backwash starts at a lower head than the later ones backwash steps at DT = 10 ... 0.5: 4, 8, 16, 20, 40, 80; bed at the first and second trigger 2.05 and 4.06 lb/sq ft (SQM = 4)
+high-rate filter checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -84,6 +93,8 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (29 jobs).
-Lean: build passed; 328 theorems, axioms listed in checks/axioms.txt
+✔ [28/30] Built Swmm1.Highrf (2.9s)
+✔ [29/30] Built Swmm1 (223ms)
+Build completed successfully (30 jobs).
+Lean: build passed; 354 theorems, axioms listed in checks/axioms.txt
 All checks passed.

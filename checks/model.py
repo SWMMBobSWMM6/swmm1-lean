@@ -321,3 +321,27 @@ def slopGood(up, l):
 def slopLeft(cands, done): return len([c for c in cands if c not in done])
 EXEC_STEP = dict(runoff=1, transport=1, receiving=1, storage=0, graph=0)
 def tapeCount(blocks): return sum(EXEC_STEP[b] for b in blocks)
+
+# ---- stage 26: the high-rate filter (Highrf.lean)
+def hrfUnits(big, k): return (k if k % 2 == 0 else k + 1) if big else 4
+def hrfUarea(qdes, n, opm): return rdiv(rdiv(qdes * 449, n), opm)
+def hrfOpra(qqin, n, ua): return rdiv(449 * qqin, n * ua)
+def hrfHead(pw, opra, opm, s, sqm, hm): return pw(rdiv(opra, opm)) * Fr(2, 5) * hm + rdiv(opra, opm) * rdiv(s, sqm) * Fr(3, 5) * hm
+def hrfH1(hm, n): return rdiv(hm * Fr(9, 10) * (n - 1), n)
+def hrfFactor(s, sqm): return Fr(1) if rdiv(s * 20, sqm) > 1 else rdiv(s * 20, sqm)
+def hrfEff(e, f): return Fr(1, 2) * e * (1 + f)
+def hrfEff2(e, n): return rdiv((Fr(1, 2) + n - 1) * e, n)
+def hrfDs(c, eff, opra, k, mins): return c * eff * rdiv(opra, k) * Fr(835, 100) * (mins / Fr(1440))
+def hrfFlowLoss(qqin, c, eff, dt): return qqin * c * Fr(646, 1000) * Fr(835, 100) * dt / 1440 - qqin * (c * (1 - eff)) * Fr(646, 1000) * Fr(835, 100) * dt / 1440
+def hrfSbod(dbod, steps): return sum((dbod if b else Fr(0) for b in steps), Fr(0))
+def hrfQqrm(ua): return ua * 15 / Fr(449)
+def hrfCrm(ua, s, qqrm): return rdiv(ua * s * 1440, 10 * qqrm * Fr(646, 1000) * Fr(835, 100))
+def hrfLoop(ndtbw, fuel, k):
+    if fuel == 0: return 0
+    return 1 if k + 1 >= ndtbw else 1 + hrfLoop(ndtbw, fuel - 1, k + 1)
+def trMax(mx, x): return x if x > mx else mx
+def trMin(mn, x): return x if x < mn else mn
+def trMaxRun(mx, xs):
+    for x in xs: mx = trMax(mx, x)
+    return mx
+def trSum(xs): return sum(xs, Fr(0))

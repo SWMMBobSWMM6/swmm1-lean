@@ -870,6 +870,48 @@ reg("storage_does_not_count", "exact", all(M.tapeCount(a + ["storage"] + b) == M
 EX["Slop"] = [M.slopRun({3: [2], 2: [1]}, [1, 2, 3], 3, []) == [3, 2, 1], M.slopRun({3: [2], 2: [3]}, [1, 2, 3], 3, []) == [1],
               M.slopRun({3: [2], 2: [7]}, [1, 2, 3], 3, []) == [1], M.tapeCount(["runoff", "transport", "storage", "receiving"]) == 3]
 
+# ---------------------------------------------------------------- Highrf
+hfQ, hfN, hfO, hfU, hfHm, hfS, hfSqm, hfE, hfF, hfC, hfOp, hfK, hfDt, hfQi, hfMn, hfBig, hfQr, hfQo, hfX = RV("hfq hfn hfo hfu hfhm hfs hfsqm hfe hff hfc hfop hfk hfdt hfqi hfmn hfbig hfqr hfqo hfx")
+hfpw = z3.Function("hfpw", z3.RealSort(), z3.RealSort())
+zUa = lambda q, n, o: q * 449 / n / o; zOpra = lambda q, n, u: 449 * q / (n * u)
+zDs = lambda c, e, op, k, m: c * e * (op / k) * z3.Q(835, 100) * ((z3.RealVal(m) if isinstance(m, int) else m) / 1440)
+zQqrm = lambda u: u * 15 / 449
+reg("hrf_units_even", "exact", all(M.hrfUnits(b, k) % 2 == 0 for b in (True, False) for k in range(400)), "both branches, K = 0..399")
+reg("hrf_units_ge_four", "exact", all(M.hrfUnits(b, k) >= 4 for b in (True, False) for k in range(400) if (not b) or k >= 5), "both branches, K = 0..399")
+Z("hrf_unit_flow", [hfQ < 62 * hfK, hfK <= hfN], hfQ < 62 * hfN)
+Z("design_rate_is_max", [hfQ != 0, hfN != 0, hfO != 0], zOpra(hfQ, hfN, zUa(hfQ, hfN, hfO)) == hfO)
+Z("head_at_design", [hfpw(1) == 1, hfO != 0, hfSqm != 0], hfpw(hfO / hfO) * z3.Q(2, 5) * hfHm + (hfO / hfO) * (hfSqm / hfSqm) * z3.Q(3, 5) * hfHm == hfHm, "all reals, any function pw with pw(1) = 1")
+Z("first_trigger_below_hm", [hfHm > 0, hfN >= 1], hfHm * z3.Q(9, 10) * (hfN - 1) / hfN < hfHm)
+zFac = If(hfS * 20 / hfSqm > 1, 1, hfS * 20 / hfSqm)
+Z("factor_range", [hfS >= 0, hfSqm > 0], And(zFac >= 0, zFac <= 1))
+Z("eff_range", [hfE >= 0, hfF >= 0, hfF <= 1], And(hfE / 2 <= z3.Q(1, 2) * hfE * (1 + hfF), z3.Q(1, 2) * hfE * (1 + hfF) <= hfE))
+Z("eff2_is_mean", [hfN != 0], (z3.Q(1, 2) + hfN - 1) * hfE / hfN * hfN == (hfN - 1) * hfE + hfE / 2)
+zLoss = hfQi * hfC * z3.Q(646, 1000) * z3.Q(835, 100) * hfDt / 1440 - hfQi * (hfC * (1 - hfE)) * z3.Q(646, 1000) * z3.Q(835, 100) * hfDt / 1440
+Z("bed_matches_flow", [hfN != 0, hfU != 0], zDs(hfC, hfE, zOpra(hfQi, hfN, hfU), 695, hfDt) * (hfN * hfU) * (695 * 646) == zLoss * (449 * 1000))
+Z("dbod_659", [], zDs(hfC, hfE, hfOp, 659, hfDt) * 659 == zDs(hfC, hfE, hfOp, 695, hfDt) * 695)
+Z("dbod_659_high", [zDs(hfC, hfE, hfOp, 695, hfDt) >= 0], zDs(hfC, hfE, hfOp, 695, hfDt) * 1054 <= zDs(hfC, hfE, hfOp, 659, hfDt) * 1000)
+hf_ten, _ = refute([], hfC * hfE * hfX * z3.Q(835, 100) * (z3.RealVal(10) / 1440) * hfDt == hfC * hfE * hfX * z3.Q(835, 100) * (hfDt / 1440) * 10)       # hfX stands for OPRA/k
+reg("ten_minute_ratio", "z3+exact", hf_ten and all(M.hrfDs(c, e, o, k, Fr(10)) * d == M.hrfDs(c, e, o, k, d) * 10 for c, e, o, d in ((rfr(0, 9), rfr(0, 1), rfr(0, 30), rfr(0, 10)) for _ in range(50)) for k in (Fr(0), Fr(695), Fr(659))),
+    "all reals by z3 with OPRA/k as one unknown; k = 0, 695 and 659 on 50 random cases exactly")
+hfLists = [[random.random() < 0.5 for _ in range(random.randint(0, 12))] for _ in range(300)]
+reg("sbod_ignores_run", "exact", all(M.hrfSbod(d, [False] * m + l) == M.hrfSbod(d, l) for l in hfLists for m in (0, 1, 7) for d in (Fr(3), rfr(0, 5))), "300 random lists of steps, runs of 0, 1 and 7 steps before them")
+reg("sbod_backwash_step", "exact", all(M.hrfSbod(d, [True] + l) == d + M.hrfSbod(d, l) for l in hfLists for d in (Fr(3), rfr(0, 5))), "300 random lists of steps")
+Z("backwash_mass_is_bed", [hfQr != 0], hfU * hfS * 1440 / (10 * hfQr * z3.Q(646, 1000) * z3.Q(835, 100)) * hfQr * z3.Q(646, 1000) * z3.Q(835, 100) * 10 / 1440 == hfU * hfS)
+Z("backwash_flow_at_design", [hfN != 0, hfO != 0], zQqrm(zUa(hfQ, hfN, hfO)) == 15 * hfQ / (hfN * hfO))
+Z("effluent_negative_iff", [], (hfQi - zQqrm(hfU) < 0) == (hfQi < zQqrm(hfU)))
+Z("effluent_load_negative", [hfQo < 0, hfC > 0, hfK > 0], hfQo * hfC * hfK < 0)
+Z("hrf_water_consistent", [], hfQi * hfDt * 60 - zQqrm(hfU) * hfDt * 60 == (hfQi - zQqrm(hfU)) * hfDt * 60)
+reg("backwash_loop_count", "exact", all(M.hrfLoop(nd, f, k) == nd - k for nd in range(0, 90) for k in range(0, nd) for f in (nd - k, nd - k + 1, nd + 5)), "NDTBW = 0..89, every KDTBW below it, three amounts of fuel")
+reg("backwash_steps_total", "exact", all(1 + M.hrfLoop(nd, f, 0) == nd + 1 for nd in range(1, 200) for f in (nd, nd + 1, 2 * nd)), "NDTBW = 1..199")
+Z("big_leaves_minimum", [hfMn <= hfBig], If(hfBig < hfMn, hfBig, hfMn) == hfMn)
+hfB = Fr(10) ** 12
+hfRuns = [[random.choice((hfB, rfr(0, 5000), rfr(0, 5000))) for _ in range(random.randint(0, 20))] for _ in range(400)]
+reg("big_stays_maximum", "exact", all(M.trMaxRun(hfB, xs) == hfB for xs in hfRuns), "400 random runs of 0 to 20 steps")
+reg("big_is_the_maximum", "exact", all(M.trMaxRun(mx, xs) == hfB for xs in hfRuns if hfB in xs for mx in (Fr(0), rfr(0, 9000), hfB)), "400 random runs, three starting values")
+reg("big_in_sum", "exact", all(hfB <= M.trSum(xs) for xs in hfRuns if hfB in xs), "400 random runs")
+EX["Highrf"] = [all(M.hrfH1(hm, Fr(4)) == Fr(27, 40) * hm for hm in (Fr(15), Fr(-2), Fr(7, 3))), 1 + M.hrfLoop(3, 10, 0) == 4, 1 + M.hrfLoop(79, 100, 0) == 80,
+                M.hrfDs(Fr(100), Fr(1, 2), Fr(24), Fr(695), Fr(10)) == 20 * M.hrfDs(Fr(100), Fr(1, 2), Fr(24), Fr(695), Fr(1, 2)), M.hrfSbod(Fr(3), [False] * 9 + [True, True]) == M.hrfSbod(Fr(3), [True, True])]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -941,6 +983,12 @@ ctrl("a pass always finds an element while one is left", all(any(M.slopElig(up, 
 ctrl("the order of computation is the order of the cards", all(M.slopRun(up, c, len(c), [])[::-1] == c for up, c in slAll if sl_rank(up, c) is not None))
 ctrl("a mistyped upstream number stops only the element that names it", all(j in M.slopRun(up, c, len(c), []) for up, c in slAll for i in c if any(u not in c for u in up[i]) and all(all(u in c for u in up[j]) for j in c if j != i) and sl_rank({k: [u for u in v if u in c] for k, v in up.items()}, c) is not None for j in c if j != i))
 ctrl("Storage steps the tape counters as the other blocks do", all(M.tapeCount(a + ["storage"] + b) == M.tapeCount(a + b) + 1 for a in slLists[:6] for b in slLists[:6]))
+ctrl("HIGH 65 credits what the six other cards credit", refute([], zDs(hfC, hfE, hfOp, 659, hfDt) == zDs(hfC, hfE, hfOp, 695, hfDt))[0])
+ctrl("a card with 10.0 minutes credits what the card with DT credits", refute([], zDs(hfC, hfE, hfOp, 695, 10) == zDs(hfC, hfE, hfOp, 695, hfDt))[0])
+ctrl("the first backwash waits for HM", refute([hfHm > 0, hfN >= 1], hfHm * z3.Q(9, 10) * (hfN - 1) / hfN >= hfHm)[0])
+ctrl("the effluent of a backwash step is never negative", refute([hfQi >= 0, hfU >= 0], hfQi - zQqrm(hfU) >= 0)[0])
+ctrl("a longer filter run leaves more BOD for the backwash water", all(M.hrfSbod(Fr(3), [False] * 7 + l) > M.hrfSbod(Fr(3), l) for l in hfLists))
+ctrl("BIG leaves the maximum alone", all(M.trMaxRun(Fr(0), xs) < hfB for xs in hfRuns if hfB in xs))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

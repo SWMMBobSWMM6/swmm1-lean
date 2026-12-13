@@ -1,0 +1,288 @@
+{
+ "Z1 the port gives what the compiled C gives, step by step": {
+  "ok": true,
+  "storms": 300,
+  "steps": 45322,
+  "backwash_steps": 8063,
+  "largest_relative_difference": 1.2948366356777403e-05,
+  "note": "300 storms, 45,322 steps (8,063 of them backwash), largest relative difference 1.3e-05"
+ },
+ "Z2 HIGH 65 divides by 659.0 where six cards divide by 695.0; five cards carry 10.0 minutes; SBOD, SREFF1, OPRA and BIG are stored where the report says": {
+  "ok": true,
+  "c659": [
+   "HIGH 65"
+  ],
+  "c695": [
+   "HIGH 41",
+   "HIGH 58",
+   "HIGH 76",
+   "HIGH 81",
+   "HIGH 92",
+   "HIGH105"
+  ],
+  "ten_minutes": [
+   "HIGH 65",
+   "HIGH 76",
+   "HIGH 81",
+   "HIGH 92",
+   "HIGH105"
+  ],
+  "dt_cards": [
+   "HIGH 41",
+   "HIGH 58"
+  ],
+  "sbod": [
+   "HIGH 26",
+   "HIGH 66",
+   "HIGH114"
+  ],
+  "sreff1": [
+   "HIGH 80"
+  ],
+  "opra": [
+   "HIGH 40",
+   "HIGH 57",
+   "HIGH104"
+  ],
+  "big": [
+   "HIGH 50",
+   "HIGH 51",
+   "HIGH 94",
+   "HIGH 95",
+   "HIGH108",
+   "HIGH109"
+  ],
+  "bcrm_ratio": 1.054628224582701,
+  "note": "BCRM as printed over BCRM with 695.0: 1.0546 on every backwash step; nothing else changes"
+ },
+ "Z3 the six time steps TRCHEK accepts: the first backwash starts at the same time, the later history depends on DT": {
+  "ok": true,
+  "table": [
+   {
+    "dt": 10.0,
+    "first_start_min": 70.0,
+    "second_start_min": 200.0,
+    "backwashes": 3,
+    "backwash_water_cuft": 103125.0,
+    "scrm_first": 1979.988037109375,
+    "scrm_last_of_first": 3004.056884765625,
+    "repaired": {
+     "first_start_min": 70.0,
+     "second_start_min": 200.0,
+     "backwashes": 3,
+     "scrm_last_of_first": 3004.056810324358
+    }
+   },
+   {
+    "dt": 5.0,
+    "first_start_min": 65.0,
+    "second_start_min": 125.0,
+    "backwashes": 5,
+    "backwash_water_cuft": 187500.0,
+    "scrm_first": 1729.93896484375,
+    "scrm_last_of_first": 4119.4326171875,
+    "repaired": {
+     "first_start_min": 65.0,
+     "second_start_min": 190.0,
+     "backwashes": 3,
+     "scrm_last_of_first": 2924.685383322761
+    }
+   },
+   {
+    "dt": 2.5,
+    "first_start_min": 62.5,
+    "second_start_min": 107.5,
+    "backwashes": 7,
+    "backwash_water_cuft": 250781.25,
+    "scrm_first": 1601.275146484375,
+    "scrm_last_of_first": 6721.6171875,
+    "repaired": {
+     "first_start_min": 62.5,
+     "second_start_min": 182.5,
+     "backwashes": 3,
+     "scrm_last_of_first": 2881.361082492299
+    }
+   },
+   {
+    "dt": 2.0,
+    "first_start_min": 62.0,
+    "second_start_min": 106.0,
+    "backwashes": 7,
+    "backwash_water_cuft": 256875.0,
+    "scrm_first": 1575.693603515625,
+    "scrm_last_of_first": 8061.4609375,
+    "repaired": {
+     "first_start_min": 62.0,
+     "second_start_min": 180.0,
+     "backwashes": 3,
+     "scrm_last_of_first": 2872.846735164626
+    }
+   },
+   {
+    "dt": 1.0,
+    "first_start_min": 60.0,
+    "second_start_min": 102.0,
+    "backwashes": 8,
+    "backwash_water_cuft": 268125.0,
+    "scrm_first": 1499.737548828125,
+    "scrm_last_of_first": 14812.6240234375,
+    "repaired": {
+     "first_start_min": 60.0,
+     "second_start_min": 176.0,
+     "backwashes": 3,
+     "scrm_last_of_first": 2831.0272359850205
+    }
+   },
+   {
+    "dt": 0.5,
+    "first_start_min": 60.0,
+    "second_start_min": 101.0,
+    "backwashes": 8,
+    "backwash_water_cuft": 274687.5,
+    "scrm_first": 1486.97021484375,
+    "scrm_last_of_first": 28454.078125,
+    "repaired": {
+     "first_start_min": 60.0,
+     "second_start_min": 175.0,
+     "backwashes": 3,
+     "scrm_last_of_first": 2835.3256806704453
+    }
+   }
+  ],
+  "note": "backwashes in 6 h of design flow, DT = 10, 5, 2.5, 2, 1, 0.5 min: 3, 5, 7, 7, 8, 8; with DT on the five cards: 3, 3, 3, 3, 3, 3"
+ },
+ "Z4 before the first backwash the bed is credited with what the flow loses, to 0.007 percent; after a backwash it is credited at SREFF1, set once on the last backwash step": {
+  "ok": true,
+  "first_run_ratio": 1.0000668196093279,
+  "runs_after_backwash": 475,
+  "with_sreff1_below_sreffh": 0,
+  "lowest_share": 1.0,
+  "note": "bed over flow in the first run: 1.00007 in 300 storms; after a backwash SREFF1 was below SREFFH in 0 of 475 runs, lowest 1.00 of it"
+ },
+ "Z5 the BOD concentration of the backwash water is the same after a short run and a long one: SBOD counts backwash steps only": {
+  "ok": true,
+  "first": {
+   "run_steps": 7,
+   "bcrm": [
+    112.50118255615234,
+    225.0023651123047,
+    337.5035705566406,
+    450.0047302246094
+   ],
+   "scrm": [
+    1979.988037109375,
+    2321.34423828125,
+    2662.70068359375,
+    3004.056884765625
+   ],
+   "bod_removed_lb": 2005.7577056884766,
+   "bod_in_backwash_lb": 658.4664075219797,
+   "ss_removed_lb": 6137.481872558594,
+   "ss_in_backwash_lb": 5834.296161693997
+  },
+  "second": {
+   "run_steps": 9,
+   "bcrm": [
+    112.50118255615234,
+    225.0023651123047,
+    337.5035705566406,
+    450.0047302246094
+   ],
+   "scrm": [
+    3584.23974609375,
+    3925.595947265625,
+    4266.9521484375,
+    4608.30859375
+   ],
+   "bod_removed_lb": 2469.223388671875,
+   "bod_in_backwash_lb": 658.4664075219797,
+   "ss_removed_lb": 7620.572204589844,
+   "ss_in_backwash_lb": 9590.15285188622
+  },
+  "note": "runs of 7 and 9 steps before backwash: BCRM 113/225/338/450 and 113/225/338/450 mg/L, SCRM 1980/2321/2663/3004 and 3584/3926/4267/4608 mg/L; BOD in the backwash water 33% and 27% of the pounds removed, solids 95% and 126%"
+ },
+ "Z6 an inflow below the backwash rate during a backwash gives a negative effluent flow and negative loads, passed on to level 5": {
+  "ok": true,
+  "backwash_cfs": 15.6250003398394,
+  "share_of_design": 0.15625000339839398,
+  "effluent_cfs": -5.625,
+  "ssou_lb": -8.4282808303833,
+  "bdou_lb": -10.53535270690918,
+  "steps": 4,
+  "note": "backwash rate 15.63 cfs = 15.6% of design; inflow 10 cfs: effluent -5.62 cfs, -8.43 lb of solids and -10.54 lb of BOD out, on 4 steps"
+ },
+ "Z7 TRLINK's summary of the level 4 removal: maximum 10**12, average near 10**12, minimum the lowest backwash value": {
+  "ok": true,
+  "steps": 36,
+  "backwash_steps": 11,
+  "bod": {
+   "maximum": 999999995904.0,
+   "average": 694444330552.8889,
+   "minimum": 112.50118255615234
+  },
+  "ss": {
+   "maximum": 999999995904.0,
+   "average": 694444330552.8889,
+   "minimum": 1979.988037109375
+  },
+  "no_backwash": {
+   "maximum": 999999995904.0,
+   "average": 999999784732.4445,
+   "minimum": 999999995904.0
+  },
+  "columns_needed": 15,
+  "note": "36 steps, 11 of them backwash: BOD maximum 1e+12, average 6.94e+11, minimum 112.5 mg/L; F12.1 has 12 columns and 10**12 needs 15"
+ },
+ "Z8 the design cards give an even number of units, four or more, at OPRAMA at the design flow; a backwash lasts ten minutes a unit at every accepted DT; the first backwash starts at a lower head than the later ones": {
+  "ok": true,
+  "units_seen": [
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18,
+   20,
+   22,
+   24,
+   26,
+   28,
+   30,
+   32,
+   34
+  ],
+  "accepted_dt": [
+   0.5,
+   1.0,
+   2.0,
+   2.5,
+   5.0,
+   10.0
+  ],
+  "backwash_steps": {
+   "10.0": [
+    4
+   ],
+   "5.0": [
+    8
+   ],
+   "2.5": [
+    16
+   ],
+   "2.0": [
+    20
+   ],
+   "1.0": [
+    40
+   ],
+   "0.5": [
+    80
+   ]
+  },
+  "solids_at_first_trigger": 2.050609281812833,
+  "solids_at_second_trigger": 4.058193417451023,
+  "note": "backwash steps at DT = 10 ... 0.5: 4, 8, 16, 20, 40, 80; bed at the first and second trigger 2.05 and 4.06 lb/sq ft (SQM = 4)"
+ }
+}

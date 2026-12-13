@@ -1,7 +1,7 @@
 {
- "theorems": 328,
- "checked": 328,
- "passed": 328,
+ "theorems": 354,
+ "checked": 354,
+ "passed": 354,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -9,6 +9,10 @@
   "Filth": {
    "evaluated": 1,
    "in_lean": 1
+  },
+  "Highrf": {
+   "evaluated": 5,
+   "in_lean": 5
   },
   "Levels": {
    "evaluated": 2,
@@ -139,7 +143,13 @@
   "a pass always finds an element while one is left": "refused, as it should be",
   "the order of computation is the order of the cards": "refused, as it should be",
   "a mistyped upstream number stops only the element that names it": "refused, as it should be",
-  "Storage steps the tape counters as the other blocks do": "refused, as it should be"
+  "Storage steps the tape counters as the other blocks do": "refused, as it should be",
+  "HIGH 65 credits what the six other cards credit": "refused, as it should be",
+  "a card with 10.0 minutes credits what the card with DT credits": "refused, as it should be",
+  "the first backwash waits for HM": "refused, as it should be",
+  "the effluent of a backwash step is never negative": "refused, as it should be",
+  "a longer filter run leaves more BOD for the backwash water": "refused, as it should be",
+  "BIG leaves the maximum alone": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1784,6 +1794,136 @@
    "kind": "exact",
    "ok": true,
    "detail": "every pair of runs of up to five blocks in all"
+  },
+  "hrf_units_even": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "both branches, K = 0..399"
+  },
+  "hrf_units_ge_four": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "both branches, K = 0..399"
+  },
+  "hrf_unit_flow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "design_rate_is_max": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "head_at_design": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, any function pw with pw(1) = 1: unsat"
+  },
+  "first_trigger_below_hm": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "factor_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "eff_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "eff2_is_mean": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "bed_matches_flow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dbod_659": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "dbod_659_high": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ten_minute_ratio": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals by z3 with OPRA/k as one unknown; k = 0, 695 and 659 on 50 random cases exactly"
+  },
+  "sbod_ignores_run": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random lists of steps, runs of 0, 1 and 7 steps before them"
+  },
+  "sbod_backwash_step": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random lists of steps"
+  },
+  "backwash_mass_is_bed": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "backwash_flow_at_design": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "effluent_negative_iff": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "effluent_load_negative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "hrf_water_consistent": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "backwash_loop_count": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "NDTBW = 0..89, every KDTBW below it, three amounts of fuel"
+  },
+  "backwash_steps_total": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "NDTBW = 1..199"
+  },
+  "big_leaves_minimum": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "big_stays_maximum": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random runs of 0 to 20 steps"
+  },
+  "big_is_the_maximum": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random runs, three starting values"
+  },
+  "big_in_sum": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random runs"
   }
  }
 }

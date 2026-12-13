@@ -24,3 +24,4 @@ import Swmm1.Tabular
 import Swmm1.Qfull
 import Swmm1.Functional
 import Swmm1.Slop
+import Swmm1.Highrf
