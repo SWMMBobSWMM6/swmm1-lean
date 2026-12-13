@@ -700,6 +700,52 @@ ok_ts = all((lambda z_, l_, f_, n_, qp_, dt_, f2_: (z_ == l_ or M.fonStart(z_, M
 R["pump_cycle_gap"]["ok"] &= ok_ts; R["pump_cycle_gap"]["detail"] += "; also 200 random cycles in exact rationals through checks/model.py"
 EX["TStorage"] = [M.fonStart(Fr(11, 2), Fr(3), Fr(5)) == 5, M.fonStop(Fr(1), Fr(3), Fr(2)) == 2]
 
+# ---------------------------------------------------------------- Tabular
+import shape_tables as ST
+TBL = ST.tables(); tbQ = {k: TBL["QNORM"][k] for k in (1, 3, 4, 5, 6, 7, 8, 9)}; tbD = {k: TBL["DNORM"][k] for k in (1, 3, 4, 5, 6, 7, 8, 9)}
+tbQ0, tbQ1, tbA0, tbDa, tbC1, tbC2, tbS, tbEps, tbPsv = RV("tbq0 tbq1 tba0 tbda tbc1 tbc2 tbs tbeps tbps")
+zAl = lambda s_: (-tbQ0 - tbC2 + s_ * tbA0) / (s_ + tbC1)
+Z("tab_cross_on_line", [tbS + tbC1 != 0], (tbQ0 + tbS * (zAl(tbS) - tbA0)) + tbC1 * zAl(tbS) + tbC2 == 0)
+zSl = (tbQ1 - tbQ0) / tbDa; zPsAt = lambda al_: tbQ0 + (al_ - tbA0) / tbDa * (tbQ1 - tbQ0)
+ok_da0 = all((lambda q0, q1, a0, c1, c2: c1 == 0 or M.tabPs(q0, q1, a0, Fr(0), M.tabAlpha(q0, a0, M.segSlope(q0, q1, Fr(0)), c1, c2)) + c1 * M.tabAlpha(q0, a0, M.segSlope(q0, q1, Fr(0)), c1, c2) + c2 == 0)(rfr(0, 2), rfr(0, 2), rfr(0, 1), rfr(-3, 3), rfr(-3, 3)) for _ in range(200))
+st_same, _ = refute([tbDa != 0, zSl + tbC1 != 0], zPsAt(zAl(zSl)) + tbC1 * zAl(zSl) + tbC2 == 0)
+reg("tab_same_segment_exact", "z3+exact", st_same and ok_da0, "all reals with DALPHA nonzero by z3; DALPHA = 0 (Lean's x/0 = 0) on 200 random cases exactly")
+ok_box = True
+for _ in range(200):
+    wd, wt, dx, af, qf, a1n, q1n = Fr(55, 100), Fr(55, 100), rfr(0.1, 20), rfr(1, 30), rfr(1, 90), rfr(0, 30), rfr(0, 90); o_ = tuple(rfr(0, 30) for _ in range(4))
+    q0, q1, a0, da = rfr(0, 1), rfr(0, 1.1), rfr(0, 1), Fr(1, 50)
+    c1, c2 = M.routC1(wd, wt, dx, af, qf), M.routC2(wd, wt, dx, qf, o_, a1n, q1n)
+    if M.segSlope(q0, q1, da) + c1 == 0: continue
+    al = M.tabAlpha(q0, a0, M.segSlope(q0, q1, da), c1, c2)
+    ok_box &= M.box(wd, wt, dx, o_, M.routCommit(af, qf, a1n, q1n, al, M.tabPs(q0, q1, a0, da, al))) == 0
+reg("tab_box_exact", "z3+exact", st_same and R["rout_box_exact"]["ok"] and ok_box, "from tab_same_segment_exact and rout_box_exact (both z3); 200 random conduits exactly")
+tbR = tbPsv + zc1 * alpha_ + zc2
+Z("tab_box_within_epsil", [qfull_ > 0, wd_ > 0, -tbEps <= tbR, tbR <= tbEps], And(-(qfull_ * wd_ * tbEps) <= zbox(O, (a1n_, alpha_ * afull_, q1n_, tbPsv * qfull_)), zbox(O, (a1n_, alpha_ * afull_, q1n_, tbPsv * qfull_)) <= qfull_ * wd_ * tbEps))
+st_par, _ = refute([tbDa != 0, zSl + tbC1 == 0, tbC2 + tbQ0 - zSl * tbA0 == 0], zPsAt(tbA0 + tbDa / 2) + tbC1 * (tbA0 + tbDa / 2) + tbC2 == 0)
+ok_par0 = all((lambda q0, q1, a0: M.tabPs(q0, q1, a0, Fr(0), a0) + 0 * a0 + (-q0) == 0)(rfr(0, 2), rfr(0, 2), rfr(0, 1)) for _ in range(50))
+reg("tab_parallel_midpoint", "z3+exact", st_par and ok_par0, "all reals with DALPHA nonzero by z3; DALPHA = 0 exactly")
+reg("search_order_rising", "exact", all(M.tabVisit(1, 1, m, 60) == M.upFromOne(m) for m in range(52)), "MMM = 0..51")
+reg("search_order_falling", "exact", all(M.tabVisit(1, -1, m, 60) == M.upFromOne(m) for m in range(52)), "MMM = 0..51")
+reg("flow_tables_fall_only_near_full", "exact", [M.falls(tbQ[k]) for k in (1, 3, 4, 5, 6, 7, 8, 9)] == [[49, 50], [49, 50], [49, 50], [49, 50], [50], [50], [49, 50], [49, 50]], "the eight tables as parsed from BLKDATA.f")
+reg("depth_tables_fall", "exact", [M.falls(tbD[k]) for k in (1, 3, 4, 5, 6, 7, 8, 9)] == [[5], [2], [], [2, 3], [3, 4], [3, 4, 5], [], []], "the eight tables as parsed from BLKDATA.f")
+tbX48, tbX50 = M.circCross(tbQ[1], 48, Fr(1, 5), Fr(-5, 4)), M.circCross(tbQ[1], 50, Fr(1, 5), Fr(-5, 4))
+reg("circular_two_crossings", "exact", Fr(47, 50) <= tbX48 <= Fr(48, 50) and Fr(49, 50) <= tbX50 <= 1, "exact arithmetic on the printed table: ALPHA = %.6f and %.6f" % (float(tbX48), float(tbX50)))
+zFa = tbA0 + (tbPsv - tbQ0) / (tbQ1 - tbQ0) * tbDa
+Z("finda_inverts", [tbQ0 < tbQ1, tbDa != 0], tbQ0 + (zFa - tbA0) / tbDa * (tbQ1 - tbQ0) == tbPsv)
+Z("finda_in_segment", [tbQ0 < tbPsv, tbPsv <= tbQ1, tbDa > 0], And(tbA0 < zFa, zFa <= tbA0 + tbDa))
+ok_fn = all((lambda q, ps: M.findaLoop(ps + max(q + [Fr(0)]) + Fr(1, 1000), q, 1) is None and M.findaArea(ps + max(q + [Fr(0)]) + Fr(1, 1000), q, lambda i: Fr(i), Fr(7, 9), Fr(3)) == Fr(7, 9) * 3)([rfr(0, 2) for _ in range(random.randint(0, 52))], rfr(0, 1)) for _ in range(300))
+reg("finda_none_above", "exact", ok_fn, "300 random tables of 0 to 52 entries")
+reg("finda_stale_above_table", "exact", ok_fn, "300 random tables of 0 to 52 entries")
+tbQq, tbP4, tbQo, tbQn = RV("tbq tbp4 tbqold tbqnew")
+Z("finda_ratio_above_p4", [tbP4 > 0, tbQq <= tbP4 * tbQo, tbP4 * tbQn < tbQq, tbQn > 0], And(tbQn < tbQo, tbP4 < tbQq / tbQn))
+tbSl, tbP2, tbD1, tbD2, tbDv = RV("tbslope tbp2 tbd1 tbd2 tbdv"); zW = tbSl + tbP2 * (tbD1 - tbD2) + tbDv; zWs = If(zW < tbSl, tbSl, zW)
+Z("wslope_ge_slope", [], tbSl <= zWs)
+Z("wslope_flat_when_deeper_downstream", [tbP2 >= 0, tbD1 <= tbD2, tbDv <= 0], zWs == tbSl)
+reg("wslope_printed_circular", "exact", M.wslopeCard(Fr(1, 1000), Fr(1, 100), tbD[1][4], tbD[1][5], Fr(0)) == Fr(36301, 10000000), "exact arithmetic on the printed table")
+tbFinda = tbQ[1][1:] + [Fr(0)]
+EX["Tabular"] = [M.tabVisit(30, -1, 51, 60)[:4] == [30, 29, 28, 27], M.findaLoop(Fr(27, 25), tbFinda, 1) == 48, M.findaLoop(Fr(11, 10), tbFinda, 1) is None,
+                 (tbD[1][2], tbD[1][3], tbD[1][4], tbD[1][5]) == (Fr(8574, 100000), Fr(24194, 100000), Fr(41581, 100000), Fr(1528, 10000))]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -752,6 +798,11 @@ ctrl("FON on a pump start is never above 1", refute([tsDs < tsZ, tsZ != tsL], zF
 ctrl("the start level on the data card decides when the pump starts", refute([0 < tsF, tsL < tsZ, tsDs > tsZ], zNd >= tsDs)[0])
 ctrl("a pump cycle passes on what the basin gave up", refute([tsQ * tsDt != 0, tsF >= 0, tsF <= 1, tsF2 >= 0, tsF2 <= 1, tsN >= 0], zCd == zCb)[0])
 ctrl("the pollutant released on the step the pump stops is passed on", all(M.passedOn(Fr(b), Fr(0), Fr(300)) == b for b in (1, 50, 900)))
+ctrl("with IOLD = 1 a falling upstream area starts the search from the top of the table", M.tabVisit(1, -1, 51, 60)[:1] == [50])
+ctrl("a line crosses the printed circular flow table at most once", sum(1 for i in range(1, 51) if Fr(i - 1, 50) <= M.circCross(tbQ[1], i, Fr(1, 5), Fr(-5, 4)) <= Fr(i, 50)) <= 1)
+ctrl("FINDA finds an area for every flow ratio", M.findaLoop(Fr(11, 10), tbFinda, 1) is not None)
+ctrl("the printed circular depth table never falls", M.falls(tbD[1]) == [])
+ctrl("a pipe shallower upstream than downstream keeps its own slope whatever the depth values", refute([tbP2 >= 0, tbDv <= 0], zWs == tbSl)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.14, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.15, 13 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Twenty-one stages are done: 263 theorems in twenty-one Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Twenty-two stages are done: 281 theorems in twenty-two Lean files, with the printed shape tables in a twenty-third. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 176 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 48 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 183 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 53 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -15,6 +15,8 @@ The largest finding so far is number 24, in the Receiving Water Block. On the st
 Two more findings change results on ordinary decks. Finding 40: the Storage Block converts its time step from minutes to seconds twice on the way into SROUTE, so a basin with a gravity outlet stores 60 times the volume its flows give and passes on one sixtieth of its rated outflow. In a ported run a 200,000 cu ft basin ran off the top of its table at step 4 after 2100 cu ft had entered. The pumped outlet, which the Volume II example uses, does not go through SROUTE. Finding 38: in a plug-flow basin one card makes each plug release between 41 and 134 percent of itself.
 
 Stage 21 adds two that act on ordinary decks, in the Storage Block and in Transport's storage element alike. Finding 56: cards that the listing itself marks temporary start the pump on the step the inflow passes the pump rate and overwrite the start level DSTART of the data card. In a ported run with DSTART = 6 ft the pump started at 2.68 ft. Finding 57: if that happens below the stop level DSTOP, the next step ends the run. Finding 54 corrects stage 16 of this report: for a gravity outlet the plug volumes are booked after the routing routine has replaced the old flow rates, so a plug is the end-of-step rate times DT. With that and the offset of finding 38 together, plugs release between 68 and 172 percent of themselves.
+
+Stage 22 found a data error in the printed program. The depth table of the circular pipe holds 0.24194 and 0.41581 at 6 and 8 percent of the full area, where a circle gives 0.11019 and 0.13418; the entries on either side are right to 0.012. Four other shapes have depth tables that fall as the area grows. ROUTE uses these depths for the water-surface slope of every conduit not flagged supercritical, so a pipe running at a few percent of capacity can be given a slope 3.6 times its own (findings 64 and 65).
 
 ### Fortran and C: one transcription or two?
 
@@ -33,7 +35,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The twenty-one stages
+### The twenty-two stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -58,6 +60,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 19 | Filth | FILT 84-142, 188-254, 264-303, 325-341 | The correction to a measured dry-weather flow leaves the system above the measurement by AINFIL^2/(ADWF+AINFIL); the default sewage strengths match 100 gallons per person where the comments say 85; a guard that tests one area and divides by another; dwellings without people send no coliforms. | None. Three places checked against the listing page images |
 | 20 | Special | ROUT186-222, 264-285; TRAN386-397; QUAL 66-76; FIRS 98, 119 | The lift station conserves and its wet well has no top; the flow dividers conserve; the next elements pick up a divider's water only if exactly one of two is named by GEOM3; the weir divider has no floor. | None. One place checked against the listing page image |
 | 21 | TStorage | TSRO 39-83; TSTR301-383; TSTO 85-155, 158, 187-201; TPLU 36-46; ROUT224-254; STRA 68-136, 139, 177-178; SROU 56-57 | Transport's storage element converts DT once and carries the plug offset of finding 38. In both blocks the plug volumes of a gravity basin are booked after the old rates are replaced. The pump's start level is overwritten by cards marked temporary; its run fraction is tested only for a negative value; each pump cycle passes on more or less water than the basin gave up; pollutant released on the step the pump stops reaches no element. | Seven checks on two ports in exact arithmetic (not the engine), all pass. Six places checked against the listing page images |
+| 22 | Tabular | ROUT138-184; FIND 28-44; ROUT 60-81; DEPT 42-44; TRAN208; DATA 59-62, 77-292 | The circular pipe and ten other types are routed by a search of the flow table, and what is stored satisfies the continuity equation exactly. IOLD is never updated, so the search always runs up from the first segment. FINDA has no answer for a flow ratio above the table and uses the ALPHA of an earlier call. Five printed depth tables fall as the area grows; the circular one is wrong at two entries, and the water-surface slope inherits it. | Six checks: the tables parsed from the DATA cards, a port of the solve and of FINDA in exact arithmetic (not the engine), the circle. All pass. Six places checked against the listing page images |
 
 ## Findings register
 
@@ -1091,8 +1094,148 @@ Ported run, check U6, 100 mg/l throughout: of the pollutant that left the basin,
 
 Outlet type 9 is an orifice and a weir together; the Storage Block has no such type. Theorem `two_outlets_add`: the orifice flow and the weir flow sum to the routed outflow. Theorem `weir_share_nonneg`: the orifice table is nowhere above the total table and both are read at the same TERM, so the weir share is never negative. A sound piece of code.
 
+### 61. Transport: the circular pipe is routed by table search, and the answer satisfies continuity exactly
+
+```fortran
+       DATA  KLASS/2,1,7*2,3*1,3*2,10*3/                                DATA 60
+  120 SLUPE=(QNORM(NT,I+1)-QNORM(NT,I))/DALPHA                          ROUT155
+      IF(SLUPE+C1(M).EQ.0.0) GO TO 130                                  ROUT156
+      ALPHA=(-QNORM(NT,I)-C2+SLUPE*ANORM(NT,I))/(SLUPE+C1(M))           ROUT159
+      IF (ALPHA.GT.1.0.OR.ALPHA.LT.0) GO TO 125                         ROUT161
+      L=  (ALPHA/DALPHA) + 1.0                                          ROUT162
+      PS = QNORM(NT,L)+(ALPHA-ANORM(NT,L))/DALPHA *(QNORM(NT,L+1)       ROUT163
+     1-QNORM(NT,L))                                                     ROUT164
+      IF(ABS(PS+C1(M)*ALPHA+C2).LE.EPSIL) GO TO 150                     ROUT165
+  150 A(M,2,2) = ALPHA*AFULL(M)                                         ROUT182
+      Q(M,2,2) = PS*QFULL(M)                                            ROUT183
+```
+
+DATA 60 gives class 2, a tabulated flow-area curve, to type 1 (circular) and to types 3 to 9 and 13 to 15. Only types 2, 10, 11 and 12 go through NEWTON, the routine of stage 10. So for most real decks this is the routing. The equation is the same: find the point of the curve on the line PS = -C1*ALPHA - C2. The curve is 50 straight segments, and the cards cross the line with one segment at a time.
+
+![Volume IV program listing, PDF page 121: cards DATA 57 to DATA 60.](evidence/DATA57-60_volume_IV_listing_page121.png)
+
+*Volume IV program listing, PDF page 121: cards DATA 57 to DATA 60.*
+
+![Volume IV program listing, PDF page 90: cards ROUT137 to ROUT180.](evidence/ROUT137-180_volume_IV_listing_page90.png)
+
+*Volume IV program listing, PDF page 90: cards ROUT137 to ROUT180.*
+
+Theorem `tab_cross_on_line`: the ALPHA of ROUT159 is on both lines. Theorem `tab_same_segment_exact`: when it falls inside the segment it was computed from, the PS read back from the table leaves a residual of exactly zero. Theorem `tab_box_exact`: the four-point continuity equation of stage 10 then holds exactly for what ROUT182-183 store. NEWTON stops within a tolerance; this branch, in exact arithmetic, has none to use. Theorem `tab_box_within_epsil`: an answer accepted from a neighbouring segment is within EPSIL, and continuity is off by at most QFULL*WD*EPSIL. Theorem `tab_parallel_midpoint`: when a segment lies along the line the cards take its middle, which is a solution.
+
+The solve was ported to exact rationals (`checks/tabular_check.py`, check V3) and run on the printed circular table for 3000 lines through random points of the curve. Every answer was a point of the table exactly on the line.
+
+### 62. Transport: IOLD is set once and never updated
+
+```fortran
+      IOLD(K)=1                                                         TRAN208
+  115 ISIGN = 1                                                         ROUT147
+      IF (A(M,1,2).LT.A(M,1,1)) ISIGN = -1                              ROUT148
+      I =IOLD(M)                                                        ROUT150
+  125 I = I+ISIGN                                                       ROUT167
+  126 IF (I.GT.0.AND.I.LT.MMM) GO TO 120                                ROUT168
+      GO TO  (127,50),ICHK                                              ROUT169
+C     IF I HAS REACHED ZERO OR MMM START AT IOLD AND GO OTHER WAY       ROUT170
+  127 ISIGN = -ISIGN                                                    ROUT171
+      I = IOLD(M)+ISIGN                                                 ROUT172
+```
+
+The design is a search that starts at the segment of the last answer and moves the way the upstream area moved. A script read all 66 files: TRAN208 is the only card that assigns IOLD (check V6; the C has one assignment too, TRANS.c line 646). No card stores the segment found. Theorems `search_order_rising` and `search_order_falling`: with IOLD = 1 the segments are tried in the order 1, 2, ..., MMM-1 whichever way the area moved, for every table size up to 51. With a falling area the cards try segment 1, step to 0, turn round and continue from 2.
+
+![Volume IV program listing, PDF page 47: cards TRAN206 to TRAN211.](evidence/TRAN206-211_volume_IV_listing_page47.png)
+
+*Volume IV program listing, PDF page 47: cards TRAN206 to TRAN211.*
+
+Two consequences. The search starts from segment 1 for every conduit at every iteration; the ported runs, with answers spread evenly over the table, tried 25 segments a call. And where the line crosses the curve twice, the lower crossing is always taken. Theorem `flow_tables_fall_only_near_full`: each of the eight printed flow tables rises to a maximum and falls in its last one or two segments. Theorem `circular_two_crossings`: with C1 = 0.2 and C2 = -1.25 the line meets the circular curve at ALPHA = 0.9405 on the rising limb and again at 0.9862 on the falling one. In the port 169 of the 3000 lines had two crossings, and the lower one was returned every time. That choice is the free-surface branch and is a reasonable one; the cards make it by accident.
+
+### 63. Transport: FINDA has no answer above the table and uses the ALPHA of an earlier call
+
+```fortran
+      DO 110 I=1,MMM                                                    FIND 35
+      IF (PS-QNORM(NT,I+1)) 107,108,110                                 FIND 36
+  107 ALPHA = ANORM(NT,I)+(PS-QNORM(NT,I))/(QNORM(NT,I+1)-QNORM(NT,I))* FIND 37
+     1DALPHA                                                            FIND 38
+      GO TO 111                                                         FIND 39
+  108 ALPHA = ANORM(NT,I+1)                                             FIND 40
+      GO TO 111                                                         FIND 41
+  110 CONTINUE                                                          FIND 42
+  111 AA = ALPHA*AFULL(M)                                               FIND 43
+      IF(QI(M).LE.QMAX(M)) GO TO 95                                     TRAN408
+    8 QFULL(M) = P1(M)*SQRT(WSLOPE)                                     ROUT 74
+      QFULL(M)=QOLD+(QFULL(M)-QOLD)/2.                                  ROUT 77
+  105 PS = Q(M,1,2)/QFULL(M)                                            ROUT144
+      CALL FINDA(PS,A(M,1,2))                                           ROUT145
+```
+
+FINDA turns the upstream flow into the upstream area. Theorems `finda_inverts` and `finda_in_segment`: inside the table it inverts the curve exactly, the division is safe, and it takes the first segment that reaches PS, which is the rising limb. The port inverted 2000 flows exactly (check V4).
+
+![Volume IV program listing, PDF page 68: cards FIND 28 to FIND 44.](evidence/FIND28-44_volume_IV_listing_page68.png)
+
+*Volume IV program listing, PDF page 68: cards FIND 28 to FIND 44.*
+
+Theorems `finda_none_above` and `finda_stale_above_table`: when PS is above every entry the loop runs out, no card sets ALPHA, and FIND 43 multiplies whatever ALPHA held from an earlier call. In the port PS = 1.10 on the circular table (maximum 1.08208) returned the ALPHA it was handed from the call before. For a functional conduit the same failure prints a warning and keeps the old area (FIND 52-53); here nothing is printed. The loop also runs one entry past the table: at I = MMM it compares with QNORM(NT,52), which in COMMON is the first depth entry, zero.
+
+Theorem `finda_ratio_above_p4`: TRANS admits the inflow against QMAX = P4*QFULL as the last call left it; ROUTE then recomputes QFULL from the water-surface slope before it divides. If QFULL has come down, an inflow that passed the test gives a ratio above P4, which for the circular pipe is 1.08 against a table maximum of 1.08208. The cards allow it for any conduit not flagged supercritical. How often a deck reaches it was not run.
+
+### 64. Transport: five printed depth tables fall as the area grows, and the circular one is wrong at two entries
+
+```fortran
+       DATA DN1/0.0    ,0.0    ,0.0    ,0.0    ,0.0    ,0.0    ,0.0    ,DATA179
+     *          0.05273,0.0    ,0.05584,0.04146,0.05112,0.04500,0.04808,DATA181
+     *          0.08574,0.0    ,0.01952,0.07033,0.02896,0.04686,0.05584,DATA183
+     *          0.24194,0.0    ,0.05590,0.09098,0.02312,0.02576,0.04056,DATA185
+     *          0.41581,0.0    ,0.16479,0.10962,0.07904,0.01584,0.01952,DATA187
+     *          0.15280,0.0    ,0.19490,0.12921,0.15000,0.05192,0.01000,DATA189
+     *          0.16653,0.0    ,0.20000,0.14813,0.17576,0.10024,0.05952,DATA191
+```
+
+Each row is one value of ALPHA = A/AFULL, from 0.02 to 0.12; the columns are circular, rectangular (unused), egg-shaped, horseshoe, gothic, catenary and semi-elliptical. The entries are depth over full depth. Depth cannot fall as the area grows. Theorem `depth_tables_fall`: five of the eight printed tables do, all below ALPHA = 0.12: circular, egg-shaped, gothic, catenary and semi-elliptical. Horseshoe, basket-handle and semi-circular rise throughout. The script that states this parses the DATA cards itself (`checks/shape_tables.py`), and the Lean file of tables is generated from the same cards and compared on every run.
+
+![Volume IV program listing, PDF page 124: cards DATA181 to DATA194. First column: the circular pipe.](evidence/DATA181-194_volume_IV_listing_page124.png)
+
+*Volume IV program listing, PDF page 124: cards DATA181 to DATA194. First column: the circular pipe.*
+
+| ALPHA | Depth, printed table | Depth of a circle | Flow, printed table | Flow of a circle (Manning) |
+|---|---|---|---|---|
+| 0.02 | 0.05273 | 0.05233 | 0.00526 | 0.00529 |
+| 0.04 | 0.08574 | 0.08361 | 0.01414 | 0.01432 |
+| 0.06 | 0.24194 | 0.11019 | 0.02553 | 0.02559 |
+| 0.08 | 0.41581 | 0.13418 | 0.03862 | 0.03859 |
+| 0.10 | 0.15280 | 0.15648 | 0.05315 | 0.05304 |
+| 0.12 | 0.16653 | 0.17754 | 0.06877 | 0.06872 |
+| 0.14 | 0.18558 | 0.19766 | 0.08551 | 0.08551 |
+| 0.16 | 0.20799 | 0.21704 | 0.10326 | 0.10328 |
+
+For the circular pipe the right values can be computed (check V2). The printed depth table is the circle to within 0.012 at 49 of its 51 entries. At ALPHA = 0.06 and 0.08 it holds 0.24194 and 0.41581 where the circle gives 0.11019 and 0.13418. The flow table is the circle to within 0.0098 everywhere. The listing page shows the two numbers plainly, and the C carries them (BLKDATA.c). For the four other shapes no geometry was at hand, so this work can say that their tables fall but not what the entries should be.
+
+### 65. Transport: the water-surface slope inherits the depth table
+
+```fortran
+      A1 = A(M,1,1)/AFULL(M)                                            ROUT 62
+      A2 = A(M,2,1)/AFULL(M)                                            ROUT 63
+      WSLOPE = SLOPE(M)+P2(M)*(DEPTH(A1)-DEPTH(A2))+DV                  ROUT 66
+    9 IF (WSLOPE.LT.SLOPE(M)) WSLOPE = SLOPE(M)                         ROUT 73
+    8 QFULL(M) = P1(M)*SQRT(WSLOPE)                                     ROUT 74
+   50 DALPHA = ANORM(NT,2)-ANORM(NT,1)                                  DEPT 42
+      I = ALPHA/DALPHA+1.0                                              DEPT 43
+      DEPTH = DNORM(NT,I)+(ALPHA-ANORM(NT,I))/DALPHA*(DNORM(NT,I+1)-    DEPT 44
+      SCF(M) = GNO                                                      FIRS114
+      IF (AA.GE.1.0) SCF(M) = YES                                       FIRS115
+```
+
+For every conduit not flagged supercritical (FIRS113-115; a mild slope leaves the flag at NO) ROUTE replaces the conduit's slope by a water-surface slope: its own slope, plus P2 times the difference in table depth between its two ends, plus a velocity-head term. P2 is the full depth over the length. Theorem `wslope_ge_slope`: ROUT 73 never lets the result go below the conduit's own slope. Theorem `wslope_flat_when_deeper_downstream`: with a depth that does not fall as the area grows, a conduit shallower upstream than downstream and not slowing down keeps its own slope.
+
+![Volume IV program listing, PDF page 89: cards ROUT 61 to ROUT 83.](evidence/ROUT61-83_volume_IV_listing_page89.png)
+
+*Volume IV program listing, PDF page 89: cards ROUT 61 to ROUT 83.*
+
+Theorem `wslope_printed_circular`: with the printed table it does not. A circular pipe with ALPHA = 0.08 upstream and 0.10 downstream, P2 = 0.01 (a 3 ft pipe 300 ft long) and a slope of 0.001 is given a slope of 0.0036301, 3.63 times its own, and QFULL rises by a factor of 1.91. With the circle's depths the term is negative and the slope stays 0.001. Check V5 tried all 66 pairs of table points up to ALPHA = 0.20 with the upstream end the shallower: 11 get a positive depth term from the printed table, none from the circle. ALPHA between 0.04 and 0.10 is a flow of 1.4 to 5.3 percent of full flow, the range of dry-weather flow in a storm-sized pipe.
+
+What QFULL does to the answer: C1 and C2 are both divided by it (ROUT 80, 98), and the flow stored is PS*QFULL. The iteration of ROUT 60-81 over a whole run was not ported, so the size of the effect on a routed hydrograph is not known from this work. The cards and the table are certain; the consequence in a run is a prediction.
+
 ## What this does not show
 
+- Stage 22 has no engine experiment. Its six checks parse the DATA cards, compare the circular tables with a circle, and port the table solve and FINDA to exact rationals; the ports are not the engine. The iteration that recomputes QFULL (ROUT 60-81) was not ported as a whole, so findings 63 and 65 say what the cards do in a step, not how large the effect is in a run. Whether the deck that was run in 1971 held the same depth cards as the printed listing is not known. The four non-circular depth tables that fall were not compared with their geometry.
+- Stage 10 of this report described NEWTON as ROUTE's solver. It serves conduit types 2, 10, 11 and 12. Type 1, the circular pipe, and ten other types go through the table search of stage 22. The stage 10 theorems hold for both, since they are stated for any ALPHA and PS.
 - Stage 21 has no engine experiment. Its seven checks use two ports in exact rational arithmetic written for this report, `checks/plugs_port.py` and `checks/tstorage_port.py`. They are not the engine. Findings 54, 56, 57 and 59 rest on the cards, six listing page images, the C translation read for the same statements, and the algebra. Nobody has run a storage deck through the 1971 program for this report, and no printed 1971 storage output was at hand. What happens after a unit is flagged as flooded (ROUT225) was read but not modelled. The division at TSTO112 by QINST - QINSTL, zero when the inflow holds steady above QPUMP with the pump off, was not followed up.
 - Stage 16 of this report (version 0.9 to 0.13) called its plug table 'as printed' for a level-pool basin. It booked trapezoid volumes, which the cards do only for a pumped basin. Finding 54 is the correction; the stage 16 theorems stand.
 - Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.
@@ -1101,9 +1244,9 @@ Outlet type 9 is an orifice and a weir together; the Storage Block has no such t
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has six stages. Not modelled there: the residential equations of FILTH beyond the one named, the shape tables behind PSI, the tabular conduit branch of ROUTE (ROUT138-184), the cost routine TSTCST, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
+- Transport has seven stages. Not modelled there: the residential equations of FILTH beyond the one named, the functional shapes in PSI, DPSI and DEPTH (types 2, 10, 11, 12), the iteration on QFULL (ROUT 60-81) as a whole, the cost routine TSTCST, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Twenty-four places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Thirty places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
 - Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.
 - Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.
@@ -1115,7 +1258,7 @@ Outlet type 9 is an orifice and a weir together; the Storage Block has no such t
 
 ## How to rerun it
 
-`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
+`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
 
 ## AI use
 

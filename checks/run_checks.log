@@ -2,10 +2,10 @@ probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 263 | checked: 263 | passed: 263
-by method: {'exact': 62, 'z3': 176, 'z3+exact': 20, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 48 of 48
+theorems in Lean files: 281 | checked: 281 | passed: 281
+by method: {'exact': 70, 'z3': 183, 'z3+exact': 23, 'sympy': 3, 'z3+sympy': 1, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Filth': (1, 1), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 53 of 53
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -41,6 +41,14 @@ PASS U6 pollutant released on the steps the pump stops is taken off the reservoi
 PASS U5 starting empty with a stop level of 2 ft, the run ends on the step after the pump starts inflow still rising: STOP 901 at step 4 (FON = 14.255, VOLOUT = 42765 cu ft, STOR = -33565 cu ft); inflow falling: message 692 at step 4 (FON = -80.778), unit marked flooded
 PASS U7 TPLUGS is PLUGS and TSROUT is SROUTE, apart from the DT cards and the two-outlet block DT-rescaling cards: TSTORG 0, TSROUT 0, TPLUGS 0, TSTRDT 0, STRAGE 2, SROUTE 2, PLUGS 2, STRDAT 2
 transport storage checks: all pass
+ShapeData.lean matches BLKDATA.f: True
+PASS V1 the eight flow tables fall only near full; five depth tables fall below ALPHA = 0.12 depth tables that fall: circular at segment [5], egg-shaped at segment [2], gothic at segment [2, 3], catenary at segment [3, 4], semi-elliptical at segment [3, 4, 5]
+PASS V2 the circular depth table is the circle except at ALPHA = 0.06 and 0.08 printed 0.24194 and 0.41581 where the circle gives 0.11019 and 0.13418; flow table within 0.0098 everywhere
+PASS V3 the solve returns an exact point of the table on the line, the lowest crossing, whatever ISIGN 3000 cases; 169 have two crossings; 25.2 segments tried a call, 1.0 had IOLD held the last segment
+PASS V4 FINDA inverts the table up to its maximum and returns the old ALPHA above it 2000 flows inverted exactly; PS = 1.10 (table maximum 1.08208) returns the ALPHA left by the call before
+PASS V5 with the printed depth table a pipe shallower upstream than downstream can get a steeper slope 11 of 66 pairs; worst ALPHA 0.08 over 0.10: slope 0.0036301 for 0.001, QFULL times 1.91
+PASS V6 IOLD is assigned by one card; types 1, 3-9 and 13-15 are tabular conduits TRAN208 IOLD(K)=1
+tabular conduit checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -51,6 +59,6 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-Build completed successfully (24 jobs).
-Lean: build passed; 263 theorems, axioms listed in checks/axioms.txt
+Build completed successfully (26 jobs).
+Lean: build passed; 281 theorems, axioms listed in checks/axioms.txt
 All checks passed.

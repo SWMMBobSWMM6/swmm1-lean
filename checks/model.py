@@ -270,3 +270,27 @@ def cycleBasin(f1, f2, n, qp, dt): return f1 * dt * qp + n * (dt * qp) + f2 * dt
 def cycleDown(n, qp, dt): return (n + 1) * (qp * dt)
 def routConc(bodout, qo, dt): return rdiv(bodout, qo * dt) if qo > 0 else Fr(0)
 def passedOn(bodout, qo, dt): return routConc(bodout, qo, dt) * (qo * dt)
+
+# ---- stage 22: tabular conduits (Tabular.lean); the tables come from shape_tables.py (BLKDATA.f)
+def segSlope(q0, q1, da): return rdiv(q1 - q0, da)
+def tabAlpha(q0, a0, s, c1, c2): return rdiv(-q0 - c2 + s * a0, s + c1)
+def tabPs(qL, q1L, aL, da, alpha): return qL + rdiv(alpha - aL, da) * (q1L - qL)
+def tabPass(step, mmm, fuel, i):
+    out = []
+    while fuel > 0 and 0 < i < mmm: out.append(i); i += step; fuel -= 1
+    return out
+def tabVisit(iold, isign, mmm, fuel): return tabPass(isign, mmm, fuel, iold) + tabPass(-isign, mmm, fuel, iold - isign)
+def upFromOne(mmm): return [k + 1 for k in range(max(mmm - 1, 0))]
+def falls(l): return [i + 1 for i in range(len(l) - 1) if l[i + 1] < l[i]]
+def circCross(q, i, c1, c2): return tabAlpha(q[i - 1], Fr(i - 1, 50), segSlope(q[i - 1], q[i], Fr(1, 50)), c1, c2)
+def findaLoop(ps, q, i):
+    for k, x in enumerate(q):
+        if ps <= x: return i + k
+    return None
+def findaAlpha(a0, q0, q1, da, ps): return a0 + rdiv(ps - q0, q1 - q0) * da
+def findaArea(ps, q, found, stale, afull):
+    r = findaLoop(ps, q, 1)
+    return (found(r) if r is not None else stale) * afull
+def wslopeCard(slope, p2, d1, d2, dv):
+    w = slope + p2 * (d1 - d2) + dv
+    return slope if w < slope else w

@@ -1,7 +1,7 @@
 {
- "theorems": 263,
- "checked": 263,
- "passed": 263,
+ "theorems": 281,
+ "checked": 281,
+ "passed": 281,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -45,6 +45,10 @@
   "TStorage": {
    "evaluated": 2,
    "in_lean": 2
+  },
+  "Tabular": {
+   "evaluated": 4,
+   "in_lean": 4
   },
   "Trans": {
    "evaluated": 3,
@@ -108,7 +112,12 @@
   "FON on a pump start is never above 1": "refused, as it should be",
   "the start level on the data card decides when the pump starts": "refused, as it should be",
   "a pump cycle passes on what the basin gave up": "refused, as it should be",
-  "the pollutant released on the step the pump stops is passed on": "refused, as it should be"
+  "the pollutant released on the step the pump stops is passed on": "refused, as it should be",
+  "with IOLD = 1 a falling upstream area starts the search from the top of the table": "refused, as it should be",
+  "a line crosses the printed circular flow table at most once": "refused, as it should be",
+  "FINDA finds an area for every flow ratio": "refused, as it should be",
+  "the printed circular depth table never falls": "refused, as it should be",
+  "a pipe shallower upstream than downstream keeps its own slope whatever the depth values": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1428,6 +1437,96 @@
    "kind": "exact",
    "ok": true,
    "detail": "100 random loads and time steps"
+  },
+  "tab_cross_on_line": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tab_same_segment_exact": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals with DALPHA nonzero by z3; DALPHA = 0 (Lean's x/0 = 0) on 200 random cases exactly"
+  },
+  "tab_box_exact": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "from tab_same_segment_exact and rout_box_exact (both z3); 200 random conduits exactly"
+  },
+  "tab_box_within_epsil": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tab_parallel_midpoint": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals with DALPHA nonzero by z3; DALPHA = 0 exactly"
+  },
+  "search_order_rising": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "MMM = 0..51"
+  },
+  "search_order_falling": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "MMM = 0..51"
+  },
+  "flow_tables_fall_only_near_full": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the eight tables as parsed from BLKDATA.f"
+  },
+  "depth_tables_fall": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the eight tables as parsed from BLKDATA.f"
+  },
+  "circular_two_crossings": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic on the printed table: ALPHA = 0.940526 and 0.986230"
+  },
+  "finda_inverts": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "finda_in_segment": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "finda_none_above": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random tables of 0 to 52 entries"
+  },
+  "finda_stale_above_table": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random tables of 0 to 52 entries"
+  },
+  "finda_ratio_above_p4": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "wslope_ge_slope": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "wslope_flat_when_deeper_downstream": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "wslope_printed_circular": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic on the printed table"
   }
  }
 }
