@@ -1,11 +1,12 @@
 probe points: 12 all found once
 one-trip variant written; 2 loop lines changed, 2 counters added
+wrote c/sfqual_atot.c (1 line changed) and c/sfqual_kland.c (4 lines changed)
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 362 | checked: 362 | passed: 362
-by method: {'exact': 104, 'z3': 221, 'z3+exact': 30, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 76 of 76
+theorems in Lean files: 381 | checked: 381 | passed: 381
+by method: {'exact': 121, 'z3': 223, 'z3+exact': 30, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 80 of 80
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -91,6 +92,15 @@ PASS A5 the eleventh gutter card at the inlet stops the run with the message for
 PASS A6 a gutter that drains to number 77, which has no card: gutter 77 becomes a dummy at the inlet and passes the flow on in the same step; the totals are those of draining to the inlet computed [5, 77]; gutter flow at the inlet 5669 cu ft both ways
 PASS A7 the cards: RHYD181 scans NIN = 10 entries of NGTOI and RHYD202 scans NING = 160; nothing tests NGUT(N) before GUTT 30-34 use it; SUMQW(0) is NGUT(160) and NWTOG(0,1) is PCTZER, which RHYD 25 never leaves at zero GUTT 26 to GUTT 34 with no test of J
 gutter order checks: all pass
+PASS B1 thirty acres on one inlet, same water: as one or two quality subareas the loads agree; from three on they fall; with the area added up once they agree for every split suspended solids, lb, for 1 to 6 subareas: 193.3, 193.3, 123.8, 75.7, 48.1, 32.2; with the changed card: 193.3, 193.3, 193.4, 193.3, 193.3, 193.3
+PASS B2 subareas of 12, 10 and 8 acres: the stock engine gives, bit for bit, what the changed copy gives with a fourth subarea of 8 acres and no gutter: ATOT is 12 + 10 + 2 x 8 36 steps of BOD, solids and coliforms on the tape, all equal
+PASS B3 coliforms over solids on the tape: point 1 (an industrial and a single-family subarea) has the industrial factor throughout; point 2 (one commercial subarea) has the single-family factor of card 2 point 2: 5.9e+08 per lb/min as printed, 7.7e+08 with KLAND(JJ); solids and BOD unchanged
+PASS B4 the same land as one subarea and as two: the same coliforms on the tape at every step, and average concentrations in the summary that differ by the factor the two-subscript total gives printed average, MPN/100 ml: 3.69e+04 for one subarea, 2.7e+05 for two (7.3 times; 2.9 times over the first 18 steps)
+PASS B5 zero dry days: no dust and dirt, SFQU215 divides zero by zero, and solids, BOD and coliforms on the tape are not numbers from the first wet step on 35 of 36 steps; the summary prints asterisks
+PASS B6 land use 7 on the second card: it gets the dust and dirt and the BOD of the card before it, whatever its own gutter length; no message cards with gutter lengths 6, 2, 2 (land uses 3, 7, 3): dust and dirt 173.25, 173.25, 57.75 lb
+PASS B7 the catch basins, the solids and the soluble BOD never give more than they held; with 3 and with 6 dry days (twice the dust) the first wet step washes off the same pounds first wet step 0.0017 lb/min both ways; storm totals 121.5 and 172.1 lb
+PASS B8 the cards as the report quotes them, and the same statements in the C SFQU186, 188-200, 215, 221-224, 227, 274, 283, 428
+SFQUAL load checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -101,8 +111,8 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-✔ [29/31] Built Swmm1.GutterOrder (328ms)
-✔ [30/31] Built Swmm1 (205ms)
-Build completed successfully (31 jobs).
-Lean: build passed; 362 theorems, axioms listed in checks/axioms.txt
+✔ [30/32] Built Swmm1.SfqualLoads (1.3s)
+✔ [31/32] Built Swmm1 (626ms)
+Build completed successfully (32 jobs).
+Lean: build passed; 381 theorems, axioms listed in checks/axioms.txt
 All checks passed.

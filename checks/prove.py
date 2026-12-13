@@ -945,6 +945,33 @@ reg("shift_order_then_old", "exact", all(M.gutShift([0] * z + b) == b + ([0] * z
 EX["GutterOrder"] = [M.gutBfs({1: [2, 3], 2: [4]}, 160, [1])[::-1] == [4, 3, 2, 1], M.gutBfs({5: [6, 7], 6: [5]}, 160, [1]) == [1],
                      M.gutShift([0, 0, 0, 0, 2, 1]) == [2, 1, 0, 0, 2, 1], M.gutShift([0, 0, 3, 2, 1]) == [3, 2, 1, 2, 1]]
 
+# ---------------------------------------------------------------- SfqualLoads
+sqA, sqB, sqC, sqD, sqR, sqAs, sqT, sqCb, sqRate, sqCc, sqTot = RV("sqa sqb sqc sqd sqr sqas sqt sqcb sqrate sqcc sqtot")
+sqL = lambda n, lo=0: [rfr(lo, 20) for _ in range(n)]
+sqLists = [sqL(random.randint(0, 9)) for _ in range(600)]
+reg("atot_one", "exact", all(M.atotInlet([a]) == a for a in sqL(50, -5)), "50 random areas")
+reg("atot_two", "exact", all(M.atotInlet([a, b]) == a + b for a, b in zip(sqL(50, -5), sqL(50, -5))), "50 random pairs")
+reg("atot_three", "exact", all(M.atotInlet([a, b, c]) == a + b + 2 * c for a, b, c in zip(sqL(50, -5), sqL(50, -5), sqL(50, -5))), "50 random triples")
+reg("atot_four", "exact", all(M.atotInlet([a, b, c, d]) == a + b + 2 * c + 3 * d for a, b, c, d in zip(sqL(50, -5), sqL(50, -5), sqL(50, -5), sqL(50, -5))), "50 random sets of four")
+reg("sum_nonneg", "exact", all(M.qsum(l) >= 0 for l in sqLists), "600 random lists of 0 to 9 areas")
+reg("take_nonneg", "exact", all(M.qsum(l[:n]) >= 0 for l in sqLists for n in range(0, 11)), "600 random lists, 0 to 10 taken")
+reg("atot_more_covers", "exact", all(M.qsum(l) <= M.atotAdd(l) + M.atotMore(l) for l in sqLists), "600 random lists")
+reg("atot_ge_total", "exact", all(M.qsum(l) <= M.atotInlet(l) for l in sqLists), "600 random lists")
+reg("atot_three_exceeds", "exact", all(M.qsum([a, b, c] + r) < M.atotInlet([a, b, c] + r) for r in sqLists[:300] for a, b, c in [(rfr(-5, 20), rfr(-5, 20), rfr(0, 20) + Fr(1, 1000))]), "300 random lists behind three areas, the first two of any sign")
+sqE = [[rfr(0, 1) for _ in range(random.randint(0, 12))] for _ in range(400)]
+reg("bod_storm_balance", "exact", all(M.bodWashed(po, es) + M.bodRemain(po, es) == po for es in sqE for po in (rfr(-3, 50),)), "400 random storms of 0 to 12 steps")
+reg("bod_remain_nonneg", "exact", all(M.bodRemain(po, es) >= 0 for es in sqE for po in (rfr(0, 50),)), "400 random storms")
+reg("bod_storm_le", "exact", all(M.bodWashed(po, es) <= po for es in sqE for po in (rfr(0, 50),)), "400 random storms")
+Z("drain_area_free", [sqAs != 0, sqCb != 0], (sqR * sqAs * sqT * z3.Q(748, 100)) / (sqCb * sqAs) == sqR * sqT * z3.Q(748, 100) / sqCb)
+sqCs = [[rfr(-1, 1) for _ in range(random.randint(0, 12))] for _ in range(400)]
+reg("cb_increments_sum", "exact", all(M.qsum(M.cbIncs(pc, pv, cs)) == M.cbLast(pc, pv, cs) - pv for cs in sqCs for pc, pv in [(rfr(-2, 9), rfr(-2, 9))]), "400 random runs of 0 to 12 steps")
+reg("cb_last_le", "exact", all(M.cbLast(pc, pv, cs) <= pc for cs in sqCs for pc in (rfr(0, 9),) for pv in (pc * rfr(-1, 1),)), "400 random runs")
+Z("wash_first_step_dust_free", [sqTot != 0], sqAs * sqRate * sqCc * sqTot / sqTot == sqAs * sqRate * sqCc)
+reg("coli_inlet_one_factor", "exact", all(M.coliSum(k, dt, ps) == M.rdiv(M.coliFactor(k) * M.qsum(ps), dt) for ps in sqLists[:200] for k in range(0, 7) for dt in (Fr(5), Fr(0), rfr(0, 10))), "200 random lists, land uses 0 to 6, three time steps (one of them zero)")
+reg("tc_second", "exact", all(M.tcSecond(c, n) == n * c for n in range(0, 60) for c in (Fr(1), rfr(-3, 9))), "n = 0..59")
+reg("tc_inlet_closed", "exact", all(2 * M.tcInlet(c1, c2, n) == 2 * n * c1 + n * (n + 1) * c2 for n in range(0, 60) for c1, c2 in ((Fr(1), Fr(1)), (rfr(-3, 9), rfr(-3, 9)))), "n = 0..59")
+EX["SfqualLoads"] = [M.atotInlet([Fr(10)] * 3) == 40, M.atotInlet([Fr(5)] * 6) == 80, M.atotInlet([Fr(1)] * 8) == 26, M.coliFactor(4) == M.coliFactor(5), M.tcInlet(Fr(1), Fr(1), 36) == 702]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -1025,6 +1052,10 @@ ctrl("BIG leaves the maximum alone", all(M.trMaxRun(Fr(0), xs) < hfB for xs in h
 ctrl("every gutter with a card is put in the order", all(set(M.gutBfs(up, 160, q)) == set(d) for up, q, d, n in goCases))
 ctrl("the gutters are computed in the order they are found", all(M.gutBfs(up, 160, q) == M.gutBfs(up, 160, q)[::-1] for up, q, d, n in goCases))
 ctrl("the shift leaves zeros above the order", all(all(x == 0 for x in M.gutShift(l)[len([y for y in l if y]):]) for l in goArr))
+ctrl("ATOT is the area of the inlet", all(M.atotInlet(l) == M.qsum(l) for l in sqLists))
+ctrl("an inlet's coliforms follow the land use of each subarea", all(M.coliSum(2, Fr(5), [p1, p2]) == M.sfcoli(2, p1, Fr(5)) + M.sfcoli(3, p2, Fr(5)) for p1, p2 in zip(sqL(40), sqL(40))))
+ctrl("TCCOLI of an inlet with two subareas is the sum of the two concentrations over the steps", all(M.tcInlet(Fr(1), Fr(1), n) == 2 * n for n in range(0, 40)))
+ctrl("more dust and dirt gives more washoff in the first step", refute([sqTot > 0, sqD > sqTot, sqAs > 0, sqRate > 0, sqCc > 0], sqAs * sqRate * sqCc * sqD / sqD > sqAs * sqRate * sqCc * sqTot / sqTot)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

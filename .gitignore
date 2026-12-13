@@ -5,3 +5,5 @@ engine/swmm1_*
 engine/c/swmm1_probe.c
 engine/c/sfqual_onetrip.c
 engine/c/sfqual_counted.c
+engine/c/sfqual_atot.c
+engine/c/sfqual_kland.c

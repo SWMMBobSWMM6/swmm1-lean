@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.20, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.21, 13 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Twenty-seven stages are done: 362 theorems in twenty-seven Lean files, with the printed shape tables in a twenty-eighth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stage 27 returns to Runoff for the order in which the gutters are computed. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Twenty-eight stages are done: 381 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 221 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 76 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 223 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 80 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -28,6 +28,8 @@ Stage 26 compiled two more routines of the C translation, HIGHRF (the high-rate 
 
 Stage 27 went back to the Runoff engine. HYDRO puts the gutters in order of computation with three short loops, and for gutters that form a tree the order is right: 200 decks with the cards shuffled, 14,873 gutters, each computed once and after the gutters that drain into it (finding 83). Two gutters that drain to each other are left out of the order without a message, and GUTTER then reads past the end of it. In a small network it takes 0 as a gutter number and the C engine stops in the first time step with no printout; in a network of more than 80 gutters it finds old entries there and computes two gutters twice in every step (finding 84).
 
+Stage 28 finished SFQUAL, Runoff's surface quality routine, on the engine. The largest finding of the stage is in the nine cards that add up the area draining to an inlet. They run again at every subarea of the inlet and add the later subareas again, so an inlet with three or more quality subareas gets too large an area, too small a runoff per acre, and too little washoff. Thirty acres on one inlet gave 193 lb of suspended solids as one or two subareas, 124 lb as three and 32 lb as six, with the same water (finding 86). The coliform factor is looked up with the inlet's subscript, not the subarea's (finding 87), and the average coliform concentration of the summary comes from an array used with both subscripts (finding 88).
+
 ### Fortran and C: one transcription or two?
 
 The C repeats the Fortran card for card, so each Lean definition transcribes a card and serves both languages. That premise was tested: a script evaluated the Fortran and the C of every assignment, IF, GO TO and DO on 300 random sets of values.
@@ -45,7 +47,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The twenty-seven stages
+### The twenty-eight stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -76,6 +78,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 25 | Slop | SLOP 32-70; TRAN153-176, 350-352; MAIN 4-58; STOR 36-37 | The order of computation puts every element after its upstream elements and, for a network without loops whose upstream numbers are all elements, holds every element. With a loop or a number that is no element, that element and everything downstream are left out, and the unfilled entries are zeros at the end. A Storage card does not move the tape counters. | SLOP.c, the f2c translation, compiled unchanged with a stand-in header and run on 1,000 networks; six more checks, three with the compiled routine and three on the card text. All nine pass. Six places checked against the listing page images |
 | 26 | Highrf | HIGH 23-124; TRTD428-439; TRCH 96-112; TRLI 24-39 | The design cards give an even number of units at OPRAMA; the head loss is HM at SQM; in the first run the bed is credited with what the flow loses. HIGH 65 with 659 credits 695/659 of the other cards; a card with 10.0 minutes credits 10/DT of one with DT; filter-run steps add nothing to SBOD; the effluent is negative below the backwash rate; one BIG is the maximum of a run. | HIGHRF.c and TRLINK.c compiled unchanged with a stand-in header and run on 300 storms (45,322 steps) against a float64 port; eight checks, all pass. Five places checked against the listing page images |
 | 27 | GutterOrder | HYDR 67-87; RHYD171-207; GUTT 25-34 | The loop that builds the order is a queue: every gutter it reads has its upstream gutters later in the list found, so earlier in the order of computation, and the list is closed under 'drains into'. Gutters whose way downstream never reaches the inlet are never listed. The shift leaves the array as it was above the order. | The Runoff C engine with its probes: 200 shuffled decks, a loop deck, a 100-gutter deck, eleven gutters at the inlet, a dummy gutter; a port of the array cards on 3,000 card sets; seven checks, all pass. Four places checked against the listing page images |
+| 28 | SfqualLoads | SFQU184-289, 428 | ATOT for an inlet is the first two areas, twice the third, three times the fourth and so on, never below the true area and above it from the third subarea. Soluble BOD washed off and catch-basin BOD never exceed what was held. An inlet's coliforms are one factor times its solids. TCCOLI of a two-subarea inlet after n steps holds n c1 + n(n+1)/2 c2. | The Runoff C engine and two changed copies of sfqual.c: thirty acres split one to six ways, a bit-for-bit check of ATOT, coliform factors read from the tape, the printed average coliforms against the two-subscript total, zero dry days, a land use of 7; eight checks, all pass. Three places checked against the listing page images |
 
 ## Findings register
 
@@ -1800,8 +1803,120 @@ The dummy gutters of RHYD197-207 are entered through RHYD202, which scans all 16
 
 *Volume IV program listing, PDF page 31: cards RHYD181 to RHYD208.*
 
+### 86. Runoff quality: the area of an inlet is added up again at each of its subareas
+
+```fortran
+C     ...CONVERT RUNOFF FROM CFS TO INCHES/HOUR...                      SFQU187
+      IF(KTSTEP.GT.1) GO TO 224                                         SFQU188
+      JK=JJ+1                                                           SFQU189
+      DO 223 JKL=1,5                                                    SFQU190
+      IF(ATOT(J).EQ.0.0) ATOT(J)=ASUB(JJ)                               SFQU191
+      IF(JK.GT.KTNUM) GO TO 224                                         SFQU192X
+      IF(INPUT(JK).NE.INPUT(JJ)) GO TO 224                              SFQU193
+      ATOT(J)=ATOT(J)+ASUB(JK)                                          SFQU194
+      JK=JK+1                                                           SFQU195
+  223 CONTINUE                                                          SFQU196
+  226 RUNOFF=AVGFLO(J)/ATOT(J)                                          SFQU200
+```
+
+SFQUAL takes the flow at each saved point (an inlet, J) from the Runoff hydrographs and divides it by the area of the quality subareas (JJ) that drain there, to get runoff in inches an hour. That rate drives everything after it: the BOD washoff, the solids washoff, the flow into the catch basins. The area is added up in the first time step by the cards above. They are inside the loop over subareas, and they run at every subarea. At the first subarea of an inlet they store its area and add the next ones. At the second they add the ones after the second, again. And so on.
+
+Theorems `atot_two`, `atot_three`, `atot_four`: for subareas of areas a, b, c, d on one inlet, ATOT is a + b for two, a + b + 2c for three, a + b + 2c + 3d for four. Theorem `atot_ge_total`: ATOT is never below the true area. Theorem `atot_three_exceeds`: with a third subarea of any size it is above it. One or two subareas on an inlet are right.
+
+| Quality subareas on the inlet | ATOT, acres | Suspended solids, lb | BOD, lb | Solids, area added up once, lb | BOD, area added up once, lb |
+|---|---|---|---|---|---|
+| 1 | 30 | 193.3 | 11.93 | 193.3 | 11.93 |
+| 2 | 30 | 193.3 | 11.93 | 193.3 | 11.93 |
+| 3 | 40 | 123.8 | 8.36 | 193.4 | 11.93 |
+| 4 | 52.5 | 75.7 | 5.87 | 193.3 | 11.93 |
+| 5 | 66 | 48.1 | 4.42 | 193.3 | 11.93 |
+| 6 | 80 | 32.2 | 3.55 | 193.3 | 11.93 |
+
+Check B1, on the Runoff C engine: one inlet, the same three Runoff subareas and gutter every time, so the same water; 30 acres and 2,000 ft of gutter of multi-family land, entered as one to six equal quality subareas; twelve dry days; a storm of 0.4 in/hr for 25 minutes and 0.1 in/hr for 30. The split should not matter, and for one and two subareas it does not. From three on the loads fall, to a sixth of the solids at six. The last two columns are a copy of the engine with one line changed so that the area is added up at the first subarea only (`engine/make_qvariants.py`). It is there to measure the effect; it is not offered as the repair.
+
+Check B2 ties the engine to the theorem. Subareas of 12, 10 and 8 acres on the stock engine give, bit for bit over 36 steps of BOD, solids and coliforms, what the changed copy gives when a fourth subarea of 8 acres with no gutter (so no pollutants) is added: ATOT is 12 + 10 + 2 x 8 = 38.
+
+![Volume IV program listing, PDF page 38: cards SFQU183 to SFQU203.](evidence/SFQU183-203_volume_IV_listing_page38.png)
+
+*Volume IV program listing, PDF page 38: cards SFQU183 to SFQU203.*
+
+### 87. Runoff quality: the coliform factor is looked up with the inlet's subscript
+
+```fortran
+   18 IF(KLAND(K).EQ.1) SFBOD   =5.0*TOTDD(K)/1000.                     SFQU 97
+      IF(KLAND(J).EQ.1)SFCOLI(JJ)=590000000*POPSS(JJ)/DT                SFQU221
+      IF(KLAND(J).EQ.2)SFCOLI(JJ)=1220000000*POPSS(JJ)/DT               SFQU222
+      IF(KLAND(J).EQ.3)SFCOLI(JJ)=770000000*POPSS(JJ)/DT                SFQU223
+      IF(KLAND(J).GE.4)SFCOLI(JJ)=454000000*POPSS(JJ)/DT                SFQU224
+```
+
+KLAND is the land use of a subarea: it is read with the subarea card and used with the subarea's subscript everywhere else (SFQU 78-82, 97-101, 356-360). On these four cards the subscript is J, the inlet's place in the list of inlets. So subarea JJ gets the coliform factor of whatever subarea card happens to be number J. When each inlet has one subarea, J and JJ are the same and nothing shows. Theorem `coli_inlet_one_factor`: J is the same for all the subareas of an inlet, so an inlet's coliforms are one factor times its suspended solids, whatever the land uses on it.
+
+Check B3, on the engine: cards 1 and 2 (industrial, single family) drain to point 1 and card 3 (commercial) to point 2. On the tape, coliforms over solids at point 1 is 4.54e+08 at every wet step, the industrial factor of card 1 for both subareas. At point 2 it is 5.9e+08, the single-family factor of card 2, which is a subarea of the other inlet; the commercial factor is 7.7e8, and a copy of the engine with KLAND(JJ) on the four cards gives 7.7e+08. Solids and BOD are the same in both.
+
+![Volume IV program listing, PDF page 38: cards SFQU214 to SFQU229.](evidence/SFQU214-229_volume_IV_listing_page38.png)
+
+*Volume IV program listing, PDF page 38: cards SFQU214 to SFQU229.*
+
+### 88. Runoff quality: the average coliform concentration comes from an array used with two subscripts
+
+```fortran
+      IKOUNT(J)=IKOUNT(J)+1                                             SFQU186
+      CCOLI(JJ)=SFCOLI(JJ)/(AVGFLO(J)*CONV2)                            SFQU226
+      TCCOLI(JJ)=TCCOLI(JJ)+CCOLI(JJ)                                   SFQU227
+      TCCOLI(J)=TCCOLI(JJ)                                              SFQU274
+      TCCOLI(J)=TCCOLI(J)+TCCOLI(JJ)                                    SFQU283
+      CCOLI(J)=TCCOLI(J)/IKOUNT(J)                                      SFQU428
+```
+
+Several arrays in SFQUAL hold a value for subarea JJ first and for inlet J afterwards (SFQU269-284). For the amounts of one time step that is safe, because J is never above JJ and each entry is used before it is overwritten. TCCOLI is different: it is a running total kept from step to step. SFQU227 adds each step's concentration to the subarea's entry. SFQU283 then adds the subarea's whole running total to the inlet's entry, at every step, and the inlet's entry is also the entry of one of the subareas.
+
+Theorem `tc_inlet_closed`: for an inlet whose two subareas are cards 1 and 2, with concentrations c1 and c2 at each step, TCCOLI(1) after n steps is n c1 + n(n+1)/2 c2. The sum of the two over n steps would be n (c1 + c2). SFQU428 divides by IKOUNT, which SFQU186 steps once for each subarea at each step, 2n here.
+
+Check B4, on the engine: the 30 acres of finding 86 as one subarea and as two. The coliforms on the tape are the same at every step. The summary prints an average concentration of 3.69e+04 MPN/100 ml for one subarea and 2.7e+05 for two, 7.3 times as much; stopped after 18 steps the ratio is 2.9. A port of the six cards above, fed with the tape's flows and coliforms, gives the four printed values to their three figures.
+
+![Volume IV program listing, PDF page 39: cards SFQU261 to SFQU287.](evidence/SFQU261-287_volume_IV_listing_page39.png)
+
+*Volume IV program listing, PDF page 39: cards SFQU261 to SFQU287.*
+
+### 89. Runoff quality: zero dry days divides zero by zero, and a land use outside 1 to 5 takes the card before it
+
+```fortran
+      IF(DRYDAY.GE.1) GO TO 19                                          SFQU 65
+      POOCB=SQRT(DRYDAY)*POOCB                                          SFQU 66
+      IF(KLAND(K).EQ.1) DD   =0.7*GUTTER(K)                             SFQU 78
+      IF(KLAND(K).EQ.5) DD   =1.5*GUTTER(K)                             SFQU 82
+   16 TOTDD(K)=DRYDAY*DD                                                SFQU 84
+      IF(KLAND(K).EQ.5) SFBOD   =5.0*TOTDD(K)/1000.                     SFQU101
+      PO(K)=SFBOD                                                       SFQU104
+      POPSS(JJ)=ASUB(JJ)*(A*E+B*E**D)*C(JJ)*REMDD(JJ)/TOTDD(JJ)         SFQU215
+```
+
+- Zero dry days. SFQU 65-66 provide for less than one dry day. With DRYDAY = 0 the dust and dirt TOTDD is zero (SFQU 84), and SFQU215 divides the remaining dust, zero, by it. Check B5, on the engine: solids, BOD and coliforms on the tape are not numbers on 35 of 36 steps, every step with runoff, and the summary prints asterisks. That is IEEE arithmetic; what the 360 did with a zero divisor is not known.
+- A land use outside 1 to 5. DD and SFBOD are set by five IF cards each and by nothing else, so a card with another land use keeps the values of the card before it. Check B6, on the engine: cards with gutter lengths 600, 200 and 200 ft and land uses 3, 7 and 3 are given 173.25, 173.25 and 57.75 lb of dust and dirt. There is no message. For coliforms SFQU224 treats every land use of 4 or more alike.
+
+### 90. Runoff quality: BOD and catch basins give no more than they held (properties, and one thing to know)
+
+```fortran
+      ERT=EXP(-4.6*RUNOFF*T)                                            SFQU204
+      P=PO(JJ)*ERT                                                      SFQU205
+      POP(JJ)=PO(JJ)-P                                                  SFQU209
+C     POPSS(JJ)=AVAIL*REMDD(JJ)*(1.0-ERT)                               SFQU214
+      POPSS(JJ)=ASUB(JJ)*(A*E+B*E**D)*C(JJ)*REMDD(JJ)/TOTDD(JJ)         SFQU215
+      DRAIN=(RUNOFF*ASUB(JJ) *TSEC*7.48)/CBNUM                          SFQU234
+      CBLBS(NEW,JJ)=CBCENT*POCB                                         SFQU239
+      IF(KTSTEP.GT.1) CBINC(JJ)=CBLBS(NEW,JJ)-CBLBS(NOLD,JJ)            SFQU241
+      PO(JJ)=P                                                          SFQU263
+```
+
+- Theorems `bod_storm_balance`, `bod_storm_le`: the soluble BOD washed off and the BOD left add up to what was on the surface, and the washoff of a storm is never more than that. SFQU228-229 add 5 percent of the solids on top, which is a separate source.
+- Theorems `cb_increments_sum`, `cb_last_le`: the catch-basin increments of SFQU240-241 add up to the last CBLBS, which is never more than the BOD the basins held. Theorem `drain_area_free`: the gallons to each catch basin (SFQU232-234) do not depend on the area of the subarea.
+- Check B7 read the printed totals of six engine runs: catch basins, solids and soluble BOD each stayed within what was held.
+- To know: SFQU215 multiplies by REMDD/TOTDD, the fraction of the dust and dirt still there. Theorem `wash_first_step_dust_free`: while nothing has been washed off, the pounds washed off do not depend on the pounds of dust and dirt; they are area times a function of the runoff. Check B7: with 3 and with 6 dry days, twice the dust, the first wet step washes off 0.0017 lb/min in both runs, and the storm totals are 121.5 and 172.1 lb. The card it replaced, SFQU214, still in the deck as a comment, was proportional to REMDD itself.
+
 ## What this does not show
 
+- Stage 28 ran generated decks, not 1971 decks; how many quality subareas a real deck put on one inlet is not known from this work. The comment at SFQU217 calls a subarea a common land use, and there are five land uses, which fits the loop of five at SFQU190; the finding holds from three. The two changed copies of `sfqual.c` measure findings 86 and 87 and are not repairs: what the authors meant ATOT to be was not looked up in the User's Manual. `EXP` is not modelled in Lean; ERT and CBCENT are numbers between 0 and 1. Not examined: subareas of one inlet on cards that are not consecutive, CCOLI on steps without runoff (it keeps its last value), and the print-back of the summary beyond the average coliform column.
 - Stage 27 models the queue as a list in Lean, not the array NGUT with its index NSPOT. That the array cards do what the list does rests on the port of check A2 and on the engine. The engine is the Runoff C of this project, not the 1971 program: its storage follows the COMMON cards word for word, which is why reading gutter 0 lands on NGUT(160) and PCTZER, but what an IBM 360 did at GUTT 34 with that subscript (an addressing exception, or a word from elsewhere in storage) is not known. The double computation of finding 84 was measured on one deck. A gutter number on two cards, which would put a gutter in the queue twice, was not examined.
 - Stage 26 compiled two routines. `engine_all/c/HIGHRF.c` and `TRLINK.c` are unchanged, but the header they include is a stand-in written for this report, `pow_dd` is defined in the harness as C's `pow`, and the harness does what TREAT does around the calls (the level 4 inflow, the starting values of the ranges). The filter's data (OPRAMA 24, HM 15, SQM 4, the storms) are chosen for the test; none is from a 1971 deck or from the User's Manual, and how often a real run reached a backwash is not known from this work. Whether any 1971 run used the filter with a step below 10 minutes is not known. The compiled C is IEEE single precision, not IBM. The print of finding 81 was not run. The solids account of finding 79 (the backwash water against the pounds removed) was measured, not explained. The chemical doses (HIGH125-129) and the filter's cost cards were not looked at. In Lean the power 1.18 is an unknown function.
 - Stage 25 compiled one routine. `engine_all/c/SLOP.c` is unchanged, but the header it includes and the three output routines it calls are stand-ins written for this report, the harness does the work of cards TRAN175-176, and storage starts at zero. The rest of Transport was not compiled, so what a run does after SLOP leaves zeros in JR (finding 73) or takes a wrong upstream element (finding 74) is read from the cards, not run. Reading IR(0) is outside the array in C as in Fortran; the compiled routine read the word before the array, as the layout says, under gcc with no optimisation. What an IBM 360 held in a word no card had set is not known. Finding 76 and the name match of finding 75 rest on the cards and text checks: no job of several blocks was run. The title cards, the scratch units NSCRAT and the User's Manual's instructions for the tape card were not looked at.
@@ -1816,10 +1931,10 @@ The dummy gutters of RHYD197-207 are entered through RHYD202, which scans all 16
 - D**1.6666667 is an unknown non-decreasing function in the theorems, because core Lean has no real powers and this project uses no Mathlib. The results hold for any rating curve of that kind.
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
-- Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL.
+- Not modelled in Runoff: HCURVE and the printing code.
 - Transport has ten stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, the velocity-head term DV of the water-surface slope beyond its sign, the cost routine TSTCST, and the melt index in INFIL. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Forty-nine places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Fifty-two places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
 - Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.
 - Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.
@@ -1831,8 +1946,8 @@ The dummy gutters of RHYD197-207 are entered through RHYD202, which scans all 16
 
 ## How to rerun it
 
-`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
+`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
 
 ## AI use
 
-Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c and TRLINK.c are compiled for findings 72 to 81. Bob is responsible for what is published.
+Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c and TRLINK.c are compiled for findings 72 to 81, and the two changed copies of sfqual.c that measure findings 86 and 87. Bob is responsible for what is published.

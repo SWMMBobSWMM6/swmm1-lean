@@ -356,3 +356,33 @@ def gutLater(up, n, l): return all(all(u in l[k + 1:] for u in up.get(x, [])) fo
 def gutShift(l):
     f = [x for x in l if x != 0]
     return f + l[len(f):]
+
+# ---- stage 28: SFQUAL loads (SfqualLoads.lean)
+def qsum(l): return sum(l, Fr(0))
+def atotAdd(rest): return qsum(rest[:5])
+def atotMore(l): return Fr(0) if not l else atotAdd(l[1:]) + atotMore(l[1:])
+def atotInlet(l): return Fr(0) if not l else l[0] + atotMore(l)
+def bodRemain(po, es):
+    for e in es: po = po * e
+    return po
+def bodWashed(po, es):
+    w = Fr(0)
+    for e in es: w += po - po * e; po = po * e
+    return w
+def cbDrain(runoff, asub, tsec, cbden): return rdiv(runoff * asub * tsec * Fr(748, 100), cbden * asub)
+def cbIncs(pocb, prev, cs):
+    out = []
+    for c in cs: out.append(c * pocb - prev); prev = c * pocb
+    return out
+def cbLast(pocb, prev, cs):
+    for c in cs: prev = c * pocb
+    return prev
+def washRaw(asub, rate, c, remdd, totdd): return rdiv(asub * rate * c * remdd, totdd)
+def coliFactor(k): return Fr(590000000) if k == 1 else Fr(1220000000) if k == 2 else Fr(770000000) if k == 3 else Fr(454000000) if k >= 4 else Fr(0)
+def sfcoli(k, popss, dt): return rdiv(coliFactor(k) * popss, dt)
+def coliSum(k, dt, ps): return qsum([sfcoli(k, p, dt) for p in ps])
+def tcSecond(c2, n): return n * c2
+def tcInlet(c1, c2, n):
+    t = Fr(0)
+    for k in range(1, n + 1): t = t + c1 + k * c2
+    return t

@@ -1,7 +1,7 @@
 {
- "theorems": 362,
- "checked": 362,
- "passed": 362,
+ "theorems": 381,
+ "checked": 381,
+ "passed": 381,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -49,6 +49,10 @@
   "Sfqual": {
    "evaluated": 2,
    "in_lean": 2
+  },
+  "SfqualLoads": {
+   "evaluated": 5,
+   "in_lean": 5
   },
   "Slop": {
    "evaluated": 4,
@@ -156,7 +160,11 @@
   "BIG leaves the maximum alone": "refused, as it should be",
   "every gutter with a card is put in the order": "refused, as it should be",
   "the gutters are computed in the order they are found": "refused, as it should be",
-  "the shift leaves zeros above the order": "refused, as it should be"
+  "the shift leaves zeros above the order": "refused, as it should be",
+  "ATOT is the area of the inlet": "refused, as it should be",
+  "an inlet's coliforms follow the land use of each subarea": "refused, as it should be",
+  "TCCOLI of an inlet with two subareas is the sum of the two concentrations over the steps": "refused, as it should be",
+  "more dust and dirt gives more washoff in the first step": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1971,6 +1979,101 @@
    "kind": "exact",
    "ok": true,
    "detail": "z = 0..11, 60 random orders each"
+  },
+  "atot_one": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "50 random areas"
+  },
+  "atot_two": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "50 random pairs"
+  },
+  "atot_three": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "50 random triples"
+  },
+  "atot_four": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "50 random sets of four"
+  },
+  "sum_nonneg": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random lists of 0 to 9 areas"
+  },
+  "take_nonneg": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random lists, 0 to 10 taken"
+  },
+  "atot_more_covers": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random lists"
+  },
+  "atot_ge_total": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random lists"
+  },
+  "atot_three_exceeds": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random lists behind three areas, the first two of any sign"
+  },
+  "bod_storm_balance": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random storms of 0 to 12 steps"
+  },
+  "bod_remain_nonneg": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random storms"
+  },
+  "bod_storm_le": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random storms"
+  },
+  "drain_area_free": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "cb_increments_sum": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random runs of 0 to 12 steps"
+  },
+  "cb_last_le": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random runs"
+  },
+  "wash_first_step_dust_free": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "coli_inlet_one_factor": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "200 random lists, land uses 0 to 6, three time steps (one of them zero)"
+  },
+  "tc_second": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..59"
+  },
+  "tc_inlet_closed": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..59"
   }
  }
 }

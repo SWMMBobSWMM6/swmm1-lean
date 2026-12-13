@@ -8,7 +8,7 @@ routing; stage 16, plug flow; stage 17, the time step and the flow splits in TRE
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 13 December 2026: all twenty-eight files compile under Lean 4.24.0.** 362 theorems, no `sorry`,
+**Status, 13 December 2026: all twenty-nine files compile under Lean 4.24.0.** 381 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -44,7 +44,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Slop.lean` | Stage 25. SLOP: the order of computation of Transport's elements; the Executive Block's tape counters |
 | `Swmm1/Highrf.lean` | Stage 26. HIGHRF, the high-rate filter of the Storage Block: design cards, head loss, the bed credits, the backwash, and what TRLINK makes of BIG |
 | `Swmm1/GutterOrder.lean` | Stage 27. HYDR 67-87: the order in which the gutters are computed, the gutters it leaves out, and what the shift leaves in NGUT |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 362 theorems, and its output |
+| `Swmm1/SfqualLoads.lean` | Stage 28. SFQUAL: the area of an inlet (ATOT), BOD washoff, catch basins, the coliform factor and the average coliform total |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 381 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -56,6 +57,7 @@ C engine. Read `FINDINGS.md` first.
 | `checks/slop_check.py`, `checks/slop_c` | Stage 25: `engine_all/c/SLOP.c` compiled unchanged with a stand-in `f2c.h` and a harness, run on 1,000 networks; text checks on the SLOP, TRANS, MAIN and STORAG cards |
 | `checks/highrf_check.py`, `checks/highrf_port.py`, `checks/highrf_c` | Stage 26: `engine_all/c/HIGHRF.c` and `TRLINK.c` compiled unchanged with a stand-in `f2c.h` and a harness; a float64 port of HIGHRF tied to the compiled C on 300 storms; eight checks |
 | `checks/gutter_order_check.py` | Stage 27: the Runoff C engine with its probes on 200 shuffled gutter decks, a deck with two gutters draining to each other (the engine stops on a memory fault; that is the finding), a 100-gutter deck, and a port of the array cards; seven checks |
+| `checks/sfqual_loads_check.py` | Stage 28: the Runoff C engine and the two changed copies on generated quality decks (splits of one inlet's land, coliform factors, zero dry days, a land use of 7); eight checks |
 | `checks/route_port.py`, `checks/route_check.py` | A chain of circular pipes as the cards route it, in float64 (not the engine), and eight checks of stage 23 |
 | `checks/tstorage_port.py`, `checks/tstorage_check.py` | The pumped-outlet cards of TSTORG in exact rational arithmetic (not the engine), and seven checks of stage 21 |
 | `checks/cards.py` | Fortran against C, card by card (614 cards) |
@@ -68,6 +70,7 @@ C engine. Read `FINDINGS.md` first.
 | `engine_all/decks`, `engine_all/reference` | The Receiving Water example deck of the User's Manual (Table 6-3) and the stages it prints (Table 6-4), from the swmm1-c archive |
 | `engine/make_probe.py` | Adds print-only probes to a copy of `swmm1.c` |
 | `engine/make_onetrip.py` | Copy of `sfqual.c` with the FORTRAN IV rule at the one loop SFQU398 |
+| `engine/make_qvariants.py` | Two copies of `sfqual.c`, each with one finding's cards changed (SFQU188; SFQU221-224), to measure findings 86 and 87 |
 | `evidence/` | Crops of the 1971 listing for the two cards the findings lean on hardest |
 
 ## Run it
@@ -76,7 +79,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 362 statements without Lean (76 false controls
+It builds six engines from `engine/c`, checks all 381 statements without Lean (80 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.
