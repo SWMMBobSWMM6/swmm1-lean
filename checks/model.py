@@ -216,3 +216,22 @@ def treatClock(fuel, kmin, khour):
     while fuel > 0 and kmin >= 60:
         kmin -= 60; khour = khour + 1 - 24 if khour + 1 > 23 else khour + 1; fuel -= 1
     return (kmin, khour)
+
+# ---- Levels.lean
+def cascade(x, rs):
+    for r in rs: x = x - r
+    return x
+def barWarm(qqin, dt): return 6 * qqin * Fr(646, 1000) * dt / 1440
+def barSsrm(qqin, dt): return barWarm(qqin, dt) * 50 * Fr(15, 100)
+def loadLb(sc, qqin, dt): return sc * (qqin * dt * 60) / 16050
+barSSmin = Fr(16050) * 6 * Fr(646, 1000) * 50 * Fr(15, 100) / (1440 * 60)
+def msRemoved(sc): return sc * sc / 140 if sc <= 70 else sc - 35
+def msQqou(qqin, nms): return qqin - Fr(10, 100) * nms
+def cl2dem(b): return Fr(6) if b / 10 < 6 else (Fr(25) if b / 10 > 25 else b / 10)
+def cl2Bcou(b): return b - Fr(1, 2) * b if 2 * cl2dem(b) > b else b - 2 * cl2dem(b)
+def killF(convol, qqin): return rdiv(qqin if convol / 900 > qqin else convol / 900, qqin)
+def kill(convol, scif, scin, qqin, ccin):
+    c = rdiv(ccin * scin, scif); f = killF(convol, qqin)
+    return (c, f * (c * Fr(1, 1000)) + (1 - f) * c)                 # (ccin, ccou)
+def sedSludge1(q): return Fr(1, 10) if q < Fr(1, 10) else q
+def sedSludge2(q, depth): return Fr(0) if depth == 0 else (Fr(1, 10) if q < Fr(1, 10) else q)

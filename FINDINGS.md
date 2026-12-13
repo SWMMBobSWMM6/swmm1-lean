@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.10, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.11, 13 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Seventeen stages are done: 200 theorems in seventeen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 and 17 to Storage for plug flow, the time step and the flow splits in TREAT. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Eighteen stages are done: 217 theorems in eighteen Lean files. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 133 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 36 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 142 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 39 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -31,7 +31,7 @@ A structural rewrite is a GO TO that became `continue`, `break` or an if/else in
 
 The two languages differ in one rule that matters here. FORTRAN IV on the IBM 360 runs the body of a DO loop before it tests the count, so a loop runs at least once. C tests first. Of 58 DO loops, 32 have fixed bounds and 26 depend on the data. The cards guard the zero-count case by hand at HYDR107, GUTT171, GUTT191 and SFQU387. One loop has no guard, and it is finding 9.
 
-### The seventeen stages
+### The eighteen stages
 
 | Stage | Lean file | Cards | What is proved | Engine check |
 |---|---|---|---|---|
@@ -52,6 +52,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 15 | Trans | TRAN402-443, 480-481; INIT 55-56; DWLO 96-116; ROUT 56-82; TRAN 40 | Surcharge stores exactly what the conduit refuses, but tests QMAX and grants QFULL; infiltration is counted once per barrel in the time loop and once in the initial condition; ROUTE is called at most NITER times; dry-weather deposition conserves solids hour by hour; SURGE2 shares storage with P2. | None. One place checked against the listing page image |
 | 16 | Plugs | PLUG 23-41, 58-75; STRA139, 177-184, 201-204; TPLU 40A-43 | Card PLUG 30 makes BACK too large by VOLOUT - VOLIN with the storage STRAGE passes; the outflow volume still adds up, but plugs release more or less than themselves; an exact zero part-plug stops the run. | Three checks S1-S3 with PLUGS ported to exact arithmetic |
 | 17 | Treat | STOR 76; STRA 16; SROU 17, 31; STRD 31, 312-319; TREA194-200, 254-264, 289-322 | DT is converted from minutes to seconds twice on the way into SROUTE, so a gravity basin stores 60 times the booked volume and passes on a sixtieth of its rated outflow; the no-flood split sends a full basin QOMAX even when less arrived; the bypass conserves; the clock is right. | Four checks T1-T4 with SROUTE, INTERP and the orifice table ported to exact arithmetic |
+| 18 | Levels | TREA388-396, 604-624, 730-749, 772-775; BYPASS; TRLINK; SEDI 43-76; KILL 8-14 | Bar racks take out a fixed 5.40 mg/l of solids whatever arrives; microstrainers and sedimentation tanks take a fixed flow and can leave a negative one; two divisions by zero; the chlorine tank's BOD is not monotone at 12 mg/l; a second chlorination forgets the first; the cascade of levels conserves. | None. Three places checked against the listing page images |
 
 ## Findings register
 
@@ -727,6 +728,92 @@ When the basin stands at its maximum depth, the inflow is cut to QOMAX, the basi
 - Theorem `treat_split_conserves`: at TREA289-322 every pound goes either to the plant or over the bypass. Theorem `ofact_range`: the bypassed fraction is between 0 and 1.
 - Theorem `treat_clock_right`: the clock at TREA194-200 tests `.LT. 60`. It ends with KMIN under 60 and KHOUR under 24 and carries the time of day forward exactly, for a time step that is a whole number of minutes. Transport's clock, which tests `.GT.60`, does not (finding 19).
 
+### 43. Treatment: bar racks take out a fixed amount of solids, whatever arrives
+
+```fortran
+ 1200   WARM(1) = 6.0*QQIN(1)*0.646*DT/1440.0                           TREA388
+        SSRM(1) = WARM(1)*50.0*0.15                                     TREA391
+        BDRM(1) = 0.05*SSRM(1)                                          TREA392
+        BDOU(1) = BDIN(1) - BDRM(1)                                     TREA395
+        SSOU(1) = SSIN(1) - SSRM(1)                                     TREA396
+```
+
+The screenings are 6 cu ft per million gallons at 50 lb/cu ft and 15 percent solids, and the cards never look at what the water carries. Theorem `bar_rack_threshold_value`: that is 5.40 mg/l of suspended solids. Theorem `bar_rack_negative`: when the inflow carries less than 5.40 mg/l, SSOU is negative. BOD goes the same way below 0.27 mg/l. The effluent screens at level 5 (TREA660-666) are built the same, at 0.05 cu ft per million gallons, which is 0.045 mg/l.
+
+![Volume IV program listing, PDF page 156: cards TREA361 to TREA400.](evidence/TREA361-400_volume_IV_listing_page156.png)
+
+*Volume IV program listing, PDF page 156: cards TREA361 to TREA400.*
+
+### 44. Treatment: microstrainers take a fixed backwash and divide by the solids removed
+
+```fortran
+      IF (SCIN(4) .LE. 70.0)  SCRM1 = SCIN(4)*SCIN(4)/140.0             TREA607
+      IF (SCIN(4) .GT. 70.0)  SCRM1 = SCIN(4) - 35.0                    TREA608
+        GPMSF  = 10000.0*FMS/SCRM1                                      TREA609
+        QQRM(4)= 0.10*NMS                                               TREA614
+        QQOU(4)= QQIN(4) - QQRM(4)                                      TREA615
+        SCOU(4)= SSOU(4)/(QQOU(4)*0.646*8.35*DT/1440.0)                 TREA623
+```
+
+Theorem `ms_effluent_range`: the strained water carries between nothing and 35 mg/l, and the two branches meet at 70 mg/l. Theorem `ms_negative_outflow`: the backwash is 0.10 cfs per strainer whatever the inflow, so an inflow below that leaves the level as a negative flow. Theorem `ms_rate_divisor_zero`: with no solids in the inflow SCRM1 is zero, and TREA609 divides by it. TREA623 divides by QQOU, which is zero when the inflow equals the backwash.
+
+### 45. Treatment: sedimentation takes a fixed sludge flow, and an empty basin divides by zero
+
+```fortran
+        QQRM(3) = SSRM(3)*20.0/(8.35*DT*449.0)                          SEDI 58
+ 3810 IF (QQRM(3) .LT. 0.1)  QQRM(3) = 0.1                              SEDI 60
+        QQOU(3) = QQIN(3) - QQRM(3)                                     SEDI 63
+ 3820 IF (QQRM(3) .LT. 0.1 .AND. DEPTH .NE. 0.0)  QQRM(3) = 0.1         SEDI 65
+      IF (DEPTH .EQ. 0.0)  QQRM(3) = 0.0                                SEDI 66
+      IF (QQOU(3) .LT. 0.0)  QQOU(3) = 0.0                              SEDI 71
+C                   MASS BALANCE INEXACT IN THIS CASE                   SEDI 72
+ 3850   SCRM(3) = SSRM(3)/(QQRM(3)*FACTOR)                              SEDI 73
+        BCRM(3) = BDRM(3)/(QQRM(3)*FACTOR)                              SEDI 74
+        SCOU(3) = SSOU(3)/(QQOU(3)*FACTOR)                              SEDI 75
+```
+
+Theorem `sedim_negative_outflow`: with separate tanks (ISTOR = 1) the sludge flow is at least 0.1 cfs, so an inflow below 0.1 cfs leaves as a negative flow; SEDI 60-63 has no test. With sedimentation in the storage basin (ISTOR = 2) the cards clip the outflow at zero and say so at SEDI 72. Theorem `sedim_empty_basin_zero_divisor`: when the basin's depth is zero, SEDI 66 sets the sludge flow to zero and SEDI 73-74 divide by it. SEDI 75 divides by the outflow that SEDI 71 has just set to zero.
+
+![Volume IV program listing, PDF page 171: cards SEDI 27 to SEDI 60.](evidence/SEDI27-60_volume_IV_listing_page171.png)
+
+*Volume IV program listing, PDF page 171: cards SEDI 27 to SEDI 60.*
+
+A lead, not a result: the Kingman Lake deck of Volume II uses sedimentation in the storage basin with a pump that stops at zero depth, and the swmm1-c archive's own test of that deck records non-finite values on its output tape. Whether these divisions are their source was not established here.
+
+### 46. Treatment: chlorine
+
+```fortran
+ 7200   CL2DEM = BCIN(7)/10.0                                           TREA730
+      IF (CL2DEM .LT.  6.0)  CL2DEM =  6.0                              TREA731
+      IF (CL2DEM .GT. 25.0)  CL2DEM = 25.0                              TREA732
+        BCREDU  = 2.0*CL2DEM                                            TREA737
+      IF (BCREDU .GT. BCIN(7))  BCREDU = 0.50*BCIN(7)                   TREA738
+        BCOU(7) = BCIN(7) - BCREDU                                      TREA739
+```
+
+Theorem `cl2_bcou_range`: the BOD leaving the contact tank is between nothing and what entered. Theorems `cl2_below_12` and `cl2_from_12`: under 12 mg/l the tank halves the BOD; from 12 to 60 mg/l it takes off 12 mg/l. Theorem `cl2_not_monotone`: the two rules do not meet. 11.9 mg/l in gives 5.95 mg/l out, and 12 mg/l in gives none.
+
+```fortran
+        QKILL = CONVOL/(15.0*60.0)                                      KILL  8
+      IF (QKILL .GT. QQIN)  QKILL = QQIN                                KILL  9
+        F     = QKILL/QQIN                                              KILL 10
+        CCIN  = CCIN*SCIN/SCIF                                          KILL 12
+        CCTR  = CCIN*0.001                                              KILL 13
+        CCOU  = F*CCTR + (1.0-F)*CCIN                                   KILL 14
+```
+
+KILL computes the coliforms left after a dosed fraction F of the flow has had a 99.9 percent kill (theorem `killF_range`: F is between 0 and 1). CCIN is an argument, so KILL 12 changes the caller's CCIN. When a deck chlorinates in the flotation unit (TREA476 or TREA516) and also has a contact tank (TREA752), KILL runs twice. Theorem `kill_twice_forgets_first`: the second call starts from the CCIN the first call left and overwrites CCOU, so the result does not depend on the first tank's volume. The first dose is charged to CL2UT(3) and kills nothing, and the solids ratio is applied twice. The build names the routine SKILL; the listing has KILL.
+
+![Volume IV program listing, PDF page 176: subroutine KILL.](evidence/KILL1-18_volume_IV_listing_page176.png)
+
+*Volume IV program listing, PDF page 176: subroutine KILL.*
+
+### 47. Treatment: the cascade conserves, on three slightly different constants (properties)
+
+- Theorem `plant_conserves`: every level ends with OUT = IN - REMOVED and TRLINK hands OUT to the next level, so over any number of levels what leaves the plant plus everything removed is what entered. With the overflow added back at TREA772-775, the release balances the inflow.
+- Theorem `removal_fraction_range`: a removal fraction between 0 and 1 leaves an outflow between nothing and the inflow. The flotation, fine-screen and sedimentation levels clip their fractions into such a range.
+- Three constants turn pounds into mg/l: 16050 (TREA301), CONVER = 1000000/(DT*60*62.4) (STOR 77) and FACTOR = 0.646*8.35*DT/1440 (SEDI 48, TREA619). Theorems `conversion_16050_vs_conver` and `conversion_16050_vs_factor`: they differ by 0.152 percent and a little over 0.2 percent, so a load computed with one and turned back with another changes by that much. The coliform cards use 28.32 litres per cubic foot going in (TREA303) and 28.3 coming out (TREA776).
+
 ## What this does not show
 
 - Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.
@@ -735,10 +822,11 @@ When the basin stands at its maximum depth, the inflow is cut to QOMAX, the basi
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE, the printing code, the catch-basin and BOD parts of SFQUAL, the tree ordering at HYDR 67-87.
-- Transport has three stages. Not modelled there: FILTH, the shape tables behind PSI, the flow divider, lift station and backwater elements, the melt index in INFIL, and the element sequencing in SLOP. Storage has three stages: the routing in SROUTE, the plug bookkeeping in PLUGS, and the time step with the two flow splits in TREAT. Not modelled: the pumped outlet (STRA 68-136), the treatment levels in TREAT (TREA330-800: screens, sedimentation, flotation, chlorination), SEDIM, HIGHRF, KILL and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
+- Transport has three stages. Not modelled there: FILTH, the shape tables behind PSI, the flow divider, lift station and backwater elements, the melt index in INFIL, and the element sequencing in SLOP. Storage has four stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, and the treatment levels. Not modelled: the pumped outlet (STRA 68-136), the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the high-rate filters (HIGHRF), the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. The Executive Block is not modelled.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Eleven places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Fourteen places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
+- Stage 18 has no experiment of any kind. Its findings are algebra on the cards, three of them checked against the listing page images. The negative flows and the divisions by zero need small or clean inflows; how often a real deck reaches them is not known from this work.
 - Stage 17 has no engine experiment. Its four checks use `checks/storage_dt_check.py`, SROUTE, INTERP and the orifice table in exact rational arithmetic, written for this report; it is not the engine. Finding 40 rests on the cards, two listing page images, the call tree and the algebra. Nobody has run a gravity-outlet deck through the 1971 program for this report.
 - Stage 16 has no engine experiment. Its three checks use `checks/plugs_port.py`, PLUGS in exact rational arithmetic with a level-pool basin written for this report. The port is not the engine. That it gives every plug exactly back without card PLUG 30, through every branch the six runs reach, is the evidence that it follows the cards.
 - Stage 13 has no engine experiment either. Its six checks use `checks/swflow_port.py`, a double-precision Python port of the hydraulic core of SWFLOW written for this report. The port is not the engine. Its agreement with the 1971 printed table to 0.003 ft is the evidence that it follows the cards.

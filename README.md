@@ -4,11 +4,11 @@ Theorems about EPA SWMM Version 1 (October 1971, report 11024 DOC 10/71, Volume 
 listing): the Runoff Block (stages 1 to 9, Fortran cards and the C translation in
 `swmm1-runoff-engine`) and the Transport Block (stage 10, the routing equation; stage 11, quality
 routing, load units, the clock and infiltration; stage 15, the element loop in TRANS), the Storage Block (stage 12, level-pool
-routing; stage 16, plug flow; stage 17, the time step and the flow splits in TREAT) and the Receiving Water Block (stage 13, the flow routine SWFLOW; stage 14, quality).
+routing; stage 16, plug flow; stage 17, the time step and the flow splits in TREAT; stage 18, the treatment levels) and the Receiving Water Block (stage 13, the flow routine SWFLOW; stage 14, quality).
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 13 December 2026: all seventeen files compile under Lean 4.24.0.** 200 theorems, no `sorry`,
+**Status, 13 December 2026: all eighteen files compile under Lean 4.24.0.** 217 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -34,7 +34,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Trans.lean` | Stage 15. Transport element loop: surcharge, infiltration and barrels, the iteration counter, dry-weather deposition |
 | `Swmm1/Plugs.lean` | Stage 16. Storage plug flow: which storage PLUGS needs, the outflow as a sum of plugs, the zero part-plug |
 | `Swmm1/Treat.lean` | Stage 17. Storage: the time step inside SROUTE, the bypass and no-flood splits in TREAT, the clock |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 200 theorems, and its output |
+| `Swmm1/Levels.lean` | Stage 18. Storage: the treatment levels (bar racks, microstrainers, sedimentation, chlorine), the cascade |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 217 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -58,7 +59,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds four engines from `engine/c`, checks all 200 statements without Lean (36 false controls
+It builds four engines from `engine/c`, checks all 217 statements without Lean (39 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.

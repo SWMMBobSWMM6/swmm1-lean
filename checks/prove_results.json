@@ -1,11 +1,15 @@
 {
- "theorems": 200,
- "checked": 200,
- "passed": 200,
+ "theorems": 217,
+ "checked": 217,
+ "passed": 217,
  "failed": [],
  "missing": [],
  "extra": [],
  "examples": {
+  "Levels": {
+   "evaluated": 2,
+   "in_lean": 2
+  },
   "Loops": {
    "evaluated": 7,
    "in_lean": 7
@@ -84,7 +88,10 @@
   "PLUG 30-31 is exact with the storage at the end of the step": "refused, as it should be",
   "a part-plug of exactly zero lets the run go on": "refused, as it should be",
   "SROUTE passes on the rated outflow with DT converted twice": "refused, as it should be",
-  "the no-flood split never sends the basin more than arrived": "refused, as it should be"
+  "the no-flood split never sends the basin more than arrived": "refused, as it should be",
+  "bar racks never take out more solids than arrive": "refused, as it should be",
+  "more BOD into the chlorine tank never means less out": "refused, as it should be",
+  "a second chlorination adds to the first": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -1089,6 +1096,91 @@
    "kind": "exact",
    "ok": true,
    "detail": "fuel 0..29, every hour, KMIN in steps of 7 up to the bound"
+  },
+  "removal_fraction_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "plant_conserves": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "induction step by z3; 0 to 24 levels exactly"
+  },
+  "bar_rack_threshold_value": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic: 5.40015625 mg/l"
+  },
+  "bar_rack_negative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ms_effluent_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ms_rate_divisor_zero": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic"
+  },
+  "ms_negative_outflow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "cl2_bcou_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "cl2_below_12": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "cl2_from_12": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "cl2_not_monotone": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic: 0 < 5.95"
+  },
+  "killF_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "kill_twice_forgets_first": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random cases; the result is unchanged when the first tank's volume is changed"
+  },
+  "sedim_negative_outflow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "sedim_empty_basin_zero_divisor": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "50 random cases"
+  },
+  "conversion_16050_vs_conver": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic"
+  },
+  "conversion_16050_vs_factor": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact arithmetic: 1.002029"
   }
  }
 }

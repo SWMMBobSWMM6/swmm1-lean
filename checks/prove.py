@@ -567,6 +567,40 @@ def clock_ok(fuel, kmin, khour):
 reg("treat_clock_right", "exact", all(clock_ok(f_, km_, kh_) for f_ in range(0, 30) for kh_ in range(0, 24) for km_ in range(0, 60 * (f_ + 1), 7)), "fuel 0..29, every hour, KMIN in steps of 7 up to the bound")
 EX["Treat"] = [M.treatClock(3, 75, 23) == (15, 0)]
 
+# ---------------------------------------------------------------- Levels
+vE, vX, vSc, vQ, vDt, vB, vNms, vV, vF = RV("ve vx vsc vq vdt vb vnms vconvol vfactor")
+Z("removal_fraction_range", [vE >= 0, vE <= 1, vX >= 0], And(0 <= vX - vE * vX, vX - vE * vX <= vX))
+vR, vRest, vC = RV("vr vrestsum vcasc")
+st_pl, _ = refute([vC + vRest == vX - vR], vC + (vR + vRest) == vX)
+ok_pl = all((lambda x, rs: M.cascade(x, rs) + M.sumRat(rs) == x)(rfr(0, 900), [rfr(-5, 50) for _ in range(n)]) for n in range(0, 25))
+reg("plant_conserves", "z3+exact", st_pl and ok_pl, "induction step by z3; 0 to 24 levels exactly")
+reg("bar_rack_threshold_value", "exact", M.barSSmin == Fr(34561, 6400), "exact arithmetic: 5.40015625 mg/l")
+zLoad = vSc * (vQ * vDt * 60) / 16050; zSsrm = 6 * vQ * z3.Q(646, 1000) * vDt / 1440 * 50 * z3.Q(15, 100)
+Z("bar_rack_negative", [vQ > 0, vDt > 0, vSc < z3.Q(34561, 6400)], zLoad - zSsrm < 0)
+zMs = If(vSc <= 70, vSc * vSc / 140, vSc - 35)
+Z("ms_effluent_range", [vSc >= 0], And(0 <= vSc - zMs, vSc - zMs <= 35))
+reg("ms_rate_divisor_zero", "exact", M.msRemoved(Fr(0)) == 0, "exact arithmetic")
+Z("ms_negative_outflow", [vQ < z3.Q(10, 100) * vNms], vQ - z3.Q(10, 100) * vNms < 0)
+zDem = If(vB / 10 < 6, 6, If(vB / 10 > 25, 25, vB / 10)); zBc = If(2 * zDem > vB, vB - z3.Q(1, 2) * vB, vB - 2 * zDem)
+Z("cl2_bcou_range", [vB >= 0], And(0 <= zBc, zBc <= vB))
+Z("cl2_below_12", [vB < 12], zBc == vB / 2)
+Z("cl2_from_12", [vB >= 12, vB < 60], zBc == vB - 12)
+reg("cl2_not_monotone", "exact", M.cl2Bcou(Fr(12)) < M.cl2Bcou(Fr(119, 10)), "exact arithmetic: 0 < 5.95")
+zKf = If(vV / 900 > vQ, vQ, vV / 900) / vQ
+Z("killF_range", [vV >= 0, vQ > 0], And(0 <= zKf, zKf <= 1))
+ok_k = True
+for trial in range(300):
+    v1, v2, scif_, s3_, s7_, q3_, q7_, c_ = [rfr(0.01, 5000) for _ in range(8)]
+    a_ = M.kill(v2, scif_, s7_, q7_, M.kill(v1, scif_, s3_, q3_, c_)[0])[1]
+    b_ = (M.killF(v2, q7_) * Fr(1, 1000) + (1 - M.killF(v2, q7_))) * (c_ * s3_ / scif_ * s7_ / scif_)
+    ok_k &= a_ == b_ and a_ == M.kill(v2, scif_, s7_, q7_, M.kill(v1 * 7 + 3, scif_, s3_, q3_, c_)[0])[1]
+reg("kill_twice_forgets_first", "exact", ok_k, "300 random cases; the result is unchanged when the first tank's volume is changed")
+Z("sedim_negative_outflow", [vQ < z3.Q(1, 10)], vQ - If(vX < z3.Q(1, 10), z3.Q(1, 10), vX) < 0)
+reg("sedim_empty_basin_zero_divisor", "exact", all(M.sedSludge2(rfr(0, 9), Fr(0)) * rfr(0, 9) == 0 for _ in range(50)), "50 random cases")
+reg("conversion_16050_vs_conver", "exact", Fr(16050) * Fr(624, 10) / 1000000 == Fr(100152, 100000), "exact arithmetic")
+reg("conversion_16050_vs_factor", "exact", Fr(1002, 1000) < Fr(16050) * Fr(646, 1000) * Fr(835, 100) / 86400, "exact arithmetic: 1.002029")
+EX["Levels"] = [M.cl2Bcou(Fr(12)) == 0, M.cl2Bcou(Fr(119, 10)) == Fr(119, 20)]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -607,6 +641,9 @@ ctrl("PLUG 30-31 is exact with the storage at the end of the step", refute([], p
 ctrl("a part-plug of exactly zero lets the run go on", M.plugBranch(M.plugCap(M.plugBack(Fr(1200), Fr(600), Fr(600), Fr(1200)), Fr(600))) == 2000)
 ctrl("SROUTE passes on the rated outflow with DT converted twice", refute([uD != 0], uO * uD / (60 * uD) == uO)[0])
 ctrl("the no-flood split never sends the basin more than arrived", refute([uQ > 0, uQm >= 0], (uQm / uQ) * uQ <= uQ)[0])
+ctrl("bar racks never take out more solids than arrive", refute([vQ > 0, vDt > 0, vSc >= 0], zLoad - zSsrm >= 0)[0])
+ctrl("more BOD into the chlorine tank never means less out", refute([vB >= 0, vX >= vB], If(2 * If(vX / 10 < 6, 6, If(vX / 10 > 25, 25, vX / 10)) > vX, vX / 2, vX - 2 * If(vX / 10 < 6, 6, If(vX / 10 > 25, 25, vX / 10))) >= zBc)[0])
+ctrl("a second chlorination adds to the first", all((lambda v1, v2, sc, q, c: M.kill(v2, sc, sc, q, M.kill(v1, sc, sc, q, c)[0])[1] < M.kill(v2, sc, sc, q, c)[1])(rfr(100, 900), rfr(100, 900), rfr(1, 9), rfr(1, 9), rfr(1, 9)) for _ in range(20)))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files
