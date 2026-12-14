@@ -1003,6 +1003,66 @@ Z("tstc_cost_units", [], mlCa * 43560 / 43560 + mlCy * 27 / 27 + mlCp == mlCa + 
 EX["Melt"] = [M.interpDay(0, 10, 29) == 9, M.interpDay(10, 0, 1) == 10, M.firstAbove(lambda j: 700, 360, 1) == 361, M.meltEnd(lambda j: 700, 1000, 61, 300, 0) == 319,
               M.meltEnd(lambda j: 749, 1000, 61, 300, 0) == 361, M.tstcPrinted(1, [(True, True), (True, False)]) == [], M.tstcPrinted(1, [(True, False), (True, True)]) == [1]]
 
+# ---------------------------------------------------------------- Boundary
+bdRuns = []
+for _ in range(400):
+    cs, hi = rfr(0, 30), rfr(0, 20)
+    steps = [(rfr(0, 9000), cs + hi * Fr(random.randint(0, 100), 100)) for _ in range(random.randint(0, 12))]
+    xme = 1 + rfr(0, 5000) * random.choice((0, 1)); xmeo = hi * (xme - 1) * Fr(random.randint(0, 100), 100)
+    bdRuns.append((cs, hi, steps, xme, xmeo))
+reg("ebb_run_bounds", "exact", all((lambda r: 1 <= r[0] and 0 <= r[1] <= hi * (r[0] - 1))(M.ebbRun(cs, (xme, xmeo), steps)) for cs, hi, steps, xme, xmeo in bdRuns), "400 random ebb runs of 0 to 12 steps")
+bdX, bdXme, bdXmeo, bdCs, bdHi, bdC, bdConc, bdQin, bdVol, bdDq = RV("bdx bdxme bdxmeo bdcs bdhi bdc bdconc bdqin bdvol bddq")
+zfc = lambda x, xme, xmeo, cs: x / xme * xmeo + cs
+Z("flood_conc_bounds", [bdX >= 0, bdX <= 1, bdXme >= 1, bdXmeo >= 0, bdXmeo <= bdHi * (bdXme - 1), bdHi >= 0], And(bdCs <= zfc(bdX, bdXme, bdXmeo, bdCs), zfc(bdX, bdXme, bdXmeo, bdCs) <= bdCs + bdHi))
+zsrc = lambda c, madd, vol, dq: c + madd / vol * dq
+bdZero = lambda f: all(f(rfr(0, 20), rfr(0, 20), rfr(0, 9000), Fr(0), rfr(1, 4000)) for _ in range(50))        # VOL = 0: Lean's x/0 = 0
+ok, r = refute([bdDq != 0, bdVol != 0], zsrc(bdC, bdConc * bdQin / bdDq, bdVol, bdDq) == bdC + bdConc * bdQin / bdVol)
+reg("ocean_step_free_of_deltq", "z3+exact", ok and bdZero(lambda c, conc, qin, vol, dq: M.sourceStep(c, M.rdiv(conc * qin, dq), vol, dq) == c + M.rdiv(conc * qin, vol)), "z3 with VOL != 0: %s; VOL = 0 by exact evaluation" % r)
+Z("ocean_never_lowers", [bdDq != 0, bdConc >= 0, bdQin >= 0, bdVol > 0], bdC <= zsrc(bdC, bdConc * bdQin / bdDq, bdVol, bdDq))
+reg("clean_ocean_changes_nothing", "exact", all((lambda c, xme, xmeo, qin, vol, dq: M.sourceStep(c, M.rdiv(M.floodConc(Fr(0), xme, xmeo, Fr(0)) * qin, dq), vol, dq) == c)(rfr(0, 20), random.choice((Fr(0), rfr(1, 9000))), rfr(0, 90000), rfr(0, 9000), random.choice((Fr(0), rfr(1, 90000))), random.choice((Fr(0), rfr(1, 4000)))) for _ in range(400)), "400 random cases, zeros included")
+bdHalf = bdDq / 2
+ok, r = refute([bdDq != 0, bdVol != 0], zsrc(zsrc(bdC, bdConc * bdQin / bdHalf, bdVol, bdHalf), bdConc * bdQin / bdHalf, bdVol, bdHalf) - bdC == 2 * (zsrc(bdC, bdConc * bdQin / bdDq, bdVol, bdDq) - bdC))
+reg("halving_the_step_doubles_it", "z3+exact", ok and bdZero(lambda c, conc, qin, vol, dq: M.sourceStep(M.sourceStep(c, M.rdiv(conc * qin, dq / 2), vol, dq / 2), M.rdiv(conc * qin, dq / 2), vol, dq / 2) - c == 2 * (M.sourceStep(c, M.rdiv(conc * qin, dq), vol, dq) - c)), "z3 with VOL != 0: %s; VOL = 0 by exact evaluation" % r)
+def bd_state(): return (random.randint(0, 3), 1 + rfr(0, 9000), rfr(0, 90000), rfr(0, 50))
+bdT = [(rfr(0, 1), rfr(0, 30), rfr(1, 4000), bd_state(), rfr(0, 9000), rfr(1, 9000), rfr(0, 40)) for _ in range(600)]
+reg("ebb_keeps_load", "exact", all(M.tideStep(x, cs, dq, s, -qin * random.choice((0, 1)), qou, c)[3] == s[3] for x, cs, dq, s, qin, qou, c in bdT), "600 random states with IFLG 0 to 3, outflow above zero, inflow zero or below")
+reg("flood_sets_load", "exact", all(M.tideStep(x, cs, dq, (1,) + s[1:], qin + 1, qou * random.choice((0, 1)), c)[3] == M.rdiv(M.floodConc(x, s[1], s[2], cs) * (qin + 1), dq) for x, cs, dq, s, qin, qou, c in bdT), "600 random states with IFLG = 1 and inflow above zero")
+reg("slack_forgets_the_ebb", "exact", all((lambda r: r[1] == 1 + qou and r[2] == qou * (c - cs))(M.tideStep(x, cs, dq, M.tideStep(x, cs, dq, (2,) + s[1:], Fr(0), Fr(0), qin), Fr(0), qou, c)) for x, cs, dq, s, qin, qou, c in bdT), "600 random states with IFLG = 2")
+bdDt, bdAs, bdS, bdW1, bdP, bdD, bdQou = RV("bddt bdas bds bdw1 bdp bdd bdqou")
+zwp = lambda dt, as_, sumq: dt / as_ * (-sumq - bdW1 * bdP)                    # the power is one unknown number
+Z("weir_booked_outflow", [bdAs != 0, bdDt != 0], zwp(bdDt, bdAs, bdS) * bdAs / bdDt + bdS == -(bdW1 * bdP), "all reals, the power as an unknown number")
+Z("weir_fixed_point", [bdAs != 0, zwp(bdDt, bdAs, bdS) == bdD], bdAs * bdD == bdDt * (-bdS - bdW1 * bdP), "all reals, the power as an unknown number")
+ok, r = refute([bdAs != 0], zwp(bdDt, bdAs, bdQou + bdS) == zwp(bdDt, bdAs, bdS) - bdDt / bdAs * bdQou)
+bdPw = lambda v: v * v * v / 7 + 1
+reg("half_step_counts_weir_twice", "z3+exact", ok and all((lambda dt, s_, q, w1, h, d: M.weirPass(dt, Fr(0), q + s_, w1, bdPw, h, d) == M.weirPass(dt, Fr(0), s_, w1, bdPw, h, d) - M.rdiv(dt, Fr(0)) * q)(rfr(1, 300), rfr(-900, 900), rfr(0, 900), rfr(0, 2000), rfr(0, 5), rfr(-1, 1)) for _ in range(50)), "z3 with AS != 0: %s; AS = 0 by exact evaluation" % r)
+bdQs, bdDe, bdQ1, bdTi, bdTz = RV("bdqs bdde bdq1 bdti bdtz")
+ztp = lambda qinst, delt, q1, time, ttp: (qinst * delt + q1 * (time - ttp)) / delt
+Z("tape_regular_step", [bdDe != 0], ztp(bdQs, bdDe, bdQ1, bdTi, bdTi - bdDe) == bdQs + bdQ1)
+Z("tape_first_step", [bdDe != 0], ztp(bdQs, bdDe, bdQ1, bdTz + bdDe, 0) == bdQs + bdQ1 * (1 + bdTz / bdDe))
+Z("tape_first_step_volume", [bdDe != 0], bdDe * (ztp(bdQs, bdDe, bdQ1, bdTz + bdDe, 0) - ztp(bdQs, bdDe, bdQ1, bdTz + bdDe, bdTz)) == bdQ1 * bdTz)
+bdTS = [tuple(rfr(0, 2000000, 1) for _ in range(6)) for _ in range(300)]
+reg("tape_end_holds_last", "exact", all((lambda r: r[1] == s[3] and r[0] == s[2] and r[2] == 1000000)(M.tapeEndPass(s)) for s in bdTS), "300 random states")
+reg("tape_end_loop", "exact", all(not (t < M.tapeEndPasses(n + 1, s)[2]) for s in bdTS[:60] for t in (Fr(1000000), Fr(1000300), Fr(3000000)) for n in range(0, 40)), "60 random states, three times at or past 1,000,000 s, 1 to 40 passes")
+bdTp, bdTl = RV("bdtp bdtl")
+Z("loop_tape_end_advances", [bdTp < bdTl], And(bdTl < bdTl + bdTl - bdTp, (bdTl + bdTl - bdTp) - bdTl == bdTl - bdTp))
+bdQ2, bdTe, bdTo = RV("bdq2 bdte bdto")
+zcq = lambda t: bdQs + bdQ1 + (bdQ2 - bdQ1) / (bdTe - bdTo) * (t - bdTo)
+Z("card_at_ends", [bdTo < bdTe], And(zcq(bdTo) == bdQs + bdQ1, zcq(bdTe) == bdQs + bdQ2))
+Z("card_between", [bdTo < bdTe, bdTo <= bdTi, bdTi <= bdTe, bdQ1 <= bdQ2], And(bdQs + bdQ1 <= zcq(bdTi), zcq(bdTi) <= bdQs + bdQ2))
+Z("card_past_the_card", [bdTo < bdTe, bdTe < bdTi, bdQ1 < bdQ2], bdQs + bdQ2 < zcq(bdTi))
+bdW, bdCo = RV("bdw bdco")
+zfw = lambda w, c: -(w * w) * c * z3.Q(864, 100000000)
+Z("wind_head_on_negative", [bdW != 0, bdCo > 0], zfw(bdW, bdCo) < 0)
+Z("wind_reverses", [], zfw(bdW, -bdCo) == -zfw(bdW, bdCo))
+Z("wind_cross_is_zero", [], zfw(bdW, 0) == 0)
+reg("wdir_57", "exact", Fr(360, 57) - 2 * Fr(355, 113) > Fr(32, 1000) and Fr(355, 113) > Fr(314159265358979, 100000000000000), "exact fractions; 355/113 is above pi to 15 digits")
+bdS0 = (0, Fr(0), Fr(0), Fr(0)); bdF2 = M.tideStep(Fr(1), Fr(0), Fr(3600), M.tideStep(Fr(1), Fr(0), Fr(3600), bdS0, Fr(900), Fr(0), Fr(10)), Fr(360), Fr(0), Fr(10))
+EX["Boundary"] = [M.ebbRun(Fr(2), (Fr(1), Fr(0)), [(Fr(100), Fr(12)), (Fr(300), Fr(11)), (Fr(200), Fr(10))]) == (601, 5300), M.floodConc(Fr(1, 2), Fr(601), Fr(5300), Fr(2)) == 2 + Fr(2650, 601),
+                  M.sourceStep(Fr(10), Fr(4 * 5000, 3600), Fr(50000000), Fr(3600)) == 10 + Fr(4, 10000),
+                  M.tideStep(Fr(1), Fr(0), Fr(3600), M.tideStep(Fr(1), Fr(0), Fr(3600), bdF2, Fr(0), Fr(500), Fr(10)), Fr(0), Fr(800), Fr(9))[3] == bdF2[3],
+                  M.tapeInside(Fr(10), Fr(300), Fr(5), Fr(46800 + 300), Fr(0)) == 795,
+                  M.tapeEndPass((Fr(5400), Fr(12), Fr(6000), Fr(6), Fr(5400), Fr(0))) == (6000, 6, 1000000, 0, 6000, 7200)]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -1092,6 +1152,12 @@ ctrl("a line and its mirror image give mirror-image tables", all(M.interpDay(a, 
 ctrl("with groundwater given the four sources are added", refute([mlG > 0, mlDi > 0], If(mlG > 0, mlG, mlRi + mlSi + mlDi) == mlG + mlRi + mlSi + mlDi)[0])
 ctrl("the cost summary treats outlet type 9 as a gravity outlet", M.tstcBranch(9) == M.tstcBranch(2))
 ctrl("a flooded unit leaves the other units' summaries alone", all(M.tstcPrinted(1, [(True, True)] + rest) == M.tstcPrinted(2, rest) for rest in ([(True, False)], [(True, False), (True, False)])))
+ctrl("the flood load carries the water that came in, DELTQ seconds of it", refute([bdDq != 0, bdVol != 0], zsrc(bdC, bdConc * bdQin / bdDq, bdVol, bdDq) == bdC + bdConc * bdQin * bdDq / bdVol)[0])
+ctrl("the load at the boundary junction is zero on an ebb step", all(M.tideStep(x, cs, dq, s, Fr(0), qou, c)[3] == 0 for x, cs, dq, s, qin, qou, c in bdT))
+ctrl("the half step counts the weir once", refute([bdAs != 0], zwp(bdDt, bdAs, bdQou + bdS) == zwp(bdDt, bdAs, bdS))[0])
+ctrl("the first tape step is the steady inflow plus the tape flow whatever TZERO", refute([bdDe != 0], ztp(bdQs, bdDe, bdQ1, bdTz + bdDe, 0) == bdQs + bdQ1)[0])
+ctrl("past 1,000,000 seconds some pass gets to label 435", any(Fr(1000300) < M.tapeEndPasses(n + 1, s)[2] for s in bdTS[:60] for n in range(0, 40)))
+ctrl("360 degrees over 57 is the full circle to a thousandth", abs(Fr(360, 57) - 2 * Fr(355, 113)) < Fr(1, 1000))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

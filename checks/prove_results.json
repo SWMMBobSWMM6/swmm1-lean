@@ -1,11 +1,15 @@
 {
- "theorems": 398,
- "checked": 398,
- "passed": 398,
+ "theorems": 423,
+ "checked": 423,
+ "passed": 423,
  "failed": [],
  "missing": [],
  "extra": [],
  "examples": {
+  "Boundary": {
+   "evaluated": 6,
+   "in_lean": 6
+  },
   "Filth": {
    "evaluated": 1,
    "in_lean": 1
@@ -173,7 +177,13 @@
   "a line and its mirror image give mirror-image tables": "refused, as it should be",
   "with groundwater given the four sources are added": "refused, as it should be",
   "the cost summary treats outlet type 9 as a gravity outlet": "refused, as it should be",
-  "a flooded unit leaves the other units' summaries alone": "refused, as it should be"
+  "a flooded unit leaves the other units' summaries alone": "refused, as it should be",
+  "the flood load carries the water that came in, DELTQ seconds of it": "refused, as it should be",
+  "the load at the boundary junction is zero on an ebb step": "refused, as it should be",
+  "the half step counts the weir once": "refused, as it should be",
+  "the first tape step is the steady inflow plus the tape flow whatever TZERO": "refused, as it should be",
+  "past 1,000,000 seconds some pass gets to label 435": "refused, as it should be",
+  "360 degrees over 57 is the full circle to a thousandth": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -2168,6 +2178,131 @@
    "kind": "z3",
    "ok": true,
    "detail": "all reals: unsat"
+  },
+  "ebb_run_bounds": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random ebb runs of 0 to 12 steps"
+  },
+  "flood_conc_bounds": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ocean_step_free_of_deltq": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "z3 with VOL != 0: unsat; VOL = 0 by exact evaluation"
+  },
+  "ocean_never_lowers": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "clean_ocean_changes_nothing": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random cases, zeros included"
+  },
+  "halving_the_step_doubles_it": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "z3 with VOL != 0: unsat; VOL = 0 by exact evaluation"
+  },
+  "ebb_keeps_load": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random states with IFLG 0 to 3, outflow above zero, inflow zero or below"
+  },
+  "flood_sets_load": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random states with IFLG = 1 and inflow above zero"
+  },
+  "slack_forgets_the_ebb": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random states with IFLG = 2"
+  },
+  "weir_booked_outflow": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, the power as an unknown number: unsat"
+  },
+  "weir_fixed_point": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, the power as an unknown number: unsat"
+  },
+  "half_step_counts_weir_twice": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "z3 with AS != 0: unsat; AS = 0 by exact evaluation"
+  },
+  "tape_regular_step": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tape_first_step": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tape_first_step_volume": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "tape_end_holds_last": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "300 random states"
+  },
+  "tape_end_loop": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "60 random states, three times at or past 1,000,000 s, 1 to 40 passes"
+  },
+  "loop_tape_end_advances": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "card_at_ends": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "card_between": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "card_past_the_card": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "wind_head_on_negative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "wind_reverses": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "wind_cross_is_zero": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "wdir_57": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "exact fractions; 355/113 is above pi to 15 digits"
   }
  }
 }

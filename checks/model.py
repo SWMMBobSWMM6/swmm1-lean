@@ -414,3 +414,27 @@ def tstcPrinted(k, units):
     if not cost: return tstcPrinted(k + 1, rest)
     return [] if flood else [k] + tstcPrinted(k + 1, rest)
 def tstcTotal(cpacre, aplan, cpcuyd, stormx, cps): return cpacre * aplan / Fr(43560) + cpcuyd * stormx / Fr(27) + cps
+
+# ---- stage 30: the boundaries of the Receiving Water Block (Boundary.lean)
+def ebbRun(cs, s, steps):
+    xme, xmeo = s
+    for qou, c in steps: xme, xmeo = xme + qou, xmeo + qou * (c - cs)
+    return (xme, xmeo)
+def floodConc(xrqd, xme, xmeo, cs): return rdiv(xrqd, xme) * xmeo + cs
+def floodSet(xrqd, cs, deltq, s, qin): return (1, s[1], s[2], rdiv(floodConc(xrqd, s[1], s[2], cs) * qin, deltq))   # (IFLG, XME, XMEO, MADD)
+def ebbAdd(cs, s, qou, c): return (2, s[1] + qou, s[2] + qou * (c - cs), s[3])
+def tideStep(xrqd, cs, deltq, s, qin, qou, c):
+    if s[0] >= 2: return floodSet(xrqd, cs, deltq, s, qin) if qou <= 0 else ebbAdd(cs, s, qou, c)
+    s0 = (s[0], Fr(1), Fr(0), s[3]) if s[0] < 1 else s
+    if qin > 0 or qou <= 0: return floodSet(xrqd, cs, deltq, s0, qin)
+    return ebbAdd(cs, (s[0], Fr(1), Fr(0), s[3]), qou, c)
+def weirPass(dt, as_, sumq, w1, pw, head, d): return rdiv(dt, as_) * (-sumq - w1 * pw(head + d / 2))
+def tapeInside(qinst, delt, q1, time, ttp): return rdiv(qinst * delt + q1 * (time - ttp), delt)
+def tapeEndPass(s):
+    t1, q1, t2, q2, ttp, acc = s
+    return (t2, q2, Fr(1000000), Fr(0), t2, acc + q1 * (t2 - ttp))
+def tapeEndPasses(n, s):
+    for _ in range(n): s = tapeEndPass(s)
+    return s
+def cardQ(qinst, q1, q2, te, teo, time): return qinst + q1 + rdiv(q2 - q1, te - teo) * (time - teo)
+def fwind(wind, cosv): return -(wind * wind) * cosv * Fr(864, 100000000)

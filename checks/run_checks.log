@@ -3,10 +3,10 @@ one-trip variant written; 2 loop lines changed, 2 counters added
 wrote c/sfqual_atot.c (1 line changed) and c/sfqual_kland.c (4 lines changed)
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 398 | checked: 398 | passed: 398
-by method: {'exact': 131, 'z3': 230, 'z3+exact': 30, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Melt': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 85 of 85
+theorems in Lean files: 423 | checked: 423 | passed: 423
+by method: {'exact': 139, 'z3': 244, 'z3+exact': 33, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Boundary': (6, 6), 'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Melt': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 91 of 91
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -112,6 +112,22 @@ PASS D2 a flooded unit that asked for costs ends the routine, so the unit after 
 PASS D3 outlet type 9 (weir and orifice) gets the two pump lines: STORF over QPUMP*DT, with a QPUMP no card of that type reads type 6: 5.0 steps to empty; type 9 with QPUMP = 0: inf (STORF 6,000 cu ft) or nan (STORF 0)
 PASS D4 the cards as the report quotes them; QPUMP is read on one card, TSTR182, for outlet type 6; the C has the same eight cases and falls into L4600 INFI 20-102, TSTC 36-93, TSTR150, TSTR182
 melt and storage-cost checks: all pass
+PASS F1 the compiled SWFLOW.c gives the 52 stages of Table 6-4 of the 1971 User's Manual largest difference from the printed table 0.0047 ft, from the stage 13 port 0.0053 ft
+PASS F2 with a weir at the boundary and a steady flow, the junction above the weir stands below the weir pond, by about DELT*Q/(2*AS); with the weir counted once at the half step it stands above, the same for every time step pond 2,000,000 sq ft, DELT 300 s: pond 2.088 ft, junction above it 1.815 ft; counted once: 2.080 and 2.083
+PASS F3 a weir crest above the water: the power of a negative number is not a number, the boundary junction's channel is then taken as dry, and the run goes to its end with no message while the water rises behind crest 2 ft, water 0 ft: boundary stage nan, no outflow, 9.00 ft behind it after two days
+PASS F4 a tape that starts at 13:00: the first storm step is given the first tape flow times 1 + TZERO/DELT; the water added is that flow times TZERO first step 795 cfs where the tape has 5; 234,000 cu ft added; the tape itself holds 415,200 cu ft to its last record
+PASS F5 each tape flow is used from its own time to the next record's; the first from time zero; the last for the rest of the run the last record, 6 cfs, is still coming in 25 hours later; 922,200 cu ft taken in, against 415,200 on the tape
+PASS F6 with a tape, the run does not get past 1,000,000 seconds of storm time: the program goes round cards SWFL258-277 without end 14 days of 25 hours: stopped by the harness clock after 302 records (277 hours of storm time = 997,200 s); 12 days end; 14 days without a tape end
+PASS F7 hydrograph cards: with cards further apart than DELT the inflow is the straight line between them; with cards closer than DELT one card is read a step and the line through the last two is carried on to the time of the step cards every 150 s (0, 50, 200, 500, 300, 100, 20, 0 cfs) with DELT 300 s and a steady 10 cfs: the steps get 110, 510, 1410, -490 cfs where the cards say 210, 310, 30, 10
+PASS F8 the wind force is -WIND**2 * 8.64E-6 times the cosine of WDIR/57. less the channel's bearing: full along the channel, not zero across it, and the same on every channel when the junction cards carry no coordinates a channel running north: wind from 90 degrees gives -0.8 percent of the full force, from 270 degrees 2.4 percent; a channel running east under a wind from 360 degrees: 3.3 percent
+PASS F9 the cards as the report quotes them, and the same statements in the C LOOP124-241, SWFL144-477 and the weir cards, which carry no sequence numbers in the listing
+PASS G1 a port of the quality cycle (LOOP 91-261) gives the concentrations the compiled LOOPQL.c gives 120 cases, 6,000 quality steps; largest relative difference 8.3e-07
+PASS G2 an estuary at 10 mg/l with a clean ocean and XRQD = 0 is at 10 mg/l at every junction after ten days; with other values a flood step never lowers the boundary junction ten tides, each bringing in 40 percent of the estuary's volume: every junction still 10.000000 mg/l
+PASS G3 the same flood with a quality step of 3600, 1800 and 900 s: what the ocean adds to the boundary junction doubles when the step is halved, with the same water coming in rise at the boundary junction 0.00101, 0.00202, 0.00405 mg/l for 6, 12, 25 steps; the water that came in is 78 percent of the junction each time
+PASS G4 through the ebb the boundary junction keeps receiving the load of the last flood step; a copy of LOOPQL.c that sets it to zero on the ebb ends lower load 5.814 (mg/l)(cfs) held for 13 ebb steps; boundary junction after ten days 10.01724 mg/l, 10.01389 with the load zero on the ebb
+PASS G5 one step without flow in the middle of an ebb: the flood that follows is given the mean of the ebb steps after it, not of the whole ebb flood concentration 7.1934 mg/l; mean excess of the steps after the still one 7.1934, of the whole ebb 5.9932
+PASS G6 the records the compiled SWFLOW.c writes for the manual's deck, read by the compiled LOOPQL.c: the port agrees, and 10 mg/l everywhere stays 10 mg/l through two days of tide, rain and 2620 cfs of inflow 50 quality steps on the 18-junction network; largest relative difference from the port 3.2e-07
+Receiving Water boundary checks: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -122,8 +138,8 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-✔ [31/33] Built Swmm1.Melt (2.2s)
-✔ [32/33] Built Swmm1 (301ms)
-Build completed successfully (33 jobs).
-Lean: build passed; 398 theorems, axioms listed in checks/axioms.txt
+✔ [32/34] Built Swmm1.Boundary (3.4s)
+✔ [33/34] Built Swmm1 (575ms)
+Build completed successfully (34 jobs).
+Lean: build passed; 423 theorems, axioms listed in checks/axioms.txt
 All checks passed.

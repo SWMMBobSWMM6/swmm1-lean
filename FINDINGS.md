@@ -1,12 +1,12 @@
 # SWMM 1 (1971) in Lean 4: findings
 
-Robert E. Dickinson and Claude (Anthropic). Version 0.22, 13 December 2026. US customary units, as on the 1971 cards.
+Robert E. Dickinson and Claude (Anthropic). Version 0.23, 14 December 2026. US customary units, as on the 1971 cards.
 
 ### Where this stands
 
-Twenty-eight stages are done: 398 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
+Twenty-eight stages are done: 423 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem.
 
-Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 230 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 85 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
+Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 244 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 91 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree.
 
 The first Lean build, of the nine Runoff files, failed at four proof steps out of 85 theorems (`wire_no_error`, `wF_strict_mono`, `remdd_keeps_tenth`, `cNext_range`). All four were repaired without touching a statement. Lean also showed that the hypothesis 0 < m was not needed in `ind_aligned` and `ind_in_range`, and it was dropped. Stages 10 to 12 were written with Lean at hand.
 
@@ -31,6 +31,8 @@ Stage 27 went back to the Runoff engine. HYDRO puts the gutters in order of comp
 Stage 28 finished SFQUAL, Runoff's surface quality routine, on the engine. The largest finding of the stage is in the nine cards that add up the area draining to an inlet. They run again at every subarea of the inlet and add the later subareas again, so an inlet with three or more quality subareas gets too large an area, too small a runoff per acre, and too little washoff. Thirty acres on one inlet gave 193 lb of suspended solids as one or two subareas, 124 lb as three and 32 lb as six, with the same water (finding 86). The coliform factor is looked up with the inlet's subscript, not the subarea's (finding 87), and the average coliform concentration of the summary comes from an array used with both subscripts (finding 88).
 
 Stage 29 compiled two more routines of the C translation, both in Transport: INFIL, for its melt index, and TSTCST, the cost summary of the storage element. The melt cards are sound as arithmetic: 3,000 cases gave the same melt in a port of the cards and in the compiled C, and the division on INFI 96 cannot be by zero (finding 91). What the user has to know is that the 360-day year of the degree-day card does not wrap. The same climate gave a freezing area NAREA1 of 29,109 when the card starts in January and 43,139 when it starts in July or October, and on 15 June a melt of 0, 52 and 59 percent of RSMAX for the three starts (finding 92). In TSTCST an outlet of type 9 runs into the pump cards and divides by a pumping rate no card of that type reads (finding 94), and a flooded unit ends the summary for the unit after it (finding 95).
+
+Stage 30 went to the edges of the Receiving Water Block and compiled its two main routines from the C translation, SWFLOW and LOOPQL. The compiled SWFLOW gives the 52 stages the 1971 User's Manual prints for its example, within 0.0047 ft (finding 96). Three findings change results. In the quality program the ocean can add to the boundary junction and cannot take away: an estuary at 10 mg/l beside a clean ocean is at 10 mg/l at every junction ten tides later (finding 97). With a weir at the boundary in place of the tide, the half step takes the weir flow off twice, and in a steady flow toward a pond of 2,000,000 sq ft with a 300-second step the junction above the weir stands 0.27 ft below the pond (finding 101). A storm hydrograph on tape that starts at 13:00 puts 795 cfs into the first step where the tape has 5, and a run with a tape does not get past 1,000,000 seconds of storm time (findings 103 and 104).
 
 ### Fortran and C: one transcription or two?
 
@@ -82,6 +84,7 @@ The two languages differ in one rule that matters here. FORTRAN IV on the IBM 36
 | 27 | GutterOrder | HYDR 67-87; RHYD171-207; GUTT 25-34 | The loop that builds the order is a queue: every gutter it reads has its upstream gutters later in the list found, so earlier in the order of computation, and the list is closed under 'drains into'. Gutters whose way downstream never reaches the inlet are never listed. The shift leaves the array as it was above the order. | The Runoff C engine with its probes: 200 shuffled decks, a loop deck, a 100-gutter deck, eleven gutters at the inlet, a dummy gutter; a port of the array cards on 3,000 card sets; seven checks, all pass. Four places checked against the listing page images |
 | 28 | SfqualLoads | SFQU184-289, 428 | ATOT for an inlet is the first two areas, twice the third, three times the fourth and so on, never below the true area and above it from the third subarea. Soluble BOD washed off and catch-basin BOD never exceed what was held. An inlet's coliforms are one factor times its solids. TCCOLI of a two-subarea inlet after n steps holds n c1 + n(n+1)/2 c2. | The Runoff C engine and two changed copies of sfqual.c: thirty acres split one to six ways, a bit-for-bit check of ATOT, coliform factors read from the tape, the printed average coliforms against the two-subscript total, zero dry days, a land use of 7; eight checks, all pass. Three places checked against the listing page images |
 | 29 | Melt | INFI 18-103; TSTC 31-93; TSTR150, 182 | The daily table keeps the twelve monthly values and every day lies between its two months; FORTRAN's division drops the fraction downward on a rising stretch and upward on a falling one. MFREZ is a day above 750 or 361; the freezing area is at least 1; MLTEN is between MLTBE and 361; the divisor of INFI 96 is positive. A groundwater figure replaces the other three sources. Outlet type 9 takes the branch of type 6 in TSTCST; a flooded unit ends the list of summaries; an acre and a cubic yard cost the two unit prices. | INFIL.c and TSTCST.c compiled unchanged: 3,000 melt cases against a port, one climate with three starting months, a storm on day 360, the groundwater case; 300 cost summaries, flooded units, the nine outlet types. |
+| 30 | Boundary | LOOP167-190, 241; SWFL144, 171-173, 254-307, 370-382, 472-482 | Over an ebb XME is at least 1 and XMEO no more than the largest excess times the outflow; the flood concentration lies between the ocean's and the ebb's. The source step turns the flood load into concentration times QIN over VOL, with no DELTQ; it never lowers the junction; two half steps add twice one step. An ebb step leaves MADD alone; a still step restarts the sums. A weir pass books the weir flow of the level it started from; the half step differs from a single count by DELT2*QOU/AS. The first tape step multiplies the tape flow by 1 + TZERO/DELT; past the tape the last flow is current until 1,000,000 s, and from then no pass leaves the loop. Card inflow is a line between cards and beyond them. The wind force has the sign of minus the cosine. | SWFLOW.c and LOOPQL.c compiled unchanged: the manual's deck against its printed table; a weir with three time steps and two pond areas; a crest above the water; tapes that start at 0:00 and 13:00; a 14-day run; cards closer than DELT; five wind directions; 120 quality cases against a port; one tide at three quality steps; SWFLOW's records through LOOPQL. |
 
 ## Findings register
 
@@ -2063,8 +2066,219 @@ Theorem `tstc_cost_units`: one acre of land (43,560 sq ft) costs CPACRE and one 
 
 *Volume IV program listing, PDF page 112: cards TSTC 61 to TSTC 94.*
 
+### 96. Receiving Water: the compiled SWFLOW gives the stage table printed in the 1971 User's Manual (a property)
+
+Stage 13 ran the example deck of the User's Manual (Volume III, Table 6-3) through a Python port of SWFLOW's hydraulic core and compared it with the stages the manual prints for junctions 2 and 8 (Table 6-4). Stage 30 runs the same deck through `engine_all/c/SWFLOW.c`, the f2c translation, compiled unchanged. INDATA and TIDCF are not compiled: the Python side hands SWFLOW the numbers they make of the cards (`checks/recv_run.py`).
+
+Check F1: over the 52 printed stages the compiled C differs from the manual by at most 0.0047 ft, and from the stage 13 port by at most 0.0053 ft. The C is single precision, the port double. This is the first whole routine of Transport, Storage or Receiving Water in this report to be run as compiled code against a 1971 printed result.
+
+### 97. Receiving Water quality: the ocean can add to the boundary junction and cannot take away
+
+```fortran
+      DO 230 KC=1,KCONO                                                 LOOP167
+      IC=ICON(KC)                                                       LOOP168
+      IF(IFLG-1) 208,210,220                                            LOOP169
+  208 DO 209 KCC=1,KCON                                                 LOOP170
+      XME(KCC)=1.                                                       LOOP171
+  209 XMEO(KCC)=0.                                                      LOOP172
+  210 IF(QIN(JGW)) 211,211,215                                          LOOP173
+  211 IF(QOU(JGW)) 215,215,221                                          LOOP174
+  215 IFLG=1                                                            LOOP175
+      IF(IC.EQ.0) GO TO 218                                             LOOP176
+      MADD(JGW,IC)=((XRQD/XME(IC)*XMEO(IC)+CSAT(KC))*QIN(JGW))/DELTQ    LOOP177
+  218 MADD(JGW,KC)=((XRQD/XME(KC)*XMEO(KC)+CS(KC)  )*QIN(JGW))/DELTQ    LOOP178
+      GO TO 230                                                         LOOP179
+  220 IF(QOU(JGW)) 215,215,226                                          LOOP180
+  221 IFLG=2                                                            LOOP181
+  227 XME(KC)=XME(KC)+QOU(JGW)                                          LOOP188
+      XMEO(KC)=XMEO(KC)+QOU(JGW)*(C(JGW,KC)-CS(KC))                     LOOP189
+  230 CONTINUE                                                          LOOP190
+  288 C(J,KC) = C(J,KC)+(MADD(J,KC)/VOL(J))*DELTQ                       LOOP241
+```
+
+JGW is the junction where the receiving water meets the ocean. While water leaves there (QOU above zero) the cards add up the outflow in XME and the outflow times the concentration above the ocean's, CS, in XMEO. When water enters (QIN above zero) they give the junction a load: XRQD times the mean of that excess, plus CS, times QIN. The load goes into the concentration through the source step, LOOP241, like the load of an outfall. Nothing else in LOOPQL happens at the boundary on a flood step: the advection cards (stage 15) take only the channels that flow into a junction, and on the flood the channels at JGW flow out of it.
+
+So on the flood the boundary junction keeps the concentration the ebb left, and the load is added on top. Theorem `ocean_never_lowers`: with a concentration and a QIN that are not negative, a flood step never lowers the junction. Theorem `clean_ocean_changes_nothing`: with CS = 0 and XRQD = 0 it leaves the junction exactly as it was, whatever came in. The water that comes in has, in effect, the concentration of the junction it enters.
+
+Check G2, `engine_all/c/LOOPQL.c` compiled unchanged: four junctions in a line, 10 mg/l of a conservative substance everywhere, a tide that brings in 40 percent of the estuary's volume on each flood, CS = 0, XRQD = 0. After ten tides every junction holds 10.000000 mg/l. With XRQD = 1 the boundary junction ends at 10.0170 mg/l, above where it started. In 250 quality steps and four other settings no flood step lowered the boundary junction.
+
+Check G6 took the records the compiled SWFLOW writes for the manual's deck and gave them to the compiled LOOPQL: eighteen junctions, the manual's tide and rain, 2,620 cfs of inflow at five junctions. With 10 mg/l everywhere, CS = 0 and XRQD = 0, every junction is at 10 mg/l after the two days. The inflow junctions hold their concentration too: in this scheme a junction's own concentration stands for the concentration of whatever enters it, and that has to be set on the junction cards.
+
+![Volume IV program listing, PDF page 215: cards LOOP169 to LOOP183.](evidence/LOOP169-183_volume_IV_listing_page215.png)
+
+*Volume IV program listing, PDF page 215: cards LOOP169 to LOOP183.*
+
+![Volume IV program listing, PDF page 216: cards LOOP184 to LOOP199.](evidence/LOOP184-199_volume_IV_listing_page216.png)
+
+*Volume IV program listing, PDF page 216: cards LOOP184 to LOOP199.*
+
+### 98. Receiving Water quality: the ocean's load is divided by DELTQ, and the source step multiplies by DELTQ
+
+```fortran
+      MADD(JTT,KC)=CPP                                                  INQU259
+  229 MADD(J,KC)=MADD(J,KC)*QIN(J)                                      INQU309
+ 2301 MADD(J,KC)=MADD(J,KC)*0.1857                                      INQU349
+  218 MADD(JGW,KC)=((XRQD/XME(KC)*XMEO(KC)+CS(KC)  )*QIN(JGW))/DELTQ    LOOP178
+  288 C(J,KC) = C(J,KC)+(MADD(J,KC)/VOL(J))*DELTQ                       LOOP241
+```
+
+Every other load in MADD is a concentration times a flow: pounds a day times 0.1857 is mg/l times cfs, and the oxygen of an inflow is its mg/l times QIN (INQU309). The source step divides by the volume and multiplies by DELTQ, the length of the quality step in seconds. QIN at the boundary is a flow too: SWFLOW writes the average of QIN(JGW) over the hydraulic steps (SWFL499, 547). The ocean's load is that concentration times that flow, divided by DELTQ.
+
+Theorem `ocean_step_free_of_deltq`: a flood step raises the boundary junction by the concentration times QIN over VOL. DELTQ has gone. Theorem `halving_the_step_doubles_it`: two quality steps of half the length, with the same flow and concentration, add twice what one step adds.
+
+| Quality step, s | Flood steps | Water in, percent of the junction | Rise at the boundary junction, mg/l |
+|---|---|---|---|
+| 3600 | 6 | 78 | 0.00101 |
+| 1800 | 12 | 79 | 0.00202 |
+| 900 | 25 | 80 | 0.00405 |
+
+Check G3, the compiled C: the same flood into the same estuary, everything at 5 mg/l, an ocean at CS = 5 mg/l, XRQD = 0, run with three quality steps. The water that comes in is the same each time, about three quarters of the junction's volume. What it adds to the junction doubles each time the step is halved. A worked example in the Lean file: 5,000 cfs for an hour at 4 mg/l into 50,000,000 cu ft is 18,000,000 cu ft of water, 36 percent of the junction, and the junction rises by 0.0004 mg/l.
+
+Findings 97 and 98 together: the exchange with the ocean, as coded, is close to none. XRQD and CS move the answer in the fourth decimal place.
+
+### 99. Receiving Water quality: through the ebb the boundary junction keeps receiving the load of the last flood step
+
+The ebb branch, labels 221 to 227, stores into XME and XMEO and nothing else. MADD(JGW,KC) keeps what the last flood step put there, and the source step adds it at every quality step of the ebb, with no water coming in. Theorem `ebb_keeps_load`: on a step with outflow and no inflow the load is what it was.
+
+Check G4, the compiled C, XRQD = 1, CS = 5 mg/l, ten tides: the load printed after each step is 5.814 (mg/l)(cfs) on the last flood step and the same on the 13 ebb steps after it. A copy of `LOOPQL.c` with the load set to zero on the ebb, made to measure this, leaves the boundary junction at 10.01389 mg/l where the stock file leaves 10.01724. The effect is small because of finding 98.
+
+### 100. Receiving Water quality: the mean of the ebb (properties, and two things to know)
+
+- Theorem `ebb_run_bounds`: over any run of ebb steps with concentrations between CS and CS + hi, XME is 1 or more, XMEO is not negative, and XMEO is at most hi times the outflow added up. Theorem `flood_conc_bounds`: with XRQD between 0 and 1 the flood concentration lies between CS and CS + hi.
+- To know, first: XME starts at 1, not 0, so the division on LOOP178 cannot be by zero. The 1 counts as one cfs of outflow at the ocean's concentration. Three ebb steps of 100, 300 and 200 cfs give XME = 601.
+- To know, second: the mean is of the last unbroken run of ebb steps. A step with neither inflow nor outflow in the middle of an ebb goes to label 215, and the next ebb step starts the sums again at label 221. Theorem `slack_forgets_the_ebb`. Check G5, the compiled C: with one still step put in the middle of an ebb, the flood that follows is given 7.1934 mg/l, the mean of the steps after the still one; the mean of the whole ebb is 5.9932.
+- Check G1: a port of the quality cycle and the compiled `LOOPQL.c` gave the same concentrations in 120 cases and 6,000 quality steps, a third of them with a decaying substance and its oxygen; largest relative difference 8.3e-07.
+
+### 101. Receiving Water: with a weir at the boundary the half step takes the weir flow off twice
+
+```fortran
+      SUMQ=QOU(J)-QIN(J)+(EVAP-PREC)*AS(J)+SUMQ                         SWFL370
+      IF (J.EQ.JGW.AND.ISWCH(1).NE.1) GO TO 650                         SWFL370T
+  650 CONTINUE
+      DELHH=0.
+      DO 655 ICT=1,3
+      DELHH=DELT2/AS(J)*(-SUMQ-WEIR1*(H(JGW)-WEIR2+DELHH/2.)**WEIR3)
+  655 CONTINUE
+      HT(J)=H(J)+DELHH
+
+      DVOL=(HN(JGW)-H(JGW))*AS(JGW)                                     SWFL475
+      QOU(JGW)=0.                                                       SWFL476
+      QIN(JGW)=(DVOL/DELT)+SUMQ                                         SWFL477
+      IF (QIN(JGW).GT.0.) GO TO 815                                     SWFL478
+      QOU(JGW)=-QIN(JGW)                                                SWFL479
+```
+
+When switch 1 is not 1 the boundary junction is not a tide but a pond behind a weir: WEIR1 times the head over WEIR2 to the power WEIR3. The six cards at label 650 carry no sequence numbers in the 1971 listing. At the end of each step SWFL475-479 book the weir flow as QOU(JGW). At the next half step SWFL370 puts QOU(JGW) into SUMQ, and the cards at 650 then take the weir flow off again. The full step (SWFL474A-F) starts from the channels alone and counts it once.
+
+Theorem `half_step_counts_weir_twice`: the half-step level is lower by DELT2 times QOU over AS than with the weir counted once. That level is the one the channels see when their flows for the step are worked out. In a steady flow Q the channel into the pond needs its slope, so the junction above settles lower by about that amount: DELT times Q over twice the pond's area.
+
+| Pond area, sq ft | DELT, s | Weir pond, ft | Junction above, ft | Junction above, weir counted once, ft | Difference, ft | DELT*Q/(2*AS), ft |
+|---|---|---|---|---|---|---|
+| 20,000,000 | 300 | 2.0801 | 2.0603 | 2.0833 | 0.0230 | 0.0225 |
+| 20,000,000 | 150 | 2.0801 | 2.0724 | 2.0833 | 0.0109 | 0.0112 |
+| 20,000,000 | 75 | 2.0801 | 2.0781 | 2.0833 | 0.0052 | 0.0056 |
+| 2,000,000 | 300 | 2.0883 | 1.8148 | 2.0833 | 0.2685 | 0.2250 |
+| 2,000,000 | 150 | 2.0809 | 1.9727 | 2.0833 | 0.1106 | 0.1125 |
+| 2,000,000 | 75 | 2.0802 | 2.0314 | 2.0833 | 0.0520 | 0.0563 |
+
+Check F2, `engine_all/c/SWFLOW.c` compiled unchanged: four junctions in a line, 3,000 cfs entering at the far end, a weir of coefficient 1,000, crest at 0 and exponent 1.5 at the boundary, run to a steady state. The weir pond stands at the head that passes 3,000 cfs, 2.080 ft. The junction above it stands below the pond in every run, with the water flowing toward the weir, and its level changes with the time step. The fifth column is a copy of `SWFLOW.c` with one line added so that the half step counts the weir once: the junction above stands 0.0032 ft above the pond for every time step and pond area. The copy is there to measure the effect; it is not offered as the repair.
+
+![Volume IV program listing, PDF page 232: cards SWFL351 to SWFL382, with the weir cards at label 650.](evidence/SWFL351-382_volume_IV_listing_page232.png)
+
+*Volume IV program listing, PDF page 232: cards SWFL351 to SWFL382, with the weir cards at label 650.*
+
+![Volume IV program listing, PDF page 234: cards SWFL461 to SWFL491.](evidence/SWFL461-491_volume_IV_listing_page234.png)
+
+*Volume IV program listing, PDF page 234: cards SWFL461 to SWFL491.*
+
+### 102. Receiving Water: the weir cards have no branch for water below the crest, and three passes
+
+- The head H(JGW) - WEIR2 + DELHH/2 goes to the power WEIR3 whatever its sign. Check F3, the compiled C: crest at 2 ft, water at 0 ft. The power of a negative number is not a number; the stage at the boundary is not a number from the first step; the dry-channel test at SWFL423 does not pass for a value that is not a number, so the channel at the boundary is given no flow; and the run goes to its end with no message. The 3,000 cfs has nowhere to go and stands 9.00 ft deep behind the boundary after two days. With the crest at the starting water level the run is in order.
+- Theorem `weir_booked_outflow`: the outflow SWFL477 books is the weir formula at the level the last pass started from, not at the level it stores. Theorem `weir_fixed_point`: if the passes have settled, the change of level times the area is the time step times the net inflow with the weir at the middle of the change. There are three passes and no test that they have settled.
+- The boundary junction's full step takes no rain and no evaporation: SWFL487 is for the other junctions. With a tide that does not matter, since the stage is given. With a weir the rain on the pond is in the half step and not in the full step.
+
+### 103. Receiving Water: the first storm step takes the first tape flow for all the time since midnight
+
+```fortran
+      READ (N21)      NSTEPS,MJSW,NQUAL,TDELT,TZERO,TAREA               SWFL128X
+      TTP=0.                                                            SWFL144
+      TIME=TZERO                                                        SWFL154
+  418 QIN(J)=QINST(J)*DELT                                              SWFL257
+  420 IF(TIME-TT(I2)) 435,425,425                                       SWFL258
+  440 QIN(J)=(QIN(J)+QT(L,I1)*(TIME-TTP))/DELT                          SWFL280
+      TTP=TIME                                                          SWFL281
+
+      TIME=TZERO                                                        LOOP 80
+      TTP=TIME                                                          LOOP 81
+```
+
+Storm hydrographs come to the Receiving Water Block on the tape an earlier block wrote. Its header carries TZERO, the clock time at which the storm starts, in seconds: Runoff writes 3600 times the hour plus 60 times the minute (RHYD 26). SWFLOW sets its storm clock TIME to TZERO and averages the tape flow over each step from TTP, the end of the step before, to TIME. TTP starts at zero. LOOPQL reads the same tape for the loads and starts TTP at TIME.
+
+Theorem `tape_first_step`: on the first storm step the tape flow is multiplied by 1 + TZERO/DELT. Theorem `tape_first_step_volume`: the water added beyond a start at TZERO is the first tape flow times TZERO. Theorem `tape_regular_step`: on every later step the inflow is the steady inflow plus the tape flow.
+
+Check F4, the compiled C: a tape that starts at 13:00 (TZERO = 46,800 s), a first flow of 5 cfs, DELT = 300 s, a steady inflow of 10 cfs. The first storm step is given 795 cfs. The same tape with TZERO = 0 gives 15. Every later step is the same in the two runs. The first step adds 234,000 cu ft; the tape holds 415,200 cu ft to its last record.
+
+![Volume IV program listing, PDF page 228: cards SWFL119 to SWFL152.](evidence/SWFL119-152_volume_IV_listing_page228.png)
+
+*Volume IV program listing, PDF page 228: cards SWFL119 to SWFL152.*
+
+### 104. Receiving Water: the last tape flow goes on to 1,000,000 seconds, and there the program goes round without end
+
+```fortran
+  420 IF(TIME-TT(I2)) 435,425,425                                       SWFL258
+  425 DO 430 L=1,MJSW                                                   SWFL259
+      J=ISW(L)                                                          SWFL260
+  430 QIN(J)=QIN(J)+QT(L,I1)*(TT(I2)-TTP)                               SWFL261
+      TTP=TT(I2)                                                        SWFL262
+      ITEMP=I2                                                          SWFL263
+      I2=I1                                                             SWFL264
+      I1=ITEMP                                                          SWFL265
+      IF(NINREC-NSTEPS) 431,432,432                                     SWFL266
+  432 TT(I2)=1000000.                                                   SWFL274
+      DO 433 L=1,MJSW                                                   SWFL275
+  433 QT(L,I2)=0.                                                       SWFL276
+      GO TO 420                                                         SWFL277
+
+ 2030 TT(I2)=TT(I1)+TT(I1)-TT(I2)                                       LOOP124
+```
+
+The cards hold two tape records: the current one, whose flow is in use, and the next. When the tape has no more records they make up a next record of zero flow at 1,000,000 seconds.
+
+- Each tape flow is in use from its own time to the time of the next record, and the first from time zero. Check F5, the compiled C, records every 600 s and DELT = 300 s: each tape flow is given to the two steps after its record time, and the first to four.
+- Theorem `tape_end_holds_last`: after the last record is taken in, its flow is the current flow and the next time is 1,000,000 s. Check F5: the last record of the test tape is 6 cfs, and 6 cfs is still entering 25 hours later. The 25-hour run took in 922,200 cu ft of storm water; the tape holds 415,200 to its last record. LOOPQL puts its made-up record one tape interval after the last (LOOP124, theorem `loop_tape_end_advances`), so the loads stop where the flow goes on.
+- Theorem `tape_end_loop`: once TIME is 1,000,000 or more, every pass through SWFL259-277 leaves the next tape time at 1,000,000, so the test at SWFL258 sends the program round again. No number of passes reaches label 435. Check F6, the compiled C: a 14-day run of 25-hour days with a tape wrote 302 records for the quality program, 277 hours of storm time, and then did not come back; the harness stopped it after eight seconds. The same deck for 12 days ends, and so does the 14-day deck without a tape. 1,000,000 seconds is 11.6 days.
+
+![Volume IV program listing, PDF page 230: cards SWFL237 to SWFL282.](evidence/SWFL237-282_volume_IV_listing_page230.png)
+
+*Volume IV program listing, PDF page 230: cards SWFL237 to SWFL282.*
+
+### 105. Receiving Water: hydrographs from cards, and the wind (properties, and four things to know)
+
+```fortran
+      IF(TIME.LE.TE) GO TO 480                                          SWFL288
+      TEO=TE                                                            SWFL289
+      READ (N5,104) TE,(QE(JJ,2),JJ=1,NJSW)                             SWFL295
+      SLOPE=(QE(L,2)-QE(L,1))/(TE-TEO)                                  SWFL306
+  500 QIN(J)=QINST(J)+QE(L,1)+SLOPE*(TIME-TEO)                          SWFL307
+
+      FWIND(N)=-WIND**2*COS(WDIR/57.-ATAN2((X(NH)-X(NL)),(Y(NH)-Y(NL))))SWFL172
+     1 *8.64E-6                                                         SWFL173
+```
+
+- Theorems `card_at_ends`, `card_between`: between two hydrograph cards the inflow is the straight line from one to the other, and a rising hydrograph stays between them.
+- To know, first: one card is read a step. Theorem `card_past_the_card`: when TIME is past the later card the line is carried on beyond it. Check F7, the compiled C: cards every 150 s (0, 50, 200, 500, 300, 100, 20, 0 cfs) with DELT = 300 s and a steady 10 cfs. The four steps get 110, 510, 1410, -490 cfs; the cards at those times say 210, 310, 30, 10. With the cards 600 s apart the steps are on the line.
+- To know, second: TEO is first stored at SWFL289. On a first step that is not yet past the first card it is used as storage left it; the C has zero there.
+- Theorems `wind_head_on_negative`, `wind_reverses`, `wind_cross_is_zero`: a wind from the bearing of a channel's higher-numbered end pushes toward the lower-numbered end, the opposite wind pushes the other way, and a cosine of zero gives no force. Check F8: the compiled C gives the formula for three channels and five directions.
+- To know, third: WDIR/57. is not degrees to radians (theorem `wdir_57`: 360 degrees comes out 0.033 past the full circle). A channel running north gets 0.8 percent of the full force, with the opposite sign, from a wind at 90 degrees and 2.4 percent from one at 270 degrees; a channel running east gets 3.3 percent from a wind at 360 degrees.
+- To know, fourth: the bearing comes from the X and Y of the junction cards. Without them every channel gets the full force along its own numbering, whichever way it runs (check F8).
+
+![Volume IV program listing, PDF page 229: cards SWFL170 to SWFL177.](evidence/SWFL170-177_volume_IV_listing_page229.png)
+
+*Volume IV program listing, PDF page 229: cards SWFL170 to SWFL177.*
+
 ## What this does not show
 
+- Stage 30 compiled two routines. `engine_all/c/SWFLOW.c` and `LOOPQL.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, storage starts at zero, and INDATA, TIDCF, INQUAL, SWQUAL, PRTOUT and QPRINT are not compiled: the harnesses do their part, in Python for INDATA and TIDCF (taken from the stage 13 port). Apart from the manual's deck, the networks, tides, weirs, tapes and loads are chosen for the test. What the authors meant the ocean exchange to do was not looked up in the User's Manual; findings 97 to 99 say what the cards do. Whether any 1971 run used the weir boundary, a tape with a start time other than zero, or more than eleven days of storm time is not known from this work. What an IBM 360 did with a negative number to a real power (finding 102) is not known; the compiled C follows IEEE arithmetic. The two changed copies, of `SWFLOW.c` and of `LOOPQL.c`, measure findings 101 and 99 and are not repairs. Powers, sines and cosines are not modelled in Lean. Not examined: the tape and card loads of LOOPQL beyond stage 15, the plot tape, the dry-junction cards at the boundary junction, and a junction on both the tape list and the card list.
 - Stage 29 compiled two routines. `engine_all/c/INFIL.c` and `TSTCST.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, and storage starts at zero. `SIN` is not modelled in Lean: the theorem takes the sine as a number between 0 and 1, which holds because the argument is at most 359/360 of 3.1416, below pi. The degree-day values of finding 92 are chosen for the test; none is from a 1971 deck. Which month the User's Manual tells the user to start the degree-day card with was not looked up, so finding 92 says what the cards do with each start, not that a 1971 user was led to the wrong one. What an IBM 360 left in a DO variable after the loop ran out, and what it did on the division by zero of finding 94 (an interrupt, with or without the run going on), are not known from this work. That IBM's FORTRAN IV went on to the next statement when a computed GO TO had no label for the value is from the language manual as Claude knows it; the manual was not re-read for this report. The rest of INFIL, the apportioning by conduit, is in stage 15. TSTCST's place in a full Transport run was read from the cards, not run.
 - Stage 28 ran generated decks, not 1971 decks; how many quality subareas a real deck put on one inlet is not known from this work. The comment at SFQU217 calls a subarea a common land use, and there are five land uses, which fits the loop of five at SFQU190; the finding holds from three. The two changed copies of `sfqual.c` measure findings 86 and 87 and are not repairs: what the authors meant ATOT to be was not looked up in the User's Manual. `EXP` is not modelled in Lean; ERT and CBCENT are numbers between 0 and 1. Not examined: subareas of one inlet on cards that are not consecutive, CCOLI on steps without runoff (it keeps its last value), and the print-back of the summary beyond the average coliform column.
 - Stage 27 models the queue as a list in Lean, not the array NGUT with its index NSPOT. That the array cards do what the list does rests on the port of check A2 and on the engine. The engine is the Runoff C of this project, not the 1971 program: its storage follows the COMMON cards word for word, which is why reading gutter 0 lands on NGUT(160) and PCTZER, but what an IBM 360 did at GUTT 34 with that subscript (an addressing exception, or a word from elsewhere in storage) is not known. The double computation of finding 84 was measured on one deck. A gutter number on two cards, which would put a gutter in the queue twice, was not examined.
@@ -2082,9 +2296,9 @@ Theorem `tstc_cost_units`: one acre of land (43,560 sq ft) costs CPACRE and one 
 - Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.
 - The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.
 - Not modelled in Runoff: HCURVE and the printing code.
-- Transport has eleven stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, and the velocity-head term DV of the water-surface slope beyond its sign. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the print-out and the cost routines. Receiving Water has two stages. Not modelled there: the wind term, the weir boundary, the hydrograph inputs, the exchange at the tide junction in LOOPQL (LOOP 167-190) and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.
+- Transport has eleven stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, and the velocity-head term DV of the water-surface slope beyond its sign. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the print-out and the cost routines. Receiving Water has three stages. Not modelled there: the tide fit TIDCF, the triangle input TRIAN, the plot tape and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.
 - Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.
-- The Fortran is a 2026 transcription of a scanned listing. Fifty-seven places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287, INFI 17-60, INFI 61-104, TSTC 31-59, TSTC 61-94, TSTR147-151). The rest rests on the earlier transcription work.
+- The Fortran is a 2026 transcription of a scanned listing. Sixty-four places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287, INFI 17-60, INFI 61-104, TSTC 31-59, TSTC 61-94, TSTR147-151, LOOP169-183, LOOP184-199, SWFL119-152, SWFL170-177, SWFL237-282, SWFL351-382, SWFL461-491). The rest rests on the earlier transcription work.
 - Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.
 - Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.
 - Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.
@@ -2096,8 +2310,8 @@ Theorem `tstc_cost_units`: one acre of land (43,560 sq ft) costs CPACRE and one 
 
 ## How to rerun it
 
-`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
+`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the fifteen checks on the boundaries of the Receiving Water Block, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report.
 
 ## AI use
 
-Claude (Anthropic) did this work on 12 and 13 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c and TSTCST.c are compiled for findings 72 to 81 and 91 to 95, and the two changed copies of sfqual.c that measure findings 86 and 87. Bob is responsible for what is published.
+Claude (Anthropic) did this work from 12 to 14 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c, TSTCST.c, SWFLOW.c and LOOPQL.c are compiled for findings 72 to 81 and 91 to 105, and the changed copies of sfqual.c, SWFLOW.c and LOOPQL.c that measure findings 86, 87, 99 and 101. Bob is responsible for what is published.

@@ -1,0 +1,303 @@
+{
+ "F1 the compiled SWFLOW.c gives the 52 stages of Table 6-4 of the 1971 User's Manual": {
+  "ok": true,
+  "largest_difference_from_manual_ft": 0.00472583999999987,
+  "largest_difference_from_port_ft": 0.005342469723918608,
+  "records_for_quality": 50,
+  "note": "largest difference from the printed table 0.0047 ft, from the stage 13 port 0.0053 ft"
+ },
+ "F2 with a weir at the boundary and a steady flow, the junction above the weir stands below the weir pond, by about DELT*Q/(2*AS); with the weir counted once at the half step it stands above, the same for every time step": {
+  "ok": true,
+  "table": [
+   {
+    "pond_sq_ft": 20000000.0,
+    "delt": 300.0,
+    "pond": 2.08008933,
+    "above": 2.06034684,
+    "drop": 0.019742490000000057,
+    "formula": 0.0225,
+    "once_pond": 2.08007526,
+    "once_above": 2.08329916,
+    "outflow": 3000.0
+   },
+   {
+    "pond_sq_ft": 20000000.0,
+    "delt": 150.0,
+    "pond": 2.0800674,
+    "above": 2.07237697,
+    "drop": 0.007690429999999804,
+    "formula": 0.01125,
+    "once_pond": 2.08007169,
+    "once_above": 2.08329606,
+    "outflow": 2999.97925
+   },
+   {
+    "pond_sq_ft": 20000000.0,
+    "delt": 75.0,
+    "pond": 2.08006692,
+    "above": 2.07805753,
+    "drop": 0.00200939,
+    "formula": 0.005625,
+    "once_pond": 2.08008337,
+    "once_above": 2.08330417,
+    "outflow": 2999.99438
+   },
+   {
+    "pond_sq_ft": 2000000.0,
+    "delt": 300.0,
+    "pond": 2.08826375,
+    "above": 1.81476724,
+    "drop": 0.27349650999999997,
+    "formula": 0.225,
+    "once_pond": 2.08008003,
+    "once_above": 2.08330369,
+    "outflow": 2999.99683
+   },
+   {
+    "pond_sq_ft": 2000000.0,
+    "delt": 150.0,
+    "pond": 2.08088946,
+    "above": 1.97271311,
+    "drop": 0.10817634999999992,
+    "formula": 0.1125,
+    "once_pond": 2.08008456,
+    "once_above": 2.08330846,
+    "outflow": 2999.99902
+   },
+   {
+    "pond_sq_ft": 2000000.0,
+    "delt": 75.0,
+    "pond": 2.0801661,
+    "above": 2.03135037,
+    "drop": 0.048815729999999835,
+    "formula": 0.05625,
+    "once_pond": 2.08008957,
+    "once_above": 2.08331156,
+    "outflow": 2999.97559
+   }
+  ],
+  "note": "pond 2,000,000 sq ft, DELT 300 s: pond 2.088 ft, junction above it 1.815 ft; counted once: 2.080 and 2.083"
+ },
+ "F3 a weir crest above the water: the power of a negative number is not a number, the boundary junction's channel is then taken as dry, and the run goes to its end with no message while the water rises behind": {
+  "ok": true,
+  "stage_at_boundary": "nan",
+  "stage_behind_after_two_days_ft": 8.99993324,
+  "crest_ft": 2.0,
+  "start_ft": 0.0,
+  "with_crest_at_the_water": 2.05866504,
+  "note": "crest 2 ft, water 0 ft: boundary stage nan, no outflow, 9.00 ft behind it after two days"
+ },
+ "F4 a tape that starts at 13:00: the first storm step is given the first tape flow times 1 + TZERO/DELT; the water added is that flow times TZERO": {
+  "ok": true,
+  "first_step_cfs": 795.0,
+  "formula_cfs": 795.0,
+  "with_tzero_0_cfs": 15.0,
+  "extra_cu_ft": 234000.0,
+  "tape_cu_ft": 415200.0,
+  "note": "first step 795 cfs where the tape has 5; 234,000 cu ft added; the tape itself holds 415,200 cu ft to its last record"
+ },
+ "F5 each tape flow is used from its own time to the next record's; the first from time zero; the last for the rest of the run": {
+  "ok": true,
+  "first_22_steps": [
+   15.0,
+   15.0,
+   15.0,
+   15.0,
+   50.0,
+   50.0,
+   130.0,
+   130.0,
+   210.0,
+   210.0,
+   160.0,
+   160.0,
+   100.0,
+   100.0,
+   60.0,
+   60.0,
+   35.0,
+   35.0,
+   22.0,
+   22.0,
+   16.0,
+   16.0
+  ],
+  "last_step_cfs": 16.0,
+  "volume_taken_in_cu_ft": 922200.0,
+  "tape_cu_ft": 415200.0,
+  "note": "the last record, 6 cfs, is still coming in 25 hours later; 922,200 cu ft taken in, against 415,200 on the tape"
+ },
+ "F6 with a tape, the run does not get past 1,000,000 seconds of storm time: the program goes round cards SWFL258-277 without end": {
+  "ok": true,
+  "records_written_before": 302,
+  "storm_hours_completed": 277,
+  "twelve_days": [
+   "END"
+  ],
+  "fourteen_days_without_tape": [
+   "END"
+  ],
+  "note": "14 days of 25 hours: stopped by the harness clock after 302 records (277 hours of storm time = 997,200 s); 12 days end; 14 days without a tape end"
+ },
+ "F7 hydrograph cards: with cards further apart than DELT the inflow is the straight line between them; with cards closer than DELT one card is read a step and the line through the last two is carried on to the time of the step": {
+  "ok": true,
+  "cards_600s": [
+   35.0,
+   60.0,
+   135.0,
+   210.0
+  ],
+  "cards_150s": [
+   110.0,
+   510.0,
+   1410.0,
+   -490.0
+  ],
+  "on_the_cards_150s": [
+   210.0,
+   310.0,
+   30.0,
+   10.0
+  ],
+  "note": "cards every 150 s (0, 50, 200, 500, 300, 100, 20, 0 cfs) with DELT 300 s and a steady 10 cfs: the steps get 110, 510, 1410, -490 cfs where the cards say 210, 310, 30, 10"
+ },
+ "F8 the wind force is -WIND**2 * 8.64E-6 times the cosine of WDIR/57. less the channel's bearing: full along the channel, not zero across it, and the same on every channel when the junction cards carry no coordinates": {
+  "ok": true,
+  "table": [
+   {
+    "wdir": 0.0,
+    "north": -0.00345599977,
+    "east": -2.1161896e-19,
+    "percent_north": 99.9999933449074,
+    "percent_east": 6.123233796296296e-15
+   },
+   {
+    "wdir": 90.0,
+    "north": 2.81698813e-05,
+    "east": -0.00345588499,
+    "percent_north": -0.8151007320601851,
+    "percent_east": 99.99667216435184
+   },
+   {
+    "wdir": 180.0,
+    "north": 0.00345554063,
+    "east": 5.63378926e-05,
+    "percent_north": -99.98670804398148,
+    "percent_east": -1.630147355324074
+   },
+   {
+    "wdir": 270.0,
+    "north": -8.45017494e-05,
+    "east": 0.0034549667,
+    "percent_north": 2.4450737673611114,
+    "percent_east": -99.97010127314815
+   },
+   {
+    "wdir": 360.0,
+    "north": -0.00345416297,
+    "east": -0.000112660811,
+    "percent_north": 99.94684519675924,
+    "percent_east": 3.2598614293981476
+   }
+  ],
+  "full": -0.0034560000000000003,
+  "without_coordinates": [
+   -0.00345599977,
+   -0.00345599977,
+   -0.00345599977
+  ],
+  "note": "a channel running north: wind from 90 degrees gives -0.8 percent of the full force, from 270 degrees 2.4 percent; a channel running east under a wind from 360 degrees: 3.3 percent"
+ },
+ "F9 the cards as the report quotes them, and the same statements in the C": {
+  "ok": true,
+  "cards_without_numbers": 10,
+  "note": "LOOP124-241, SWFL144-477 and the weir cards, which carry no sequence numbers in the listing"
+ },
+ "G1 a port of the quality cycle (LOOP 91-261) gives the concentrations the compiled LOOPQL.c gives": {
+  "ok": true,
+  "cases": 120,
+  "quality_steps": 6000,
+  "largest_relative_difference": 8.274887176925934e-07,
+  "note": "120 cases, 6,000 quality steps; largest relative difference 8.3e-07"
+ },
+ "G2 an estuary at 10 mg/l with a clean ocean and XRQD = 0 is at 10 mg/l at every junction after ten days; with other values a flood step never lowers the boundary junction": {
+  "ok": true,
+  "table": [
+   {
+    "xrqd": 0.5,
+    "cs": 0.0,
+    "boundary_after_10_days": 10.0084877,
+    "head_after_10_days": 10.0060778
+   },
+   {
+    "xrqd": 1.0,
+    "cs": 0.0,
+    "boundary_after_10_days": 10.0169716,
+    "head_after_10_days": 10.012145
+   },
+   {
+    "xrqd": 0.0,
+    "cs": 5.0,
+    "boundary_after_10_days": 10.0087461,
+    "head_after_10_days": 10.0063372
+   },
+   {
+    "xrqd": 1.0,
+    "cs": 5.0,
+    "boundary_after_10_days": 10.0172405,
+    "head_after_10_days": 10.012414
+   }
+  ],
+  "tidal_prism_over_volume": 0.40026331072137855,
+  "note": "ten tides, each bringing in 40 percent of the estuary's volume: every junction still 10.000000 mg/l"
+ },
+ "G3 the same flood with a quality step of 3600, 1800 and 900 s: what the ocean adds to the boundary junction doubles when the step is halved, with the same water coming in": {
+  "ok": true,
+  "table": [
+   {
+    "deltq": 3600.0,
+    "flood_steps": 6,
+    "rise": 0.0010127999999998138,
+    "water_in_cu_ft": 160105324.28855142,
+    "junction_cu_ft": 205013329.34257218
+   },
+   {
+    "deltq": 1800.0,
+    "flood_steps": 12,
+    "rise": 0.002022740000000134,
+    "water_in_cu_ft": 159789393.00365043,
+    "junction_cu_ft": 202511620.78117254
+   },
+   {
+    "deltq": 900.0,
+    "flood_steps": 25,
+    "rise": 0.004052640000000274,
+    "water_in_cu_ft": 160026321.97589004,
+    "junction_cu_ft": 201256430.36312515
+   }
+  ],
+  "note": "rise at the boundary junction 0.00101, 0.00202, 0.00405 mg/l for 6, 12, 25 steps; the water that came in is 78 percent of the junction each time"
+ },
+ "G4 through the ebb the boundary junction keeps receiving the load of the last flood step; a copy of LOOPQL.c that sets it to zero on the ebb ends lower": {
+  "ok": true,
+  "load_held": 5.8144331,
+  "ebb_steps_in_a_row": 13,
+  "boundary_after_10_days": 10.0172405,
+  "with_zero_on_the_ebb": 10.0138884,
+  "note": "load 5.814 (mg/l)(cfs) held for 13 ebb steps; boundary junction after ten days 10.01724 mg/l, 10.01389 with the load zero on the ebb"
+ },
+ "G5 one step without flow in the middle of an ebb: the flood that follows is given the mean of the ebb steps after it, not of the whole ebb": {
+  "ok": true,
+  "flood_concentration": 7.193446037656757,
+  "mean_after_the_still_step": 7.193446567811018,
+  "mean_of_the_whole_ebb": 5.993177312731676,
+  "note": "flood concentration 7.1934 mg/l; mean excess of the steps after the still one 7.1934, of the whole ebb 5.9932"
+ },
+ "G6 the records the compiled SWFLOW.c writes for the manual's deck, read by the compiled LOOPQL.c: the port agrees, and 10 mg/l everywhere stays 10 mg/l through two days of tide, rain and 2620 cfs of inflow": {
+  "ok": true,
+  "records": 50,
+  "largest_relative_difference": 3.2158424186700374e-07,
+  "inflow_cfs": 2620.0,
+  "note": "50 quality steps on the 18-junction network; largest relative difference from the port 3.2e-07"
+ }
+}
