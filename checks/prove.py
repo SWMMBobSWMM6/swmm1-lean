@@ -1135,6 +1135,32 @@ EX["Cards"] = [M.readSkip(0, M.blanks(3) + M.digits([2, 5])) == 25 and M.readZer
                M.labelIx(5, 51) == 15 and M.labelIx(5, 52) == 16 and M.labelIx(5, 53) == 17 and M.labelIx(6, 61) == 17 and M.labelIx(5, 0) == -36,
                M.labelIx(1, 19) == 11 and M.labelIx(3, 35) == 11]
 
+# ---------------------------------------------------------------- stage 33: blocks joined by tape (Chain.lean)
+random.seed(3301)
+chTc, chTs, chD = RV("chtc chts chd")
+chN = z3.Int("chn")
+Z("clocks_apart", [chN >= 0], (chTs + z3.ToReal(chN) * chD) - (chTc + z3.ToReal(chN) * chD) == chTs - chTc, "all reals, every step count")
+Z("clocks_agree_iff", [chN >= 0], ((chTs + z3.ToReal(chN) * chD) == (chTc + z3.ToReal(chN) * chD)) == (chTs == chTc), "all reals, every step count")
+def chStorm():
+    t = Fr(0); bs = []
+    for _ in range(random.randint(0, 9)):
+        t += rfr(1, 900, 1); bs.append((rfr(0, 3), t))
+    return bs
+chCases = [(chStorm(), rfr(1, 600, 1), rfr(0, 2000, 1), rfr(0, 1)) for _ in range(400)]
+reg("prec_all_at_once", "exact", all(M.precStep(dl, (bs[-1][1] if bs else Fr(0)) + ex, told, pr, bs) == pr + M.rainDepth(told, bs) for bs, dl, ex, pr in chCases for told in (Fr(0), rfr(-50, 50))),
+    "400 random storms of 0 to 9 cards, a clock at or past the last card, two starting values of TOLD")
+reg("prec_all_at_once_water", "exact", all(M.precStep(dl, (bs[-1][1] if bs else Fr(0)) + ex, Fr(0), Fr(0), bs) * dl == dl * M.rainDepth(Fr(0), bs) for bs, dl, ex, pr in chCases), "the 400 storms")
+reg("twelve_days_end", "exact", all(M.stormAtDay(0, 90000, n) < 1000000 for n in range(0, 13)), "n = 0..12")
+reg("thirteen_days_do_not", "exact", all(1000000 <= M.stormAtDay(0, 90000, n) for n in range(13, 400)), "n = 13..399")
+reg("later_start_sooner", "exact", all(M.stormAtDay(a, p_, n) <= M.stormAtDay(a + b, p_, n) for a in range(0, 86401, 7200) for b in range(0, 86401, 10800) for p_ in (86400, 90000) for n in range(0, 20)),
+    "starts every two hours, days of 24 and 25 hours, 0 to 19 days")
+EX["Chain"] = [M.tapeInside(Fr(50), Fr(300), Fr(446, 100), Fr(82800 + 300), Fr(0)) == 50 + Fr(446, 100) * 277,
+               M.rainDepth(Fr(0), M.manualRain) == Fr(89, 1200),
+               M.precStep(Fr(300), Fr(13500), Fr(0), Fr(0), M.manualRain) == Fr(89, 1200) and Fr(89, 1200) * 300 == Fr(89, 4),
+               M.precStep(Fr(300), Fr(13200), Fr(0), Fr(0), M.manualRain) == (M.rainDepth(Fr(0), M.manualRain) - Fr(21, 100) * 300 / 43200) / 300,
+               M.precStep(Fr(300), Fr(300), Fr(0), Fr(0), M.manualRain) == Fr(3, 100) / 43200,
+               M.stormAtDay(0, 90000, 12) == 990000 and M.stormAtDay(82800, 90000, 12) == 1072800 and M.stormAtDay(82800, 90000, 11) == 982800]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -1242,6 +1268,10 @@ ctrl("every step the tests accept is one of the six", refute([zstep(cdDt)], z3.O
 ctrl("53 at level 5 takes one of level 5's two labels", M.labelIx(5, 53) in (15, 16))
 ctrl("a blank code takes a label inside the table of 21", all(1 <= M.labelIx(L, 0) <= 21 for L in range(1, 8)))
 ctrl("-6P divides what is read by a million", refute([], cdX * 1000000 == cdX / 1000000)[0])
+ctrl("the storm clock and the tide clock agree whatever their two starts", refute([chN >= 0], (chTs + z3.ToReal(chN) * chD) == (chTc + z3.ToReal(chN) * chD))[0])
+ctrl("a step past the last rain time gets the storm's depth divided by DELT", all(M.precStep(Fr(300), Fr(13500) + ex, Fr(0), Fr(0), M.manualRain) == M.rainDepth(Fr(0), M.manualRain) / 300 for ex in (Fr(0), Fr(300), Fr(9000))))
+ctrl("a 13-day run from midnight stays below 1,000,000 seconds", M.stormAtDay(0, 90000, 13) < 1000000)
+ctrl("with a storm at 23:00 twelve days stay below 1,000,000 seconds", M.stormAtDay(82800, 90000, 12) < 1000000)
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

@@ -466,3 +466,16 @@ def near(dt, x): return abs(dt - x) < Fr(1, 10000)
 def stepOk(dt): return any(near(dt, x) for x in (Fr(1, 2), Fr(1), Fr(2), Fr(5, 2), Fr(5), Fr(10)))
 def labelIx(L, c): return c - 10 * L + {1: 2, 2: 4, 3: 6, 4: 11, 5: 14, 6: 16, 7: 18}.get(L, 0)
 def lastCode(L): return {1: 12, 2: 22, 3: 35, 4: 43, 5: 52, 6: 62, 7: 72}.get(L, 0)
+
+# ---- stage 33: blocks joined by tape (Chain.lean)
+def tideClock(tc, d, n): return tc + n * d
+def stormClock(ts, d, n): return ts + n * d
+def rainDepth(told, bs):
+    total = Fr(0)
+    for r, t in bs:
+        total += r * (t - told) / 43200; told = t
+    return total
+def stormAtDay(ts, p, n): return ts + max(n - 1, 0) * p
+manualRain = [(Fr(3, 100), Fr(1800)), (Fr(3, 100), Fr(2700)), (Fr(15, 100), Fr(3600)), (Fr(15, 100), Fr(4500)), (Fr(15, 100), Fr(5400)), (Fr(18, 100), Fr(6300)),
+              (Fr(18, 100), Fr(7200)), (Fr(32, 100), Fr(8100)), (Fr(21, 100), Fr(9000)), (Fr(45, 100), Fr(9900)), (Fr(63, 100), Fr(10800)), (Fr(63, 100), Fr(11700)),
+              (Fr(21, 100), Fr(12600)), (Fr(21, 100), Fr(13500))]

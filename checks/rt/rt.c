@@ -21,6 +21,8 @@
      RT_FIELDLOG=path  every numeric field the two blank rules read differently, and every card with punches
                        in columns no FORMAT field read
      RT_ALARM=seconds  time limit (default 120); a run still going then stops with exit status 9
+     RT_DUMP=unit:path[,unit:path]  when the run ends, write what those tapes hold to files: for each record
+                       a four-byte length and then the record's bytes
 
    Exit status: 0 the program reached a STOP or the end of MAIN; 3 a READ ran out of cards or tape;
    4 a character a numeric field cannot hold; 5 other runtime refusals; 9 time limit.
@@ -49,9 +51,23 @@ static FILE *flog = NULL;
 static long n_fields = 0, n_differ = 0, n_unread = 0, n_cards_read = 0;
 static long n_recs_written = 0, n_recs_read = 0, n_lines = 0;
 
+static void dump_tapes(void)
+{
+    const char *e = getenv("RT_DUMP"); char buf[1024], *t, *q;
+    if (!e || !*e) return;
+    snprintf(buf, sizeof buf, "%s", e);
+    for (t = strtok(buf, ","); t; t = strtok(NULL, ",")) {
+        int u = atoi(t); FILE *f; size_t i;
+        if (!(q = strchr(t, ':')) || u < 0 || u >= NUNIT) continue;
+        if (!(f = fopen(q + 1, "wb"))) continue;
+        for (i = 0; i < U[u].nrec; i++) { unsigned int n = (unsigned int)U[u].r[i].n; fwrite(&n, 4, 1, f); fwrite(U[u].r[i].p, 1, n, f); }
+        fclose(f);
+    }
+}
 static void finish(int code, const char *why)
 {
     fflush(stdout);
+    dump_tapes();
     fprintf(stderr, "RT: %s\n", why);
     fprintf(stderr, "RT: cards read %ld of %ld; numeric fields %ld; blank rules differ on %ld; cards with unread punches %ld; "
             "report lines %ld; tape records written %ld read %ld\n",

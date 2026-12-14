@@ -1,0 +1,286 @@
+{
+ "M1": {
+  "ok": true,
+  "note": "the chain deck (128 cards) runs Runoff, Transport and Receiving Water to ENDPROGRAM; Transport's tape holds 36 records for element 14, 4.46 cfs at 300 s, a peak of 40.4 cfs at 2400 s and 4.56 cfs at 10800 s; Receiving Water prints the same header",
+  "tape": [
+   [
+    300.0,
+    4.462
+   ],
+   [
+    600.0,
+    4.521
+   ],
+   [
+    900.0,
+    4.901
+   ],
+   [
+    1200.0,
+    7.145
+   ],
+   [
+    1500.0,
+    14.185
+   ],
+   [
+    1800.0,
+    26.014
+   ],
+   [
+    2100.0,
+    37.067
+   ],
+   [
+    2400.0,
+    40.366
+   ],
+   [
+    2700.0,
+    35.952
+   ],
+   [
+    3000.0,
+    29.906
+   ],
+   [
+    3300.0,
+    25.24
+   ],
+   [
+    3600.0,
+    21.347
+   ],
+   [
+    3900.0,
+    18.108
+   ],
+   [
+    4200.0,
+    15.431
+   ],
+   [
+    4500.0,
+    13.245
+   ],
+   [
+    4800.0,
+    11.376
+   ],
+   [
+    5100.0,
+    9.921
+   ],
+   [
+    5400.0,
+    8.703
+   ],
+   [
+    5700.0,
+    7.593
+   ],
+   [
+    6000.0,
+    6.997
+   ],
+   [
+    6300.0,
+    6.377
+   ],
+   [
+    6600.0,
+    5.838
+   ],
+   [
+    6900.0,
+    5.457
+   ],
+   [
+    7200.0,
+    5.218
+   ],
+   [
+    7500.0,
+    5.05
+   ],
+   [
+    7800.0,
+    4.937
+   ],
+   [
+    8100.0,
+    4.845
+   ],
+   [
+    8400.0,
+    4.793
+   ],
+   [
+    8700.0,
+    4.719
+   ],
+   [
+    9000.0,
+    4.686
+   ],
+   [
+    9300.0,
+    4.653
+   ],
+   [
+    9600.0,
+    4.624
+   ],
+   [
+    9900.0,
+    4.604
+   ],
+   [
+    10200.0,
+    4.586
+   ],
+   [
+    10500.0,
+    4.57
+   ],
+   [
+    10800.0,
+    4.558
+   ]
+  ],
+  "header": {
+   "ndt": 36,
+   "nouts": 1,
+   "npoll": 3,
+   "dt": 300.0,
+   "tzero": 0.0,
+   "tarea": 23.0
+  }
+ },
+ "M2": {
+  "ok": true,
+  "note": "day 1 gets no storm (every hour 50.0 cfs at junction 14); on day 2 the 25 hourly inflows are within 0.0000 cfs of a port of cards SWFL254-281 fed with the tape: 69.52, 60.87, 54.77 cfs in the first three hours. Up to the last record time the estuary takes in 126,570 cu ft; the tape's 36 flows times 300 s are 126,599: the first flow is used for two steps and the last, up to then, for none",
+  "day2": [
+   69.518,
+   60.866,
+   54.774,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558,
+   54.558
+  ],
+  "volume_received": 126569.7425365448,
+  "volume_tape": 126598.74029159546
+ },
+ "M3": {
+  "ok": true,
+  "note": "a 12-day run: the tape ends at 10800 s of day 2 with 4.56 cfs, and junction 14 receives 54.56 cfs in each of the 272 hours after that, 4,463,420 cu ft the tape does not hold; in a copy that stops the flow with the tape every one of those hours is 50.0. With Transport stopped after 8 steps the tape ends at 40.4 cfs, near the peak, and 90.4 cfs goes on",
+  "hours_after": 272,
+  "extra_cu_ft": 4463420.1416015625,
+  "short_last": 40.3663444519043
+ },
+ "M4": {
+  "ok": true,
+  "note": "13 days with the tape: the run is still going at the time limit, the last thing printed is day 12 (TIME LIMIT, exit status 9); 12 days end; 13 days with no tape on the Executive card end. The storm clock stands still on day 1, so 1,000,000 seconds comes 12.1 days of 25 hours into the run. With the storm at 23:00 (no rain on the estuary) 11 days end and 12 do not"
+ },
+ "M5": {
+  "ok": true,
+  "note": "the same storm starting at 23:00, no rain on the estuary: the tape's times are seconds of the day, the first 83100. On the first storm step junction 14 gets 1,235.9 cfs of storm water where the tape says 4.46, 277 times as much; the first hour's mean inflow is 173.19 cfs against 70.57 in a copy whose tape clock starts at the storm's start; a port of the cards gives both. The later hours agree. The surplus is 369,418 cu ft. (The storm itself is larger at 23:00, a peak of 42.6 cfs on the tape against 40.4 from midnight: finding 5, the Horton clock, carried down the chain)",
+  "first_step_cfs": 1235.855887413025,
+  "hour1": [
+   173.1855010986328,
+   70.5693130493164,
+   69.51829528808594
+  ],
+  "surplus_cu_ft": 369418.29414367676,
+  "peak_23": 42.59752655029297,
+  "peak_midnight": 40.3663444519043,
+  "first_flow": 4.461573600769043
+ },
+ "M6": {
+  "ok": true,
+  "note": "the storm at 02:00, the estuary's card still at 0.00 hours: the report prints INITIAL TIME 0.00 HOURS, labels the hours of every day 2.00 to 27.00, and gives at junction 1, the tide, the same 26 stages row for row as the run with the storm at midnight. The tide is on the card's clock, the storm and the labels on the tape's"
+ },
+ "M7": {
+  "ok": true,
+  "note": "the rain cards of the estuary end at 225 minutes. The chain with its storm at 03:00, 03:30 or 03:35 runs to the end; at 03:40, 03:45 or 04:00 it prints V OVER 20 FPS for 2 channels at the twelfth step of the first storm hour, with 47.1 and 44.1 ft of water in channels 20 ft deep, and stops at PRTO113X, STOP 3333, with flows as large as 424,723 cfs on the page. The manual's deck alone does the same from the initial time on its card: 3 hours ends, 3.75 and 6 hours stop; 6 hours with the rain cards out ends. The rain of the cards is 0.89 in.; given in one step as a rate it is 22.25 ft of water",
+  "scan": {
+   "03:00": "STOP",
+   "03:30": "STOP",
+   "03:35": "STOP",
+   "03:40": "STOP 3333",
+   "03:45": "STOP 3333",
+   "04:00": "STOP 3333"
+  },
+  "alone": {
+   "3.": "STOP",
+   "3.75": "STOP 3333",
+   "6.": "STOP 3333"
+  },
+  "depth_in": 0.89,
+  "channels_over": [
+   "0 V OVER 20 FPS, TIDAL CYCLE 2 QUAL CYCLE 1 HYDRO CYCLE 12 DEPTH .4715E+02 V-.2072E+02 CHANNEL 5",
+   "0 V OVER 20 FPS, TIDAL CYCLE 2 QUAL CYCLE 1 HYDRO CYCLE 12 DEPTH .4415E+02 V .2227E+02 CHANNEL 6"
+  ],
+  "depths": [
+   47.15,
+   44.15
+  ],
+  "largest_flow": 424723.0
+ },
+ "M8": {
+  "ok": true,
+  "note": "the estuary has 18 junctions. With Transport's outfall numbered 60, 99 or 150 the three blocks run to the end with no message, the tape carries that number, and junction 14 receives 50.0 cfs in every hour of day 2: the storm water is added at a place that is no junction",
+  "lost": {
+   "60": {
+    "why": "STOP",
+    "els": [
+     60
+    ],
+    "day2_max": 50.0,
+    "messages": 0,
+    "cards": 128
+   },
+   "99": {
+    "why": "STOP",
+    "els": [
+     99
+    ],
+    "day2_max": 50.0,
+    "messages": 0,
+    "cards": 128
+   },
+   "150": {
+    "why": "STOP",
+    "els": [
+     150
+    ],
+    "day2_max": 50.0,
+    "messages": 0,
+    "cards": 128
+   }
+  }
+ },
+ "M9": {
+  "ok": true,
+  "note": "Baker Street with Transport writing unit 9 and Storage given 9 to read on the Executive card: Storage reads unit 10, which is empty, and the run stops at card 152 of 173 (the runtime's end of file; unit 9 holds 153 records). With Storage given 9 to read and 12 to write while Transport writes 10: the report is the one of the deck as typed but for the two lines that print the card, unit 11 holds 153 records and unit 12 none"
+ }
+}

@@ -462,3 +462,10 @@ open Swmm1
 #print axioms one_past_is_next_level
 #print axioms blank_code_before_table
 #print axioms listed_levels_apart
+#print axioms clocks_apart
+#print axioms clocks_agree_iff
+#print axioms prec_all_at_once
+#print axioms prec_all_at_once_water
+#print axioms twelve_days_end
+#print axioms thirteen_days_do_not
+#print axioms later_start_sooner

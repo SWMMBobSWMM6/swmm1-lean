@@ -24,6 +24,11 @@ VARIANTS = {
     # SROUTE and PLUGS without the second conversion of the time step to seconds (stage 13, findings 37 and 38)
     "sroute_dt": ("SROUTE.c", [("    tblk_1.dt *= 60.f;\n", "", 1), ("    tblk_1.dt /= 60.f;\n", "", 1)]),
     "plugs_dt": ("PLUGS.c", [("    tblk_1.dt *= 60.f;\n", "", 1), ("    tblk_1.dt /= 60.f;\n", "", 1)]),
+    # SWFLOW with the tape clock started at the storm's start time, not at zero (card SWFL144; stage 30, finding 103)
+    "swflow_ttp": ("SWFLOW.c", [("    ttp = 0.f;\n", "    ttp = contr_1.tzero;\n", 1)]),
+    # SWFLOW with the flow in use set to zero as well when the tape has no more records (cards SWFL274-276; finding 104)
+    "swflow_tape_end": ("SWFLOW.c", [("L432:\n\t\t_BLNK__1.tt[i2 - 1] = 1e6f;\n",
+                                      "L432:\n\t\t_BLNK__1.tt[i2 - 1] = 1e6f;\n\t\tfor (l = 1; l <= mjsw; ++l) _BLNK__1.qt[l + i1 * 20 - 21] = 0.f;\n", 1)]),
 }
 
 def sha(p):
@@ -60,13 +65,24 @@ def build(variants=()):
 STAT = re.compile(r"cards read (\d+) of (\d+); numeric fields (\d+); blank rules differ on (\d+); cards with unread punches (\d+); "
                   r"report lines (\d+); tape records written (\d+) read (\d+)")
 
-def run(exe, deck, blank="null", alarm=120, fieldlog=False):
-    """deck: a path, or the text of a deck."""
+def read_tape(path):
+    """The records of a tape written by RT_DUMP, as a list of bytes."""
+    b = Path(path).read_bytes(); out = []; i = 0
+    while i + 4 <= len(b):
+        n = int.from_bytes(b[i:i + 4], "little"); out.append(b[i + 4:i + 4 + n]); i += 4 + n
+    return out
+
+def run(exe, deck, blank="null", alarm=120, fieldlog=False, dump=()):
+    """deck: a path, or the text of a deck. dump: tape units to return (r["tapes"][unit] = list of records)."""
     text = Path(deck).read_text() if isinstance(deck, (Path,)) or (isinstance(deck, str) and "\n" not in deck) else deck
     env = dict(os.environ, RT_BLANK=blank, RT_ALARM=str(alarm))
     logp = None
     if fieldlog:
         fd, logp = tempfile.mkstemp(prefix="swmm1_fields_"); os.close(fd); env["RT_FIELDLOG"] = logp
+    dfiles = {}
+    for u in dump:
+        fd, dp = tempfile.mkstemp(prefix="swmm1_tape%d_" % u); os.close(fd); dfiles[u] = dp
+    if dfiles: env["RT_DUMP"] = ",".join("%d:%s" % kv for kv in dfiles.items())
     r = subprocess.run([str(exe)], input=text.encode("latin-1", "replace"), capture_output=True, env=env, timeout=alarm + 60)
     out = r.stdout.decode("latin-1"); err = r.stderr.decode("latin-1")
     m = STAT.search(err)
@@ -78,7 +94,10 @@ def run(exe, deck, blank="null", alarm=120, fieldlog=False):
     log = ""
     if logp:
         log = Path(logp).read_text(errors="replace"); os.remove(logp)
-    return dict(rc=r.returncode, out=out, err=err, stats=stats, why=why, log=log)
+    tapes = {}
+    for u, dp in dfiles.items():
+        tapes[u] = read_tape(dp); os.remove(dp)
+    return dict(rc=r.returncode, out=out, err=err, stats=stats, why=why, log=log, tapes=tapes)
 
 if __name__ == "__main__":
     import sys

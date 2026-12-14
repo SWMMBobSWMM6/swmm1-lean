@@ -3,10 +3,10 @@ one-trip variant written; 2 loop lines changed, 2 counters added
 wrote c/sfqual_atot.c (1 line changed) and c/sfqual_kland.c (4 lines changed)
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 462 | checked: 462 | passed: 462
-by method: {'exact': 163, 'z3': 257, 'z3+exact': 35, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Boundary': (6, 6), 'Cards': (7, 7), 'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Melt': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Trcost': (7, 7), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 103 of 103
+theorems in Lean files: 469 | checked: 469 | passed: 469
+by method: {'exact': 168, 'z3': 259, 'z3+exact': 35, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Boundary': (6, 6), 'Cards': (7, 7), 'Chain': (6, 6), 'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Melt': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Trcost': (7, 7), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 107 of 107
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -166,6 +166,16 @@ PASS K10: a changed copy of TRCHEK.c with the COMMON card: the check passes and 
 PASS K11: Baker Street with the third option: options 1 and 2 print as before, TRCHEK refuses the third (TRCH 58), and MAIN reads the next card, '2         1         1         1', as a block name:  CORRECT CNAME NOT FOUND - -, STOP 1000, 16 cards unread
 PASS K12: Baker Street with 53 for the level 5 code (its list is 51 and 52): the run goes to the end with no message; the effectiveness summary is the one with 51 but for one label; the cost table prices level 5 at 91206 dollars under the label NO OUTLET PUMPS, the first label of level 6; capital 1698134 becomes 1790633 dollars. A blank code gives the same total under a label from outside the table of 21; 29 at level 2 gives 1890358; 19 at level 1 is labelled SEDIMENTATION, a level 3 process, and its capital cost prints as asterisks
 whole_check: all pass
+PASS M1: the chain deck (128 cards) runs Runoff, Transport and Receiving Water to ENDPROGRAM; Transport's tape holds 36 records for element 14, 4.46 cfs at 300 s, a peak of 40.4 cfs at 2400 s and 4.56 cfs at 10800 s; Receiving Water prints the same header
+PASS M2: day 1 gets no storm (every hour 50.0 cfs at junction 14); on day 2 the 25 hourly inflows are within 0.0000 cfs of a port of cards SWFL254-281 fed with the tape: 69.52, 60.87, 54.77 cfs in the first three hours. Up to the last record time the estuary takes in 126,570 cu ft; the tape's 36 flows times 300 s are 126,599: the first flow is used for two steps and the last, up to then, for none
+PASS M3: a 12-day run: the tape ends at 10800 s of day 2 with 4.56 cfs, and junction 14 receives 54.56 cfs in each of the 272 hours after that, 4,463,420 cu ft the tape does not hold; in a copy that stops the flow with the tape every one of those hours is 50.0. With Transport stopped after 8 steps the tape ends at 40.4 cfs, near the peak, and 90.4 cfs goes on
+PASS M4: 13 days with the tape: the run is still going at the time limit, the last thing printed is day 12 (TIME LIMIT, exit status 9); 12 days end; 13 days with no tape on the Executive card end. The storm clock stands still on day 1, so 1,000,000 seconds comes 12.1 days of 25 hours into the run. With the storm at 23:00 (no rain on the estuary) 11 days end and 12 do not
+PASS M5: the same storm starting at 23:00, no rain on the estuary: the tape's times are seconds of the day, the first 83100. On the first storm step junction 14 gets 1,235.9 cfs of storm water where the tape says 4.46, 277 times as much; the first hour's mean inflow is 173.19 cfs against 70.57 in a copy whose tape clock starts at the storm's start; a port of the cards gives both. The later hours agree. The surplus is 369,418 cu ft. (The storm itself is larger at 23:00, a peak of 42.6 cfs on the tape against 40.4 from midnight: finding 5, the Horton clock, carried down the chain)
+PASS M6: the storm at 02:00, the estuary's card still at 0.00 hours: the report prints INITIAL TIME 0.00 HOURS, labels the hours of every day 2.00 to 27.00, and gives at junction 1, the tide, the same 26 stages row for row as the run with the storm at midnight. The tide is on the card's clock, the storm and the labels on the tape's
+PASS M7: the rain cards of the estuary end at 225 minutes. The chain with its storm at 03:00, 03:30 or 03:35 runs to the end; at 03:40, 03:45 or 04:00 it prints V OVER 20 FPS for 2 channels at the twelfth step of the first storm hour, with 47.1 and 44.1 ft of water in channels 20 ft deep, and stops at PRTO113X, STOP 3333, with flows as large as 424,723 cfs on the page. The manual's deck alone does the same from the initial time on its card: 3 hours ends, 3.75 and 6 hours stop; 6 hours with the rain cards out ends. The rain of the cards is 0.89 in.; given in one step as a rate it is 22.25 ft of water
+PASS M8: the estuary has 18 junctions. With Transport's outfall numbered 60, 99 or 150 the three blocks run to the end with no message, the tape carries that number, and junction 14 receives 50.0 cfs in every hour of day 2: the storm water is added at a place that is no junction
+PASS M9: Baker Street with Transport writing unit 9 and Storage given 9 to read on the Executive card: Storage reads unit 10, which is empty, and the run stops at card 152 of 173 (the runtime's end of file; unit 9 holds 153 records). With Storage given 9 to read and 12 to write while Transport writes 10: the report is the one of the deck as typed but for the two lines that print the card, unit 11 holds 153 records and unit 12 none
+chain_check: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -176,7 +186,7 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-✔ [35/36] Built Swmm1 (819ms)
-Build completed successfully (36 jobs).
-Lean: build passed; 462 theorems, axioms listed in checks/axioms.txt
+✔ [36/37] Built Swmm1 (331ms)
+Build completed successfully (37 jobs).
+Lean: build passed; 469 theorems, axioms listed in checks/axioms.txt
 All checks passed.

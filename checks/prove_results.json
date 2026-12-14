@@ -1,7 +1,7 @@
 {
- "theorems": 462,
- "checked": 462,
- "passed": 462,
+ "theorems": 469,
+ "checked": 469,
+ "passed": 469,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -13,6 +13,10 @@
   "Cards": {
    "evaluated": 7,
    "in_lean": 7
+  },
+  "Chain": {
+   "evaluated": 6,
+   "in_lean": 6
   },
   "Filth": {
    "evaluated": 1,
@@ -203,7 +207,11 @@
   "every step the tests accept is one of the six": "refused, as it should be",
   "53 at level 5 takes one of level 5's two labels": "refused, as it should be",
   "a blank code takes a label inside the table of 21": "refused, as it should be",
-  "-6P divides what is read by a million": "refused, as it should be"
+  "-6P divides what is read by a million": "refused, as it should be",
+  "the storm clock and the tide clock agree whatever their two starts": "refused, as it should be",
+  "a step past the last rain time gets the storm's depth divided by DELT": "refused, as it should be",
+  "a 13-day run from midnight stays below 1,000,000 seconds": "refused, as it should be",
+  "with a storm at 23:00 twelve days stay below 1,000,000 seconds": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -2518,6 +2526,41 @@
    "kind": "exact",
    "ok": true,
    "detail": "every pair of listed codes at two levels"
+  },
+  "clocks_apart": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, every step count: unsat"
+  },
+  "clocks_agree_iff": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals, every step count: unsat"
+  },
+  "prec_all_at_once": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "400 random storms of 0 to 9 cards, a clock at or past the last card, two starting values of TOLD"
+  },
+  "prec_all_at_once_water": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the 400 storms"
+  },
+  "twelve_days_end": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..12"
+  },
+  "thirteen_days_do_not": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 13..399"
+  },
+  "later_start_sooner": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "starts every two hours, days of 24 and 25 hours, 0 to 19 days"
   }
  }
 }
