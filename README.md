@@ -8,7 +8,7 @@ routing; stage 16, plug flow; stage 17, the time step and the flow splits in TRE
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 14 December 2026: all thirty-one files compile under Lean 4.24.0.** 423 theorems, no `sorry`,
+**Status, 14 December 2026: all thirty-two files compile under Lean 4.24.0.** 440 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -47,7 +47,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/SfqualLoads.lean` | Stage 28. SFQUAL: the area of an inlet (ATOT), BOD washoff, catch basins, the coliform factor and the average coliform total |
 | `Swmm1/Melt.lean` | Stage 29. The melt index of INFIL (daily degree-day table, freezing period, melt period, SINFIL) and TSTCST, the cost summary of Transport's storage element |
 | `Swmm1/Boundary.lean` | Stage 30. The boundaries of the Receiving Water Block: the ocean exchange in LOOPQL, the weir in place of the tide, storm hydrographs from tape and cards, the wind |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 423 theorems, and its output |
+| `Swmm1/Trcost.lean` | Stage 31. The Storage Block's treatment cost summary TRCOST, and the pump-start cards of the storage element (TSTO109-114) on the steps after the inflow has passed the pump rate |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 440 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -62,6 +63,7 @@ C engine. Read `FINDINGS.md` first.
 | `checks/sfqual_loads_check.py` | Stage 28: the Runoff C engine and the two changed copies on generated quality decks (splits of one inlet's land, coliform factors, zero dry days, a land use of 7); eight checks |
 | `checks/melt_check.py`, `checks/infil_port.py`, `checks/infil_c` | Stage 29: `engine_all/c/INFIL.c` and `TSTCST.c` compiled unchanged with a stand-in `f2c.h` and two harnesses; an integer port of the melt cards tied to the compiled C on 3,000 cases; one climate with three starting months; ten checks |
 | `checks/recv_check.py`, `checks/recv_run.py`, `checks/recv_c` | Stage 30: `engine_all/c/SWFLOW.c` and `LOOPQL.c` compiled unchanged with a stand-in `f2c.h`, in-memory tapes and two harnesses; the manual's Table 6-3 deck against its printed Table 6-4; a port of the quality cycle tied to the compiled C on 120 cases; fifteen checks |
+| `checks/trcost_check.py`, `checks/trcost_port.py`, `checks/trcost_c`, `checks/tstorg_c` | Stage 31: `engine_all/c/TRCOST.c` compiled unchanged and tied to a port on 400 plants; `TSTORG.c` with `TINTRP.c`, `TPLUGS.c` and `TSROUT.c` compiled unchanged and tied to the stage 21 port on 600 hydrographs; fourteen checks |
 | `checks/route_port.py`, `checks/route_check.py` | A chain of circular pipes as the cards route it, in float64 (not the engine), and eight checks of stage 23 |
 | `checks/tstorage_port.py`, `checks/tstorage_check.py` | The pumped-outlet cards of TSTORG in exact rational arithmetic (not the engine), and seven checks of stage 21 |
 | `checks/cards.py` | Fortran against C, card by card (614 cards) |
@@ -70,7 +72,7 @@ C engine. Read `FINDINGS.md` first.
 | `checks/report.py`, `checks/make_docx.js` | Write `FINDINGS.md` and the .docx from the result files |
 | `engine/c`, `engine/src` | Bob Dickinson's Runoff C and Fortran sources, unchanged |
 | `engine_all/fortran` | The 65 program units of SWMM 1 as printed (from the swmm1-c archive), unchanged |
-| `engine_all/c` | Nine units of the archive's f2c C, unchanged: SLOP.c (compiled by stage 25), MAIN.c and STORAG.c (read by it), HIGHRF.c and TRLINK.c (compiled by stage 26), INFIL.c and TSTCST.c (compiled by stage 29), SWFLOW.c and LOOPQL.c (compiled by stage 30) |
+| `engine_all/c` | Fourteen units of the archive's f2c C, unchanged: SLOP.c (compiled by stage 25), MAIN.c and STORAG.c (read by it), HIGHRF.c and TRLINK.c (compiled by stage 26), INFIL.c and TSTCST.c (compiled by stage 29), SWFLOW.c and LOOPQL.c (compiled by stage 30), TRCOST.c, TSTORG.c, TINTRP.c, TPLUGS.c and TSROUT.c (compiled by stage 31) |
 | `engine_all/decks`, `engine_all/reference` | The Receiving Water example deck of the User's Manual (Table 6-3) and the stages it prints (Table 6-4), from the swmm1-c archive |
 | `engine/make_probe.py` | Adds print-only probes to a copy of `swmm1.c` |
 | `engine/make_onetrip.py` | Copy of `sfqual.c` with the FORTRAN IV rule at the one loop SFQU398 |
@@ -83,7 +85,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds six engines from `engine/c`, checks all 423 statements without Lean (91 false controls
+It builds six engines from `engine/c`, checks all 440 statements without Lean (96 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.

@@ -5,7 +5,7 @@
  ],
  [
   "p",
-  "Robert E. Dickinson and Claude (Anthropic). Version 0.23, 14 December 2026. US customary units, as on the 1971 cards."
+  "Robert E. Dickinson and Claude (Anthropic). Version 0.24, 14 December 2026. US customary units, as on the 1971 cards."
  ],
  [
   "h2",
@@ -13,11 +13,11 @@
  ],
  [
   "p",
-  "Twenty-eight stages are done: 423 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
+  "Twenty-eight stages are done: 440 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
  ],
  [
   "p",
-  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 244 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 91 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
+  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 256 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 96 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
  ],
  [
   "p",
@@ -70,6 +70,10 @@
  [
   "p",
   "Stage 30 went to the edges of the Receiving Water Block and compiled its two main routines from the C translation, SWFLOW and LOOPQL. The compiled SWFLOW gives the 52 stages the 1971 User's Manual prints for its example, within 0.0047 ft (finding 96). Three findings change results. In the quality program the ocean can add to the boundary junction and cannot take away: an estuary at 10 mg/l beside a clean ocean is at 10 mg/l at every junction ten tides later (finding 97). With a weir at the boundary in place of the tide, the half step takes the weir flow off twice, and in a steady flow toward a pond of 2,000,000 sq ft with a 300-second step the junction above the weir stands 0.27 ft below the pond (finding 101). A storm hydrograph on tape that starts at 13:00 puts 795 cfs into the first step where the tape has 5, and a run with a tape does not get past 1,000,000 seconds of storm time (findings 103 and 104)."
+ ],
+ [
+  "p",
+  "Stage 31 priced the treatment plant and went back to a loose end. TRCOST, the Storage Block's cost summary, was compiled from the C translation, and a port agrees with it on 400 plants. Its arithmetic adds up (finding 106). What it prices is another matter: a level whose code is blank or off its list is bypassed by the plant and priced as equipment by the summary, 6,905,008 dollars for seven blank codes (finding 107); the head of a pumping station adds 41 cents to 402,278 dollars (finding 108); a 25-mgd microstrainer plant is priced below a 20-mgd one (finding 109); and the alum of the high-rate filters is never charged (finding 111). The loose end was the division at TSTO112, left open in stage 21. TSTORG now runs as compiled code and agrees with that stage's port on 600 hydrographs (finding 113). When the inflow is above the pump rate and the same two steps running with the pump off, the card divides by zero; in the compiled C the start level is then not a number and the pump cannot start (finding 114)."
  ],
  [
   "h2",
@@ -374,6 +378,13 @@
      "LOOP167-190, 241; SWFL144, 171-173, 254-307, 370-382, 472-482",
      "Over an ebb XME is at least 1 and XMEO no more than the largest excess times the outflow; the flood concentration lies between the ocean's and the ebb's. The source step turns the flood load into concentration times QIN over VOL, with no DELTQ; it never lowers the junction; two half steps add twice one step. An ebb step leaves MADD alone; a still step restarts the sums. A weir pass books the weir flow of the level it started from; the half step differs from a single count by DELT2*QOU/AS. The first tape step multiplies the tape flow by 1 + TZERO/DELT; past the tape the last flow is current until 1,000,000 s, and from then no pass leaves the loop. Card inflow is a line between cards and beyond them. The wind force has the sign of minus the cosine.",
      "SWFLOW.c and LOOPQL.c compiled unchanged: the manual's deck against its printed table; a weir with three time steps and two pond areas; a crest above the water; tapes that start at 0:00 and 13:00; a 14-day run; cards closer than DELT; five wind directions; 120 quality cases against a port; one tide at three quality steps; SWFLOW's records through LOOPQL."
+    ],
+    [
+     "31",
+     "Trcost",
+     "TRCO 41-441; TREA379-691; HIGH126-129; TSTO109-114",
+     "The capital recovery factor is above the interest rate, and for one year is one plus the rate. The head term of a pumping station is under three tenths of a cent a foot; the station's cost curve is continuous at 100 mgd; the power charge is the unit cost times the kilowatts. Microstrainers of 25 mgd or more cost less than a smaller plant over two thirds the size. A code off the list is a bypass in TREAT and equipment in TRCOST. Scrapers go with code 33. The chemical cost is free of the alum. On the steps after the crossing the fraction of TSTO112 is above 1 when the inflow rises, negative when it falls, and its divisor is zero when the inflow repeats.",
+     "TRCOST.c compiled unchanged: 400 plants against a port, the nineteen module sizes, blank codes, alum at a hundred times the price, blank index cards. TSTORG.c with TINTRP.c, TPLUGS.c and TSROUT.c compiled unchanged: the stage 21 basin, 600 random hydrographs against that stage's port, a steady inflow above the pump rate."
     ]
    ],
    "widths": [
@@ -4038,12 +4049,238 @@
   }
  ],
  [
+  "h2",
+  "106. Storage: the cost summary adds up, and equipment is amortised where land carries interest (properties)"
+ ],
+ [
+  "code",
+  "        CRC = (1.0 + 0.01*RATEPC)**NYRS                                 TRCO 49\n        CRF = 0.01*RATEPC*CRC/(CRC - 1.0)                               TRCO 50\n        ANNCST(1) = CAPCST(1)*CRF                                       TRCO153\n        ALACST(1) = CLACST(1)*0.01*RATEPC                               TRCO154\n        CAPTOT = CPCSTT + CLCSTT                                        TRCO404\n        ANNTOT = ANCSTT + ALCSTT + BSICMT                               TRCO405\n        STMTOT = C2CSTT + CHCSTT + OTCSTT                               TRCO406"
+ ],
+ [
+  "p",
+  "TRCOST prices each of the seven treatment levels: installed equipment, land, the yearly charge on each, a yearly minimum for maintenance, and the chlorine, chemicals and other costs of the storm. It is the last thing the Storage Block does (STOR149)."
+ ],
+ [
+  "bullets",
+  [
+   "Theorem `crf_above_rate`: the capital recovery factor is above the interest rate. Equipment is charged the factor and land the rate alone, so land is never paid off. Theorem `crf_one_year`: over one year the factor is one plus the rate. Check H2, the compiled C: the factor printed for the defaults of 7 percent and 25 years is 0.0858, and for 10 percent over 10 years 0.1627; every level's yearly charges are those multiples of its capital costs; the subtotals and the three totals add up, and the cost per tributary acre times the acres is the total (theorem `per_acre_times_acres`).",
+   "Check H1: a port of the routine (`checks/trcost_port.py`) and `engine_all/c/TRCOST.c`, compiled unchanged, gave the same figures for 400 plants drawn over all the treatment codes; largest relative difference 1.1e-06, which is single precision.",
+   "Theorem `pump_curve_meets_at_100`: the two upper pieces of the pumping station's cost curve meet at 100 mgd. Check H3: across 20 mgd the curve steps by 0.4 percent and across 100 mgd by 0.02 percent."
+  ]
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TRCO61-120_volume_IV_listing_page191.png",
+   "caption": "Volume IV program listing, PDF page 191: cards TRCO 61 to TRCO120."
+  }
+ ],
+ [
+  "h2",
+  "107. Storage: a level code off its list is bypassed by the plant and priced by the cost summary"
+ ],
+ [
+  "code",
+  "        K = ITREAT(1) - 10                                              TREA374\n      GO TO (1100,1200), K                                              TREA379\nC                   11)  FOR NO BAR RACKS                               TREA381\n 1100 CALL BYPASS                                                       TREA383\n\n 1000   K = ITREAT(1) - 10                                              TRCO133\n        L = 1                                                           TRCO134\n      GO TO (2000,1200), K                                              TRCO135\nC                   12)  FOR BAR RACKS                                  TRCO137\n 1200 IF (SCRCAP .LT. 120.0)  SCRCAP = 120.0                            TRCO139\n\n 9000 WRITE(6,690)  L, ITREAT(L)                                        TRCO454\n  690 FORMAT('0*** ITREAT(', I1, ') = ', I2,                            TRCO455\n     *       ' IS OF A TYPE NOT PRESENTLY MODELED.  EXECUTION STOPPED') TRCO456"
+ ],
+ [
+  "p",
+  "Each level has a two-digit code: the level number and then 1 for none, 2 and up for a kind of equipment. TREAT and TRCOST both branch on the second digit with a computed GO TO. When the digit is off the list the program goes on to the statement after the GO TO. In TREAT that statement is the bypass, at all seven levels. In TRCOST it is the first kind of equipment, at all seven levels. TRTDAT, which reads the codes (TRTD 35), does not test them; its own computed GO TO falls to the line that prints the level as not included (TRTD252-257)."
+ ],
+ [
+  "p",
+  "Theorem `listed_codes_agree`: for the two codes of level 1 the two routines do the same thing. Theorem `unlisted_code_bypassed_and_costed`: for any other code TREAT bypasses the level and TRCOST prices its equipment. The message at label 9000, written for a type that is not modelled, has no GO TO leading to it in the Fortran or in the C."
+ ],
+ [
+  "p",
+  "Check H5, the compiled C, a 50-mgd plant: with the seven bypass codes (11, 21, 31, 41, 51, 61, 71) the summary totals 0 dollars. With the seven codes left blank it prices bar racks, two pumping stations, flotation, microstrainers, effluent screens and a contact tank, 6,905,008 dollars of equipment and land, for a plant that TREAT ran as seven bypasses. The codes 13, 20, 36, 44, 53, 60 and 79 give the same figures."
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TRCO121-180_volume_IV_listing_page192.png",
+   "caption": "Volume IV program listing, PDF page 192: cards TRCO121 to TRCO180."
+  }
+ ],
+ [
+  "h2",
+  "108. Storage: the head of a pumping station adds cents to its cost, and the power charge of a storm is for one hour"
+ ],
+ [
+  "code",
+  " 2200   CAPCST(2) = 25000.0*(QMGD**0.58)*SITEF*ENR(KENR)/1314.0         TRCO169\n        H = HEAD1                                                       TRCO174\n      IF (H .LT. 10.0)  H = 10.0                                        TRCO175\n        CAPCST(2) = CAPCST(2) + (H-10.0)*(0.0017 +                      TRCO176\n     *              (ALOG10(QMGD)-0.778)*0.00095/1.824)                 TRCO177\n        OTHCST(2) = 15.00 + UCPOWR*62.4*QDESYN*H/(550.0*1.341*0.7)      TRCO185"
+ ],
+ [
+  "p",
+  "The cost of a station is a power of its capacity, some hundreds of thousands of dollars. TRCO176-177 then add a term for the head over 10 ft: the feet times a number near 0.002. Theorem `head_factor_small`: for capacities from 5 to 500 mgd that number is between 0.0016 and 0.0028, so each foot of head adds under three tenths of a cent. Check H3, the compiled C: a 50-mgd station against 10 ft is priced at 402,278 dollars and against 200 ft at 41 cents more. The outlet station has the same cards (TRCO348-351). The size of the number suggests a fraction of the cost for each foot; as printed it is added in dollars."
+ ],
+ [
+  "p",
+  "To know about TRCO185: the power charge is the unit cost in dollars a kilowatt-hour times the kilowatts at the design flow and the given head (theorem `pump_power_one_hour`). No time multiplies it. The heading over the column is storm event costs. Check H3, a 50-mgd plant: 16.87 dollars a storm for an inlet station against 10 ft and 47.72 for an outlet station against 200 ft (1,636 kW), the same when a hundred times the water is treated."
+ ],
+ [
+  "h2",
+  "109. Storage: a 25-mgd microstrainer plant is priced below a 20-mgd one"
+ ],
+ [
+  "code",
+  " 4200   CAPCST(4) = 20000.0                                             TRCO274\n      IF (QMGD .LT. 25.0)  CAPCST(4) = 30000.0                          TRCO275\n        CAPCST(4) = CAPCST(4)*QMGD*SITEF*ENR(KENR)/1314.0               TRCO276"
+ ],
+ [
+  "p",
+  "The price is 30,000 dollars a mgd below 25 mgd and 20,000 from 25 mgd up. Theorem `ms_cost_drops_at_25`: a plant of 25 mgd or more is priced below any smaller plant of more than two thirds its size. The design flow of a plant with microstrainers is always one of nineteen module sizes (TRTD155-173), and 20, 25 and 30 mgd are three of them (theorem `ms_modules`)."
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "Module size, mgd",
+    "5",
+    "10",
+    "15",
+    "20",
+    "25",
+    "30",
+    "35",
+    "50"
+   ],
+   "rows": [
+    [
+     "Installed cost, dollars",
+     "216,895",
+     "433,790",
+     "650,685",
+     "867,580",
+     "722,983",
+     "867,580",
+     "1,012,177",
+     "1,445,966"
+    ]
+   ],
+   "widths": [
+    1280,
+    1010,
+    1010,
+    1010,
+    1010,
+    1010,
+    1010,
+    1010,
+    1010
+   ]
+  }
+ ],
+ [
+  "p",
+  "Check H4, the compiled C, 1975 index: a design flow just over 20 mgd is moved up to the 25-mgd module and priced 144,597 dollars below the 20-mgd plant. The check ran every kind of equipment over the nineteen sizes; this is the one place where the price falls as the size rises. The flotation curve also steps down, by 10 percent just above 100 mgd, but 100 mgd is a module size and the step lies between modules."
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TRCO241-300_volume_IV_listing_page194.png",
+   "caption": "Volume IV program listing, PDF page 194: cards TRCO241 to TRCO300."
+  }
+ ],
+ [
+  "h2",
+  "110. Storage: the scrapers are added when fine screens come first, and the comment says when they do not"
+ ],
+ [
+  "code",
+  "C                   ADD FOR MECH. SCRAPERS IF NOT PRECEEDED BY FINE SCRETRCO204\n      IF (ITREAT(3) .EQ. 33)  CAPCST(3) = CAPCST(3) + 500.0*QMGD        TRCO205\nC                   ADD FOR CHLORINATOR (GAS FEED ASS'D) IF CHLORINE ADDTRCO206\n      IF (ICL2 .GT. 0)  CAPCST(3) = CAPCST(3) + 500.0*QMGD              TRCO207\nC                   ADD FOR DOSING EQUIP IF POLYMERS ADDED              TRCO208\nC??   IF (ICHEM .GT. ))                                                 TRCO209"
+ ],
+ [
+  "p",
+  "At level 3, code 32 is dissolved air flotation and code 33 is fine screens followed by flotation. The comment adds mechanical scrapers when the flotation is not preceded by fine screens. The card adds them for code 33. Theorem `scrapers_added_with_screens`. Check H6, the compiled C, 50 mgd: code 33 is priced 25,000 dollars above codes 32 and 34 together, which is 500 dollars a mgd. Which of the two the authors meant is not known from this work."
+ ],
+ [
+  "p",
+  "The next comment announces a cost for dosing equipment when polymers are added. The card under it is a comment with two question marks and an unfinished test. Nothing is added."
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TRCO181-240_volume_IV_listing_page193.png",
+   "caption": "Volume IV program listing, PDF page 193: cards TRCO181 to TRCO240."
+  }
+ ],
+ [
+  "h2",
+  "111. Storage: the alum of the high-rate filters is counted and never charged"
+ ],
+ [
+  "code",
+  "C                  DOSE POLYMERS AT 4 MG/L AND ALUM AT 150 MG/L         HIGH125\n        CHEMUH = QQIN(4)*0.646*8.35*4.0*DT/1440.0                       HIGH126\n        ALUMUH = QQIN(4)*0.646*8.35*150.0*DT/1440.0                     HIGH127\n        CHEMUT(4) = CHEMUT(4) + CHEMUH                                  HIGH128\n        ALUMUT    = ALUMUT    + ALUMUH                                  HIGH129\n\n      READ(5,504)  UCLAND,UCPOWR,UCCL2,UCPOLY,UCALUM                    TRCO 67\n      IF (UCALUM .EQ. 0.0)  UCALUM =     0.03                           TRCO 87\n        CHCOST(4) = CHEMUT(4)*UCPOLY                                    TRCO300"
+ ],
+ [
+  "p",
+  "HIGHRF adds up the polymer and the alum it doses. TRCOST reads a price for each, gives each a default, prints both, and charges the polymer. The alum total ALUMUT is in COMMON and no statement of TRCOST uses it; UCALUM is named on three cards, the READ, the default and the WRITE. Theorem `alum_not_charged`."
+ ],
+ [
+  "p",
+  "Check H7, the compiled C: a plant with high-rate filters, run once with alum at 0.03 dollars a pound and 50,000 lb used and once with 3.00 dollars a pound and 5,000,000 lb. Every printed figure is the same; the chemical cost is 1,875 dollars both times. Theorem `alum_nine_tenths`: at the two doses and the default prices the alum left out would cost nine tenths of the polymer charged."
+ ],
+ [
+  "h2",
+  "112. Storage: three things to know about the cost index and the totals"
+ ],
+ [
+  "code",
+  "      READ(5,502)  (IENR(I), I=1,11)                                    TRCO 52\n        CLACST(1) = ALAND(1)*UCLAND*ENR(KENR)/ENR(1)                    TRCO152\n        OTHCST(1) = 20.0 + 0.07*WTRMT1*ENR(KENR)/250.0                  TRCO158\nC                     BASED ON WORCESTER, 1940  (ENR = 250)             TRCO159\n        OTHCST(5) = 15.0 + 0.30*WTRMT5*1000.0/250.0                     TRCO331\nC                     BASED ON WORCESTER, 1940  (ENR = 250)             TRCO332\n        CAPTOT = CAPTOT/TRIBA                                           TRCO439"
+ ],
+ [
+  "bullets",
+  [
+   "The interest rate, the period, the site factor and the five unit prices have defaults for a blank field. The eleven index values for 1970 to 1980 have none. Check H8, the compiled C, with the index cards blank: the equipment is priced at 0 dollars, the land costs divide zero by zero and are printed as not a number, and so is the capital total. There is no message.",
+   "Both screenings costs are based on Worcester in 1940, when the index was 250. Level 1 brings its cost to the year of the model with ENR(KENR)/250. Level 5 has 1000.0 where level 1 has the index. Check H8: the level 1 cost is 38,800 dollars for 1970 and 67,220 for 1980; the level 5 cost is 24,015 in both.",
+   "The totals are divided by the tributary area with no test. Check H9: with TRIBA zero the three costs per acre are infinite in the compiled C. A year of the model before 1970 or after 1980 stops the run with a message, as the cards say."
+  ]
+ ],
+ [
+  "h2",
+  "113. Storage element in Transport: the pumped cards of TSTORG run as compiled code, and findings 56 and 57 stand"
+ ],
+ [
+  "p",
+  "Stage 21 read the pumped-outlet cards of TSTORG and ported them in exact rational arithmetic; it had no compiled run. Stage 31 compiles `engine_all/c/TSTORG.c` unchanged, with `TINTRP.c`, `TPLUGS.c` and `TSROUT.c` unchanged beside it, and calls it once a time step as TRANS does (`checks/tstorg_c`)."
+ ],
+ [
+  "bullets",
+  [
+   "Check J1: the basin of finding 56 (20,000 sq ft, 12 ft deep, QPUMP = 10 cfs, DSTART = 6 ft, DSTOP = 2 ft, two bursts of inflow, 92 steps). The compiled C has the same storage and the same pump state as the port at every step, and prints the same two lines, NEW DSTART = 2.658 ft at step 3 and 2.254 ft at step 35. DSTART ends the run as 2.254 ft where the card gave 6. Finding 56 is now seen on compiled code.",
+   "Check J2: 600 random hydrographs over six starting volumes, three start levels and four stop levels. The port and the compiled C ended the same way in 600 of them, with the same pump state and the same storage to within a cubic foot at every step: 382 ran to the end, 206 stopped with STOP 901 after the pump drew more than the basin held, and 12 were marked flooded on a negative fraction. Those are the endings stage 21 reported from its port (finding 57 and check U5)."
+  ]
+ ],
+ [
+  "h2",
+  "114. Pumped outlet, both blocks: the temporary cards divide by zero when the inflow repeats"
+ ],
+ [
+  "code",
+  "      IF (QINST .GT. QPUMP(KSTOR) .AND. QOUSTL(KSTOR) .EQ. 0.0)         TSTO109\n     *  GO TO 2120                                                      TSTO110\n 2120   FON    = (QINST-QPUMP(KSTOR))/(QINST-QINSTL(KSTOR))             TSTO112\n        DSTART(KSTOR) = DEPTHZ*(1.0-FON) + FON*DEPTHL(KSTOR)            TSTO113\n        DTON(KSTOR)   = DTON(KSTOR) + FON                               TSTO114\n\n 2120   FON    = (QINST-QPUMP)/(QINST-QINSTL)                           STRA 95"
+ ],
+ [
+  "p",
+  "FON is meant as the part of the step after the inflow rose through the pump rate. The test at TSTO109 asks that the inflow is above the pump rate and the pump off. It does not ask that the inflow of the step before was below the pump rate. Stage 21 proved the fraction lies between 0 and 1 on the step of the crossing and left the other steps."
+ ],
+ [
+  "bullets",
+  [
+   "Theorem `temp_fon_divisor_zero_iff`: the divisor is zero exactly when the inflow is what it was the step before. Theorem `temp_fon_above_one_when_rising`: with the earlier inflow already above the pump rate and the inflow still rising, the fraction is above 1, and the pump is booked for more than the step (15 then 20 cfs against a 10-cfs pump gives 2). Theorems `temp_fon_negative_when_falling` and `new_dstart_above_when_negative`: with the inflow falling the fraction is negative, the new DSTART is above the water, and the pump does not start.",
+   "How the pump comes to be off with the inflow above its rate: the crossing starts the pump at whatever depth the water has (finding 56). If that is below the stop level DSTOP, the next step stops it with a fraction above 1 (finding 57). The Lean example follows a basin standing at 1.5 ft with DSTOP = 2 ft through inflows of 20, 15 and 15 cfs: fraction 1/2 and DSTART 1.575 ft, then a stop fraction of 34/9, then a divisor of zero.",
+   "Check J3, the compiled C, that basin: on step 3 the program prints NEW DSTART as not a number. DTON, the count of steps pumped, becomes infinite; TSTCST prints it as the pumping time (TSTC 54). No depth is greater than a value that is not a number, so the test at TSTO119 fails and the pump stays off, on step 5 as well, where the inflow has fallen to 5 cfs.",
+   "The same basin with 20 cfs and then a steady 15 cfs: the pump runs on 1 step and the unit floods at step 50. Without the temporary cards (the port of stage 21) the pump runs on 41 steps and the basin ends at 9.06 ft, not flooded.",
+   "STRAGE, the Storage Block's routine, has the same division at STRA 95."
+  ]
+ ],
+ [
   "h1",
   "What this does not show"
  ],
  [
   "bullets",
   [
+   "Stage 31 compiled five routines. `engine_all/c/TRCOST.c`, `TSTORG.c`, `TINTRP.c`, `TPLUGS.c` and `TSROUT.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, and storage starts at zero. TRTDAT, TREAT and TRANS are not compiled: the harnesses hand TRCOST the quantities TRTDAT and TREAT leave in COMMON, and call TSTORG as TRANS does. That TREAT sends a code off its list to the bypass was read from the cards (check H5 finds the statement after each computed GO TO); TREAT itself was not run. That a computed GO TO with no label for its value goes on to the next statement is how the C translation behaves and, as Claude knows the language manual, how IBM's FORTRAN IV did; the manual was not re-read. The cost curves themselves, their sources (Jacksonville 1959, Worcester 1940, Baker Street, Hanover Park) and the index values were not checked against anything outside the listing. Powers and logarithms are not modelled in Lean. The plants, prices, basins and hydrographs are chosen for the test; whether a 1971 run left a level code blank, used microstrainers at 25 mgd, or met two equal inflows above the pump rate is not known from this work. What an IBM 360 did on the division by zero of finding 114 is not known; the compiled C follows IEEE arithmetic. Only the pumped outlet of TSTORG was run; the gravity outlets, which go through TSROUT, and the pollutant cards with TPLUGS were compiled and not exercised.",
    "Stage 30 compiled two routines. `engine_all/c/SWFLOW.c` and `LOOPQL.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, storage starts at zero, and INDATA, TIDCF, INQUAL, SWQUAL, PRTOUT and QPRINT are not compiled: the harnesses do their part, in Python for INDATA and TIDCF (taken from the stage 13 port). Apart from the manual's deck, the networks, tides, weirs, tapes and loads are chosen for the test. What the authors meant the ocean exchange to do was not looked up in the User's Manual; findings 97 to 99 say what the cards do. Whether any 1971 run used the weir boundary, a tape with a start time other than zero, or more than eleven days of storm time is not known from this work. What an IBM 360 did with a negative number to a real power (finding 102) is not known; the compiled C follows IEEE arithmetic. The two changed copies, of `SWFLOW.c` and of `LOOPQL.c`, measure findings 101 and 99 and are not repairs. Powers, sines and cosines are not modelled in Lean. Not examined: the tape and card loads of LOOPQL beyond stage 15, the plot tape, the dry-junction cards at the boundary junction, and a junction on both the tape list and the card list.",
    "Stage 29 compiled two routines. `engine_all/c/INFIL.c` and `TSTCST.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, and storage starts at zero. `SIN` is not modelled in Lean: the theorem takes the sine as a number between 0 and 1, which holds because the argument is at most 359/360 of 3.1416, below pi. The degree-day values of finding 92 are chosen for the test; none is from a 1971 deck. Which month the User's Manual tells the user to start the degree-day card with was not looked up, so finding 92 says what the cards do with each start, not that a 1971 user was led to the wrong one. What an IBM 360 left in a DO variable after the loop ran out, and what it did on the division by zero of finding 94 (an interrupt, with or without the run going on), are not known from this work. That IBM's FORTRAN IV went on to the next statement when a computed GO TO had no label for the value is from the language manual as Claude knows it; the manual was not re-read for this report. The rest of INFIL, the apportioning by conduit, is in stage 15. TSTCST's place in a full Transport run was read from the cards, not run.",
    "Stage 28 ran generated decks, not 1971 decks; how many quality subareas a real deck put on one inlet is not known from this work. The comment at SFQU217 calls a subarea a common land use, and there are five land uses, which fits the loop of five at SFQU190; the finding holds from three. The two changed copies of `sfqual.c` measure findings 86 and 87 and are not repairs: what the authors meant ATOT to be was not looked up in the User's Manual. `EXP` is not modelled in Lean; ERT and CBCENT are numbers between 0 and 1. Not examined: subareas of one inlet on cards that are not consecutive, CCOLI on steps without runoff (it keeps its last value), and the print-back of the summary beyond the average coliform column.",
@@ -4054,7 +4291,7 @@
    "Stage 23 has no engine experiment. Findings 67 and 68 are measured on `checks/route_port.py`, a double-precision port of the cards for circular pipes joined end to end, written for this report. It is not the engine: the 1971 program ran in IBM single precision, with manholes, inflows along the line, infiltration and the surcharge cards between the conduits, none of which the port has. That the port keeps the continuity equation within EPSIL at every step, keeps a uniform flow uniform, and gives a clean wave with the repaired table is the evidence that it follows the cards. The oscillation of finding 67 was not looked for in any printed 1971 output.",
    "Stage 22 has no engine experiment. Its six checks parse the DATA cards, compare the circular tables with a circle, and port the table solve and FINDA to exact rationals; the ports are not the engine. The iteration that recomputes QFULL (ROUT 60-81) was not ported in stage 22; stage 23 did that for finding 65. Finding 63 still says what the cards do in a step, not how often a run reaches it (the stage 23 runs never did). Whether the deck that was run in 1971 held the same depth cards as the printed listing is not known. The four non-circular depth tables that fall were not compared with their geometry.",
    "Stage 10 of this report described NEWTON as ROUTE's solver. It serves conduit types 2, 10, 11 and 12. Type 1, the circular pipe, and ten other types go through the table search of stage 22. The stage 10 theorems hold for both, since they are stated for any ALPHA and PS.",
-   "Stage 21 has no engine experiment. Its seven checks use two ports in exact rational arithmetic written for this report, `checks/plugs_port.py` and `checks/tstorage_port.py`. They are not the engine. Findings 54, 56, 57 and 59 rest on the cards, six listing page images, the C translation read for the same statements, and the algebra. Nobody has run a storage deck through the 1971 program for this report, and no printed 1971 storage output was at hand. What happens after a unit is flagged as flooded (ROUT225) was read but not modelled. The division at TSTO112 by QINST - QINSTL, zero when the inflow holds steady above QPUMP with the pump off, was not followed up.",
+   "Stage 21 has no engine experiment. Its seven checks use two ports in exact rational arithmetic written for this report, `checks/plugs_port.py` and `checks/tstorage_port.py`. They are not the engine. Findings 54, 56, 57 and 59 rest on the cards, six listing page images, the C translation read for the same statements, and the algebra. Nobody has run a storage deck through the 1971 program for this report, and no printed 1971 storage output was at hand. What happens after a unit is flagged as flooded (ROUT225) was read but not modelled. The division at TSTO112 by QINST - QINSTL, zero when the inflow holds steady above QPUMP with the pump off, was not followed up in that stage. Stage 31 has since run the pumped cards of TSTORG as compiled code and followed the division (findings 113 and 114).",
    "Stage 16 of this report (version 0.9 to 0.13) called its plug table 'as printed' for a level-pool basin. It booked trapezoid volumes, which the cards do only for a pumped basin. Finding 54 is the correction; the stage 16 theorems stand.",
    "Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.",
    "Exact rational arithmetic stands in for IBM 360 hexadecimal reals and for C floats. Rounding is measured on the engine, not proved. Native and wasm tapes still differ in a few flows on pipe decks (sinf/cosf), as reported with edition 9 of the book.",
@@ -4062,9 +4299,9 @@
    "Newton convergence in WSHED and GUTTER is measured, not proved: 1,600 WSHED exits with no convergence message on six decks is evidence about those decks only.",
    "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
    "Not modelled in Runoff: HCURVE and the printing code.",
-   "Transport has eleven stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, and the velocity-head term DV of the water-surface slope beyond its sign. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the print-out and the cost routines. Receiving Water has three stages. Not modelled there: the tide fit TIDCF, the triangle input TRIAN, the plot tape and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.",
+   "Transport has eleven stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, and the velocity-head term DV of the water-surface slope beyond its sign. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Stage 31 adds the cost summary TRCOST. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the data routines TRTDAT and STRDAT, and the print-out. Receiving Water has three stages. Not modelled there: the tide fit TIDCF, the triangle input TRIAN, the plot tape and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.",
    "Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.",
-   "The Fortran is a 2026 transcription of a scanned listing. Sixty-four places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287, INFI 17-60, INFI 61-104, TSTC 31-59, TSTC 61-94, TSTR147-151, LOOP169-183, LOOP184-199, SWFL119-152, SWFL170-177, SWFL237-282, SWFL351-382, SWFL461-491). The rest rests on the earlier transcription work.",
+   "The Fortran is a 2026 transcription of a scanned listing. Sixty-eight places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287, INFI 17-60, INFI 61-104, TSTC 31-59, TSTC 61-94, TSTR147-151, LOOP169-183, LOOP184-199, SWFL119-152, SWFL170-177, SWFL237-282, SWFL351-382, SWFL461-491, TRCO 61-120, TRCO121-180, TRCO181-240, TRCO241-300). The rest rests on the earlier transcription work.",
    "Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.",
    "Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.",
    "Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.",
@@ -4081,7 +4318,7 @@
  ],
  [
   "p",
-  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the fifteen checks on the boundaries of the Receiving Water Block, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
+  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the fifteen checks on the boundaries of the Receiving Water Block, the fourteen checks on the treatment costs and the pump-start cards, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
  ],
  [
   "h1",
@@ -4089,6 +4326,6 @@
  ],
  [
   "p",
-  "Claude (Anthropic) did this work from 12 to 14 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c, TSTCST.c, SWFLOW.c and LOOPQL.c are compiled for findings 72 to 81 and 91 to 105, and the changed copies of sfqual.c, SWFLOW.c and LOOPQL.c that measure findings 86, 87, 99 and 101. Bob is responsible for what is published."
+  "Claude (Anthropic) did this work from 12 to 14 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c, TSTCST.c, SWFLOW.c, LOOPQL.c, TRCOST.c, TSTORG.c, TINTRP.c, TPLUGS.c and TSROUT.c are compiled for findings 72 to 81 and 91 to 114, and the changed copies of sfqual.c, SWFLOW.c and LOOPQL.c that measure findings 86, 87, 99 and 101. Bob is responsible for what is published."
  ]
 ]

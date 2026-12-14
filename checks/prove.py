@@ -1063,6 +1063,36 @@ EX["Boundary"] = [M.ebbRun(Fr(2), (Fr(1), Fr(0)), [(Fr(100), Fr(12)), (Fr(300), 
                   M.tapeInside(Fr(10), Fr(300), Fr(5), Fr(46800 + 300), Fr(0)) == 795,
                   M.tapeEndPass((Fr(5400), Fr(12), Fr(6000), Fr(6), Fr(5400), Fr(0))) == (6000, 6, 1000000, 0, 6000, 7200)]
 
+# ---------------------------------------------------------------- Trcost
+tcI, tcC, tcLg, tcA, tcB, tcUc, tcQ, tcH, tcEff, tcKw, tcQ2, tcTot, tcTr, tcV = RV("tci tcc tclg tca tcb tcuc tcq tch tceff tckw tcq2 tctot tctr tcv")
+Z("crf_above_rate", [tcI > 0, tcC > 1], tcI < tcI * tcC / (tcC - 1))
+Z("crf_one_year", [tcI != 0], tcI * (1 + tcI) / ((1 + tcI) - 1) == 1 + tcI)
+zhf = lambda lg: 17000 + (1000 * lg - 778) * 9500 / z3.RealVal(1824)
+Z("head_factor_small", [tcLg >= z3.Q(699, 1000), tcLg <= z3.Q(2699, 1000)], And(16000 <= zhf(tcLg), zhf(tcLg) <= 28000))
+Z("pump_curve_meets_at_100", [tcA * tcB == 100, tcB != 0], 16000 * tcA == 100 * (16000 / tcB))
+zden = 550 * z3.Q(1341, 1000) * tcEff
+Z("pump_power_one_hour", [tcEff != 0, tcKw * zden == z3.Q(624, 10) * tcQ * tcH], 15 + tcUc * z3.Q(624, 10) * tcQ * tcH / zden == 15 + tcUc * tcKw)
+zms = lambda q: z3.If(q < 25, 30000, 20000) * q
+Z("ms_cost_drops_at_25", [tcQ < 25, tcQ2 >= 25, 2 * tcQ2 < 3 * tcQ], zms(tcQ2) < zms(tcQ))
+reg("ms_modules", "exact", M.msCap(Fr(20)) == M.msCap(Fr(30)) and M.msCap(Fr(25)) < M.msCap(Fr(20)), "the three module sizes")
+reg("listed_codes_agree", "exact", M.treatBranch(1) == M.costBranch(1) and M.treatBranch(2) == M.costBranch(2), "the two listed codes")
+reg("unlisted_code_bypassed_and_costed", "exact", all(M.treatBranch(k) == "bypass" and M.costBranch(k) == "equipment" for k in range(-200, 201) if k not in (1, 2)), "every K from -200 to 200 except 1 and 2")
+reg("scrapers_added_with_screens", "exact", all(M.scraperAdd(33, q) == 500 * q and M.scraperAdd(32, q) == 0 for q in (rfr(0, 500) for _ in range(100))), "100 random flows")
+reg("alum_not_charged", "exact", all((lambda ch, up: M.chcost4(ch, up, rfr(0, 9e5), rfr(0, 5)) == M.chcost4(ch, up, rfr(0, 9e5), rfr(0, 5)))(rfr(0, 9000), rfr(0, 5)) for _ in range(200)), "200 random cases")
+Z("alum_nine_tenths", [], (tcV * 150) * z3.Q(3, 100) == z3.Q(9, 10) * ((tcV * 4) * z3.Q(125, 100)))
+Z("per_acre_times_acres", [tcTr != 0], tcTot / tcTr * tcTr == tcTot)
+tcQi, tcQp, tcQl, tcDz, tcDl, tcF = RV("tcqi tcqp tcql tcdz tcdl tcf")
+Z("temp_fon_divisor_zero_iff", [], (tcQi - tcQl == 0) == (tcQi == tcQl))
+Z("temp_fon_above_one_when_rising", [tcQp < tcQl, tcQl < tcQi], 1 < (tcQi - tcQp) / (tcQi - tcQl))
+Z("temp_fon_negative_when_falling", [tcQp < tcQi, tcQi < tcQl], (tcQi - tcQp) / (tcQi - tcQl) < 0)
+Z("new_dstart_above_when_negative", [tcF < 0, tcDl < tcDz], tcDz < tcDz * (1 - tcF) + tcF * tcDl)
+tcHF = M.headFactor(Fr(1699, 1000))
+EX["Trcost"] = [M.crf(Fr(7, 100), Fr(107, 100)) == Fr(107, 100), (200 - 10) * tcHF / 10000000 < Fr(42, 100) and (200 - 10) * tcHF / 10000000 > Fr(41, 100),
+                M.msCap(Fr(20)) == 600000 and M.msCap(Fr(25)) == 500000 and M.msCap(Fr(30)) == 600000, M.treatBranch(0 - 10) == "bypass" and M.costBranch(0 - 10) == "equipment",
+                M.pumpPower(Fr(2, 100), Fr(7735, 100), Fr(30), Fr(7, 10)) == 15 + Fr(2, 100) * Fr(624, 10) * Fr(7735, 100) * 30 / (550 * Fr(1341, 1000) * Fr(7, 10)),
+                M.tempFon(Fr(20), Fr(10), Fr(0)) == Fr(1, 2) and M.newDstart(Fr(33, 20), Fr(3, 2), Fr(1, 2)) == Fr(63, 40) and M.fonStop(Fr(63, 40), Fr(2), Fr(27, 16)) == Fr(34, 9),
+                M.tempFon(Fr(20), Fr(10), Fr(15)) == 2]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -1158,6 +1188,11 @@ ctrl("the half step counts the weir once", refute([bdAs != 0], zwp(bdDt, bdAs, b
 ctrl("the first tape step is the steady inflow plus the tape flow whatever TZERO", refute([bdDe != 0], ztp(bdQs, bdDe, bdQ1, bdTz + bdDe, 0) == bdQs + bdQ1)[0])
 ctrl("past 1,000,000 seconds some pass gets to label 435", any(Fr(1000300) < M.tapeEndPasses(n + 1, s)[2] for s in bdTS[:60] for n in range(0, 40)))
 ctrl("360 degrees over 57 is the full circle to a thousandth", abs(Fr(360, 57) - 2 * Fr(355, 113)) < Fr(1, 1000))
+ctrl("the head adds a dollar a foot to a pumping station", refute([tcLg >= z3.Q(699, 1000), tcLg <= z3.Q(2699, 1000)], zhf(tcLg) >= 10000000)[0])
+ctrl("a bigger microstrainer plant never costs less", refute([tcQ < tcQ2, tcQ > 0], zms(tcQ) <= zms(tcQ2))[0])
+ctrl("a level code off the list is priced as a bypass", all(M.costBranch(k) == "bypass" for k in (0, -10, 3, 13)))
+ctrl("the scrapers are added for code 32, flotation without screens", M.scraperAdd(32, Fr(50)) == 500 * 50)
+ctrl("with the pump off and the inflow above the pump rate the fraction of TSTO112 is between 0 and 1", refute([tcQp < tcQi, tcQi != tcQl], And(0 <= (tcQi - tcQp) / (tcQi - tcQl), (tcQi - tcQp) / (tcQi - tcQl) <= 1))[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

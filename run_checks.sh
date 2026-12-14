@@ -20,6 +20,7 @@ python3 gutter_order_check.py   # stage 27: the order of the gutters, on the Run
 python3 sfqual_loads_check.py   # stage 28: SFQUAL's inlet area, BOD, catch basins and coliforms, on the Runoff engine
 python3 melt_check.py       # stage 29: INFIL and TSTCST compiled from the C translation; the melt index and the storage cost summary
 python3 recv_check.py       # stage 30: SWFLOW and LOOPQL compiled from the C translation; the ocean exchange, the weir, the storm hydrographs, the wind (one run is stopped by the harness clock by design)
+python3 trcost_check.py     # stage 31: TRCOST, and TSTORG with TINTRP, TPLUGS and TSROUT, compiled from the C translation; treatment costs and the pump-start cards
 python3 cards.py            # Fortran against C, card by card
 python3 doloops.py           # add -v for the table of data-dependent loops
 python3 allblocks.py         # add -v for the lists

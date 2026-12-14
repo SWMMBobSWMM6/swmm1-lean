@@ -1,7 +1,7 @@
 {
- "theorems": 423,
- "checked": 423,
- "passed": 423,
+ "theorems": 440,
+ "checked": 440,
+ "passed": 440,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -81,6 +81,10 @@
   "Trans": {
    "evaluated": 3,
    "in_lean": 3
+  },
+  "Trcost": {
+   "evaluated": 7,
+   "in_lean": 7
   },
   "Treat": {
    "evaluated": 1,
@@ -183,7 +187,12 @@
   "the half step counts the weir once": "refused, as it should be",
   "the first tape step is the steady inflow plus the tape flow whatever TZERO": "refused, as it should be",
   "past 1,000,000 seconds some pass gets to label 435": "refused, as it should be",
-  "360 degrees over 57 is the full circle to a thousandth": "refused, as it should be"
+  "360 degrees over 57 is the full circle to a thousandth": "refused, as it should be",
+  "the head adds a dollar a foot to a pumping station": "refused, as it should be",
+  "a bigger microstrainer plant never costs less": "refused, as it should be",
+  "a level code off the list is priced as a bypass": "refused, as it should be",
+  "the scrapers are added for code 32, flotation without screens": "refused, as it should be",
+  "with the pump off and the inflow above the pump rate the fraction of TSTO112 is between 0 and 1": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -2303,6 +2312,91 @@
    "kind": "exact",
    "ok": true,
    "detail": "exact fractions; 355/113 is above pi to 15 digits"
+  },
+  "crf_above_rate": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "crf_one_year": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "head_factor_small": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "pump_curve_meets_at_100": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "pump_power_one_hour": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ms_cost_drops_at_25": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "ms_modules": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the three module sizes"
+  },
+  "listed_codes_agree": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the two listed codes"
+  },
+  "unlisted_code_bypassed_and_costed": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "every K from -200 to 200 except 1 and 2"
+  },
+  "scrapers_added_with_screens": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "100 random flows"
+  },
+  "alum_not_charged": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "200 random cases"
+  },
+  "alum_nine_tenths": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "per_acre_times_acres": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "temp_fon_divisor_zero_iff": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "temp_fon_above_one_when_rising": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "temp_fon_negative_when_falling": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "new_dstart_above_when_negative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
   }
  }
 }

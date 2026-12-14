@@ -438,3 +438,13 @@ def tapeEndPasses(n, s):
     return s
 def cardQ(qinst, q1, q2, te, teo, time): return qinst + q1 + rdiv(q2 - q1, te - teo) * (time - teo)
 def fwind(wind, cosv): return -(wind * wind) * cosv * Fr(864, 100000000)
+
+# ---- stage 31: TRCOST, and the pump-start cards followed up (Trcost.lean)
+def crf(i, c): return rdiv(i * c, c - 1)
+def headFactor(lg): return 17000 + rdiv((1000 * lg - 778) * 9500, Fr(1824))
+def pumpPower(uc, q, h, eff): return 15 + rdiv(uc * Fr(624, 10) * q * h, 550 * Fr(1341, 1000) * eff)
+def msCap(q): return (30000 if q < 25 else 20000) * q
+def treatBranch(k): return "equipment" if k == 2 else "bypass"
+def costBranch(k): return "bypass" if k == 1 else "equipment"
+def scraperAdd(code, q): return 500 * q if code == 33 else Fr(0)
+def chcost4(chemut, ucpoly, alumut, ucalum): return chemut * ucpoly

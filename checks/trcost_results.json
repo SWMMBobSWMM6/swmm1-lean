@@ -1,0 +1,205 @@
+{
+ "H1 a port of TRCOST gives every printed cost of the compiled TRCOST.c": {
+  "ok": true,
+  "cases": 400,
+  "largest_relative_difference": 1.093702214912369e-06,
+  "note": "400 plants; largest relative difference 1.1e-06"
+ },
+ "H2 the capital recovery factor is i(1+i)^n/((1+i)^n - 1), 0.0858 for the defaults of 7 percent and 25 years; equipment is charged that, land its interest; the totals add up": {
+  "ok": true,
+  "crf_default": 0.0858104974,
+  "crf_10_percent_10_years": 0.162745357,
+  "capital_total": 7695101.0,
+  "note": "CRF 0.0858 by default, 0.1627 for 10 percent over 10 years"
+ },
+ "H3 a pumping station against 200 ft of head is priced within a dollar of one against 10 ft; the power charge of a storm is one hour at the design flow, whatever the storm": {
+  "ok": true,
+  "station_10_ft": 402278.031,
+  "station_200_ft": 402278.438,
+  "difference": 0.40700000000651926,
+  "power_10_ft": 16.8697586,
+  "power_200_ft": 47.720768,
+  "kilowatts_200_ft": 1636.0382346959527,
+  "jump_at_20_mgd": 0.0037347478753659846,
+  "jump_at_100_mgd": 0.0001730208626047336,
+  "note": "50 mgd: 402,278 dollars at 10 ft, 402,278 at 200 ft; power charge 16.87 and 47.72 dollars a storm"
+ },
+ "H4 over the nineteen module sizes every capital cost rises with size except microstrainers, where 25 mgd is priced below 20 mgd and 30 mgd the same as 20": {
+  "ok": true,
+  "microstrainers": {
+   "5": 216894.984,
+   "10": 433789.969,
+   "15": 650684.938,
+   "20": 867579.938,
+   "25": 722983.25,
+   "30": 867579.938,
+   "35": 1012176.56,
+   "50": 1445966.5
+  },
+  "falls": [
+   [
+    "microstrainers (42)",
+    20.0,
+    25.0,
+    867579.938,
+    722983.25
+   ]
+  ],
+  "flotation_100": 7242923.0,
+  "flotation_100_1": 6547524.5,
+  "note": "microstrainers: 20 mgd 867,580, 25 mgd 722,983, 30 mgd 867,580 dollars"
+ },
+ "H5 seven blank level codes: TREAT's cards send each level to its bypass, and the cost summary prices equipment at all seven; the message for an unknown type cannot be reached": {
+  "ok": true,
+  "capital_by_level": [
+   253679.688,
+   402278.062,
+   3764537.0,
+   1445966.5,
+   171694.422,
+   402278.062,
+   406764.312
+  ],
+  "capital_total": 6905007.5,
+  "all_bypassed_total": 0.0,
+  "statement_after_each_go_to_in_treat": {
+   "TREA379": "1100CALLBYPASS",
+   "TREA420": "2100CALLBYPASS",
+   "TREA440": "3100CALLBYPASS",
+   "TREA595": "4100CALLBYPASS",
+   "TREA649": "5100CALLBYPASS",
+   "TREA691": "6100CALLBYPASS"
+  },
+  "note": "blank codes: 6,905,008 dollars of equipment and land; the seven bypass codes: 0"
+ },
+ "H6 the scrapers, 500 dollars a mgd, are added for code 33 (screens, then flotation) and not for code 32 (flotation alone); the comment card says the opposite": {
+  "ok": true,
+  "flotation_32": 3764537.0,
+  "screens_34": 867579.938,
+  "both_33": 4657117.0,
+  "added_for_33": 25000.062000000034,
+  "note": "50 mgd: code 33 costs 25,000 dollars more than codes 32 and 34 together"
+ },
+ "H7 the price of alum is read, given a default and printed, and no cost uses it: a hundred times the price and a hundred times the alum leave every figure as it was": {
+  "ok": true,
+  "chemical_cost": 1875.0,
+  "cards_naming_ucalum": [
+   "TRCO 67",
+   "TRCO 87",
+   "TRCO 96"
+  ],
+  "alum_over_polymer_at_default_prices": 0.9,
+  "note": "at the doses of HIGH126-127 and the default prices the alum would cost 90 percent of the polymer that is charged"
+ },
+ "H8 with the index cards blank the equipment costs nothing, the land costs are not numbers, and there is no message; the screenings cost of level 1 follows the index and that of level 5 uses 1000": {
+  "ok": true,
+  "level1_capital": 0.0,
+  "level1_land": "nan",
+  "capital_total": "nan",
+  "level1_other_1970": 38800.0,
+  "level1_other_1980": 67220.0,
+  "level5_other": 24015.0,
+  "note": "level 1 other cost 38,800 dollars in 1970 and 67,220 in 1980; level 5 24,015 in both"
+ },
+ "H9 a tributary area of zero gives infinite costs per acre and no message; a year of the model outside 1970 to 1980 stops the run": {
+  "ok": true,
+  "per_acre": [
+   "inf",
+   "inf",
+   "inf"
+  ],
+  "note": "1969 and 1981 stop; 1970 and 1980 run"
+ },
+ "H10 the cards as the report quotes them, and the first computed GO TO in the C": {
+  "ok": true,
+  "note": "TRCO 49-439"
+ },
+ "J1 the compiled TSTORG.c runs the stage 21 basin as that stage's port does: the same storage and pump state at every step, and the same NEW DSTART lines": {
+  "ok": true,
+  "steps": 92,
+  "largest_relative_storage_difference": 3.818831942751848e-06,
+  "new_dstart_lines": [
+   [
+    3,
+    2.65750003
+   ],
+   [
+    35,
+    2.25416636
+   ]
+  ],
+  "dstart_at_end": 2.25416636,
+  "dstart_on_the_card": 6.0,
+  "note": "92 steps; NEW DSTART = 2.658, 2.254 ft; DSTART ends as 2.254 ft where the card gave 6"
+ },
+ "J2 on random hydrographs the compiled TSTORG.c and the port end the same way with the same storage and pump state": {
+  "ok": true,
+  "hydrographs": 600,
+  "agree": 600,
+  "endings": {
+   "STOP 901": 206,
+   "ran all steps": 382,
+   "message 692": 12
+  },
+  "note": "600 of 600 hydrographs agree (the port is exact, the C single precision); endings in the port: STOP 901 206, message 692 12, ran all steps 382"
+ },
+ "J3 inflow above the pump rate and the same two steps running, with the pump off: TSTO112 divides by zero; in the compiled C DSTART is then not a number, the pump cannot start, and the hours of pumping are infinite": {
+  "ok": true,
+  "steps": [
+   {
+    "k": 1,
+    "inflow": 20,
+    "pump": 10.0,
+    "depth": 1.57500005,
+    "dstart": "1.57500005",
+    "dton": "1.5"
+   },
+   {
+    "k": 2,
+    "inflow": 15,
+    "pump": 0.0,
+    "depth": 1.27083325,
+    "dstart": "1.57500005",
+    "dton": "1.5"
+   },
+   {
+    "k": 3,
+    "inflow": 15,
+    "pump": 0.0,
+    "depth": 1.49583328,
+    "dstart": "nan",
+    "dton": "inf"
+   },
+   {
+    "k": 4,
+    "inflow": 15,
+    "pump": 0.0,
+    "depth": 1.7208333,
+    "dstart": "nan",
+    "dton": "inf"
+   },
+   {
+    "k": 5,
+    "inflow": 5,
+    "pump": 0.0,
+    "depth": 1.87083328,
+    "dstart": "nan",
+    "dton": "inf"
+   }
+  ],
+  "steady_run": {
+   "flooded_at_step": 50,
+   "steps_with_pump_on": 1
+  },
+  "without_the_temporary_cards": {
+   "end": "ran all steps",
+   "steps_with_pump_on": 41,
+   "last_depth": 9.0625
+  },
+  "note": "20 cfs then a steady 15 cfs into a basin below its stop level: the pump runs on 1 step and the unit floods at step 50; without the temporary cards the pump runs on 41 steps and the basin ends at 9.06 ft"
+ },
+ "J4 the cards as the report quotes them; STRAGE has the same division at STRA 95": {
+  "ok": true,
+  "note": "TSTO109-114, STRA 95, TSTC 54"
+ }
+}
