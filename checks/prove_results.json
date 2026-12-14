@@ -1,7 +1,7 @@
 {
- "theorems": 469,
- "checked": 469,
- "passed": 469,
+ "theorems": 476,
+ "checked": 476,
+ "passed": 476,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -17,6 +17,10 @@
   "Chain": {
    "evaluated": 6,
    "in_lean": 6
+  },
+  "Counts": {
+   "evaluated": 4,
+   "in_lean": 4
   },
   "Filth": {
    "evaluated": 1,
@@ -211,7 +215,10 @@
   "the storm clock and the tide clock agree whatever their two starts": "refused, as it should be",
   "a step past the last rain time gets the storm's depth divided by DELT": "refused, as it should be",
   "a 13-day run from midnight stays below 1,000,000 seconds": "refused, as it should be",
-  "with a storm at 23:00 twelve days stay below 1,000,000 seconds": "refused, as it should be"
+  "with a storm at 23:00 twelve days stay below 1,000,000 seconds": "refused, as it should be",
+  "the zero-flow exit of ROUTE leaves the step's continuity exact": "refused, as it should be",
+  "QUAL's clip never adds pollutant": "refused, as it should be",
+  "on a day with the tape a junction's steady load is used as it is": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -2561,6 +2568,41 @@
    "kind": "exact",
    "ok": true,
    "detail": "starts every two hours, days of 24 and 25 hours, 0 to 19 days"
+  },
+  "zero_exit_makes_water": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "zero_exit_amount": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "qfull_exit_loses_water": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "solution_exact": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "clip_adds_when_negative": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "clip_adds_nothing_otherwise": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "steady_load_1440": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
   }
  }
 }

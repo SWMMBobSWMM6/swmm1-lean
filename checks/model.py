@@ -479,3 +479,9 @@ def stormAtDay(ts, p, n): return ts + max(n - 1, 0) * p
 manualRain = [(Fr(3, 100), Fr(1800)), (Fr(3, 100), Fr(2700)), (Fr(15, 100), Fr(3600)), (Fr(15, 100), Fr(4500)), (Fr(15, 100), Fr(5400)), (Fr(18, 100), Fr(6300)),
               (Fr(18, 100), Fr(7200)), (Fr(32, 100), Fr(8100)), (Fr(21, 100), Fr(9000)), (Fr(45, 100), Fr(9900)), (Fr(63, 100), Fr(10800)), (Fr(63, 100), Fr(11700)),
               (Fr(21, 100), Fr(12600)), (Fr(21, 100), Fr(13500))]
+
+# ---- stages 34 and 35: the counted exits, the clip, the steady load (Counts.lean)
+def routeResid(ps, alpha, c1, c2): return ps + c1 * alpha + c2
+def routeShort(ps, alpha, c1, c2, qfull, wd, dt): return routeResid(ps, alpha, c1, c2) * qfull * wd * dt
+def clipAdds(c, vol): return ((0 if c < 0 else c) - c) * vol
+def steadyLoad(w): return w * Fr(1857, 10000)

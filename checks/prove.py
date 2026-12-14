@@ -1161,6 +1161,20 @@ EX["Chain"] = [M.tapeInside(Fr(50), Fr(300), Fr(446, 100), Fr(82800 + 300), Fr(0
                M.precStep(Fr(300), Fr(300), Fr(0), Fr(0), M.manualRain) == Fr(3, 100) / 43200,
                M.stormAtDay(0, 90000, 12) == 990000 and M.stormAtDay(82800, 90000, 12) == 1072800 and M.stormAtDay(82800, 90000, 11) == 982800]
 
+# ---------------------------------------------------------------- stages 34 and 35: the counted exits, the clip, the steady load (Counts.lean)
+ctC1, ctC2, ctQ, ctW, ctD, ctPs, ctAl, ctC, ctV, ctDq, ctWl = RV("ctc1 ctc2 ctq ctw ctd ctps ctal ctc ctv ctdq ctwl")
+def ctShort(ps, al, c1, c2, q, w, d): return (ps + c1 * al + c2) * q * w * d
+Z("zero_exit_makes_water", [ctC2 > 0, ctQ > 0, ctW > 0, ctD > 0], 0 < ctShort(0, 0, ctC1, ctC2, ctQ, ctW, ctD))
+Z("zero_exit_amount", [], ctShort(0, 0, ctC1, ctC2, ctQ, ctW, ctD) == ctC2 * ctQ * ctW * ctD)
+Z("qfull_exit_loses_water", [1 + ctC1 + ctC2 < 0, ctQ > 0, ctW > 0, ctD > 0], ctShort(1, 1, ctC1, ctC2, ctQ, ctW, ctD) < 0)
+Z("solution_exact", [ctPs + ctC1 * ctAl + ctC2 == 0], ctShort(ctPs, ctAl, ctC1, ctC2, ctQ, ctW, ctD) == 0)
+def ctClip(c, v): return (If(c < 0, 0, c) - c) * v
+Z("clip_adds_when_negative", [ctC < 0, ctV > 0], And(ctClip(ctC, ctV) == -ctC * ctV, 0 < ctClip(ctC, ctV)))
+Z("clip_adds_nothing_otherwise", [ctC >= 0], ctClip(ctC, ctV) == 0)
+Z("steady_load_1440", [ctDq != 0], (ctWl * z3.Q(1857, 10000) * ctDq / z3.Q(1857, 10000) + 0) / ctDq * z3.Q(267408, 1000) == 1440 * (ctWl * z3.Q(1857, 10000)))
+EX["Counts"] = [M.routeShort(0, 0, Fr(1, 2), Fr(1, 100), 200, Fr(55, 100), 300) == 330, M.routeShort(1, 1, Fr(1, 5), Fr(-3, 2), 100, Fr(55, 100), 300) == -4950,
+                M.clipAdds(Fr(-1, 5), 5000) == 1000, M.steadyLoad(10) == Fr(1857, 1000) and M.tapeLoad(M.steadyLoad(10), Fr(3600), Fr(0)) == Fr(267408, 100)]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -1272,6 +1286,9 @@ ctrl("the storm clock and the tide clock agree whatever their two starts", refut
 ctrl("a step past the last rain time gets the storm's depth divided by DELT", all(M.precStep(Fr(300), Fr(13500) + ex, Fr(0), Fr(0), M.manualRain) == M.rainDepth(Fr(0), M.manualRain) / 300 for ex in (Fr(0), Fr(300), Fr(9000))))
 ctrl("a 13-day run from midnight stays below 1,000,000 seconds", M.stormAtDay(0, 90000, 13) < 1000000)
 ctrl("with a storm at 23:00 twelve days stay below 1,000,000 seconds", M.stormAtDay(82800, 90000, 12) < 1000000)
+ctrl("the zero-flow exit of ROUTE leaves the step's continuity exact", refute([ctC2 > 0, ctQ > 0, ctW > 0, ctD > 0], ctShort(0, 0, ctC1, ctC2, ctQ, ctW, ctD) == 0)[0])
+ctrl("QUAL's clip never adds pollutant", refute([ctV > 0], ctClip(ctC, ctV) <= 0)[0])
+ctrl("on a day with the tape a junction's steady load is used as it is", M.tapeLoad(M.steadyLoad(10), Fr(3600), Fr(0)) == M.steadyLoad(10))
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

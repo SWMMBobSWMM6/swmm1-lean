@@ -51,6 +51,15 @@ static FILE *flog = NULL;
 static long n_fields = 0, n_differ = 0, n_unread = 0, n_cards_read = 0;
 static long n_recs_written = 0, n_recs_read = 0, n_lines = 0;
 
+/* counters, for changed copies of the C that count how often a card acts (checks/count_check.py) */
+long rt_count[64]; double rt_sum[64];
+double rt_trace[8192]; long rt_ntrace;          /* a series of values, for a copy that traces one quantity */
+static void print_counts(void)
+{
+    int i;
+    for (i = 0; i < 64; i++) if (rt_count[i] || rt_sum[i] != 0) fprintf(stderr, "RT: COUNT %d %ld %.9g\n", i, rt_count[i], rt_sum[i]);
+    for (i = 0; i < rt_ntrace && i < 8192; i++) fprintf(stderr, "RT: TRACE %d %.9g\n", i, rt_trace[i]);
+}
 static void dump_tapes(void)
 {
     const char *e = getenv("RT_DUMP"); char buf[1024], *t, *q;
@@ -68,6 +77,7 @@ static void finish(int code, const char *why)
 {
     fflush(stdout);
     dump_tapes();
+    print_counts();
     fprintf(stderr, "RT: %s\n", why);
     fprintf(stderr, "RT: cards read %ld of %ld; numeric fields %ld; blank rules differ on %ld; cards with unread punches %ld; "
             "report lines %ld; tape records written %ld read %ld\n",

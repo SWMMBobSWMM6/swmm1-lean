@@ -469,3 +469,10 @@ open Swmm1
 #print axioms twelve_days_end
 #print axioms thirteen_days_do_not
 #print axioms later_start_sooner
+#print axioms zero_exit_makes_water
+#print axioms zero_exit_amount
+#print axioms qfull_exit_loses_water
+#print axioms solution_exact
+#print axioms clip_adds_when_negative
+#print axioms clip_adds_nothing_otherwise
+#print axioms steady_load_1440

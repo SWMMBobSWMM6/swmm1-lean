@@ -1,0 +1,36 @@
+{
+ "N1": {
+  "ok": true,
+  "note": "a steady BOD load of 10 lb/day at junction 14, the junction the tape feeds, traced in a copy of LOOPQL.c: in each of the 25 quality cycles of day 1 the source step uses 1.8570 (10 x 0.1857, INQU349); in each of the 25 cycles of day 2, when the tape is read, 2,674.08, which is 1,440.00 times that. Without a tape it is 1.8570 on both days. The day's mean BOD at junction 14 rises by 0.5372 mg/l with the tape and 0.0005083 without, 1,057 times as much",
+  "day1_load": 1.857,
+  "day2_load": 2674.0795259999995,
+  "factor": 1439.999744749596,
+  "rise": [
+   0.537169,
+   0.0005083
+  ]
+ },
+ "N2": {
+  "ok": true,
+  "note": "the chain run with switch 3 on writes the restart tape (unit 14): 25 hydraulic records, all 25 the same bytes, the record of hour 1 (NQ = 1 in every one); the scratch copy it was read from (unit 12) holds 25 different hours",
+  "records": 25,
+  "distinct": 1,
+  "scratch_distinct": 25
+ },
+ "N3": {
+  "ok": true,
+  "note": "the manual's estuary with its steady inflows, rain and evaporation taken out, every junction at 10 mg/l of a constituent that does not decay, the ocean at 0 mg/l: the day means of both days lie between 10.0000 and 10.0100 mg/l at all 18 junctions (the highest at junction 1). The clean ocean takes nothing out, and the estuary gains a little. With the ocean at 20 mg/l junction 1 rises to 10.0500 on day 2",
+  "range_clean": [
+   10.0,
+   10.01
+  ],
+  "highest_junction": 1,
+  "j1_ocean20": 10.05
+ },
+ "N4": {
+  "ok": true,
+  "note": "the storm tape's BOD at junction 14: day 1 mean 0 mg/l, day 2 mean 0.00723 mg/l. Day 1 gets none of the storm, as for the flow (finding 121)",
+  "day1": 0.0,
+  "day2": 0.007231
+ }
+}

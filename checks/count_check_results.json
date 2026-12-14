@@ -1,0 +1,284 @@
+{
+ "P1": {
+  "ok": true,
+  "note": "7 of 7 decks print the same bytes with the counting copies as with the program as listed"
+ },
+ "P2": {
+  "ok": true,
+  "note": "Kingman Lake: 45 conduit steps of 13,965 leave ROUTE by label 50, all after the table search failed both ways, all with the flow set to zero; Wingohocking (July): 10 (8 table, 2 NEWTON), all set to zero; Cincinnati: 3, all sent to label 60. The undetermined exit and a failed first NEWTON call never occur. NPRINT is 0 on every deck, so none of this is printed (0 messages)",
+  "rows": [
+   {
+    "deck": "Baker Street",
+    "key": "baker_street_rect",
+    "conduit_steps": 2850,
+    "newton": 1532,
+    "table": 1500,
+    "label50": 0,
+    "table_fail": 0,
+    "first_newton_fail": 0,
+    "undetermined": 0,
+    "to_qfull": 0,
+    "to_zero": 0,
+    "finda_out": 0
+   },
+   {
+    "deck": "Baker Street, egg trunk",
+    "key": "baker_street_egg",
+    "conduit_steps": 2850,
+    "newton": 0,
+    "table": 3028,
+    "label50": 0,
+    "table_fail": 0,
+    "first_newton_fail": 0,
+    "undetermined": 0,
+    "to_qfull": 0,
+    "to_zero": 0,
+    "finda_out": 0
+   },
+   {
+    "deck": "Wingohocking, July",
+    "key": "wingohocking_jul",
+    "conduit_steps": 6435,
+    "newton": 3647,
+    "table": 7601,
+    "label50": 10,
+    "table_fail": 8,
+    "first_newton_fail": 0,
+    "undetermined": 0,
+    "to_qfull": 0,
+    "to_zero": 10,
+    "finda_out": 0
+   },
+   {
+    "deck": "Wingohocking, August",
+    "key": "wingohocking_aug",
+    "conduit_steps": 6435,
+    "newton": 3723,
+    "table": 7941,
+    "label50": 10,
+    "table_fail": 4,
+    "first_newton_fail": 0,
+    "undetermined": 0,
+    "to_qfull": 0,
+    "to_zero": 10,
+    "finda_out": 0
+   },
+   {
+    "deck": "Kingman Lake",
+    "key": "kingman",
+    "conduit_steps": 13965,
+    "newton": 2061,
+    "table": 23871,
+    "label50": 45,
+    "table_fail": 45,
+    "first_newton_fail": 0,
+    "undetermined": 0,
+    "to_qfull": 0,
+    "to_zero": 45,
+    "finda_out": 0
+   },
+   {
+    "deck": "Kingman Lake, basin and plant",
+    "key": "kingman_storage",
+    "conduit_steps": 6840,
+    "newton": 1047,
+    "table": 11722,
+    "label50": 19,
+    "table_fail": 19,
+    "first_newton_fail": 0,
+    "undetermined": 0,
+    "to_qfull": 0,
+    "to_zero": 19,
+    "finda_out": 0
+   },
+   {
+    "deck": "Cincinnati",
+    "key": "cincinnati",
+    "conduit_steps": 2900,
+    "newton": 990,
+    "table": 4106,
+    "label50": 3,
+    "table_fail": 3,
+    "first_newton_fail": 0,
+    "undetermined": 0,
+    "to_qfull": 3,
+    "to_zero": 0,
+    "finda_out": 3
+   }
+  ]
+ },
+ "P3": {
+  "ok": true,
+  "note": "the zero-flow exit makes water: the cards' own continuity is out by 16,138 cu ft on Kingman Lake and 1,554 on Wingohocking, 0.038 per cent of Kingman Lake's rain. On Cincinnati the three steps at label 60 all have the upstream flow above QFULL and pass it on as it is (ROUT134-135); there the continuity is out by 81 cu ft the other way, water lost. The exit that sets QFULL (ROUT125-126) never acts",
+  "rows": [
+   {
+    "deck": "Baker Street",
+    "made_at_zero_exit": 0.0,
+    "at_pass_through": 0.0,
+    "pass_through": 0,
+    "set_full": 0,
+    "rain": 1664631.0
+   },
+   {
+    "deck": "Baker Street, egg trunk",
+    "made_at_zero_exit": 0.0,
+    "at_pass_through": 0.0,
+    "pass_through": 0,
+    "set_full": 0,
+    "rain": 1664631.0
+   },
+   {
+    "deck": "Wingohocking, July",
+    "made_at_zero_exit": 1553.64609,
+    "at_pass_through": 0.0,
+    "pass_through": 0,
+    "set_full": 0,
+    "rain": 25831284.0
+   },
+   {
+    "deck": "Wingohocking, August",
+    "made_at_zero_exit": 994.820717,
+    "at_pass_through": 0.0,
+    "pass_through": 0,
+    "set_full": 0,
+    "rain": 19202874.0
+   },
+   {
+    "deck": "Kingman Lake",
+    "made_at_zero_exit": 16138.4321,
+    "at_pass_through": 0.0,
+    "pass_through": 0,
+    "set_full": 0,
+    "rain": 42940568.0
+   },
+   {
+    "deck": "Kingman Lake, basin and plant",
+    "made_at_zero_exit": 926.934749,
+    "at_pass_through": 0.0,
+    "pass_through": 0,
+    "set_full": 0,
+    "rain": 42940568.0
+   },
+   {
+    "deck": "Cincinnati",
+    "made_at_zero_exit": 0.0,
+    "at_pass_through": -81.3757973,
+    "pass_through": 3,
+    "set_full": 0,
+    "rain": 15174578.0
+   }
+  ]
+ },
+ "P4": {
+  "ok": true,
+  "note": "concentrations the mixing equation makes negative and QUAL142 sets to zero: Baker Street 9 of 17,550; Baker Street, egg trunk 9 of 17,550; Wingohocking, July 0 of 38,295; Wingohocking, August 0 of 38,283; Kingman Lake 602 of 86,301; Kingman Lake, basin and plant 320 of 42,588; Cincinnati 161 of 17,508",
+  "rows": [
+   [
+    "Baker Street",
+    9,
+    17550
+   ],
+   [
+    "Baker Street, egg trunk",
+    9,
+    17550
+   ],
+   [
+    "Wingohocking, July",
+    0,
+    38295
+   ],
+   [
+    "Wingohocking, August",
+    0,
+    38283
+   ],
+   [
+    "Kingman Lake",
+    602,
+    86301
+   ],
+   [
+    "Kingman Lake, basin and plant",
+    320,
+    42588
+   ],
+   [
+    "Cincinnati",
+    161,
+    17508
+   ]
+  ]
+ },
+ "P5": {
+  "ok": true,
+  "note": "conduit steps that surcharge (each printed): Baker Street 40; Baker Street, egg trunk 40; Wingohocking, July 0; Wingohocking, August 0; Kingman Lake 150; Kingman Lake, basin and plant 79; Cincinnati 30. In none is the flow no more than the QFULL then granted: the gap of finding 33 between the capacity tested and the capacity granted does not decide a step on these decks",
+  "rows": [
+   [
+    "Baker Street",
+    40,
+    0,
+    2850
+   ],
+   [
+    "Baker Street, egg trunk",
+    40,
+    0,
+    2850
+   ],
+   [
+    "Wingohocking, July",
+    0,
+    0,
+    6435
+   ],
+   [
+    "Wingohocking, August",
+    0,
+    0,
+    6435
+   ],
+   [
+    "Kingman Lake",
+    150,
+    0,
+    13965
+   ],
+   [
+    "Kingman Lake, basin and plant",
+    79,
+    0,
+    6840
+   ],
+   [
+    "Cincinnati",
+    30,
+    0,
+    2900
+   ]
+  ]
+ },
+ "P6": {
+  "ok": true,
+  "note": "FINDA's table search runs out 3 times on Cincinnati, the deck on which ROUTE also takes label 60 three times; each time FINDA returns the ALPHA of an earlier call (finding 63). It never runs out on the other decks. Stage 23 never reached it"
+ },
+ "P7": {
+  "ok": true,
+  "note": "Baker Street's bar racks never remove more solids than arrive. The Kingman plant, run with the TRCHEK copy of stage 32 on the storm of 22 July: on 15 steps the bar racks take out more than arrives, 117 lb in all, and the plant passes on negative solids (finding 43)",
+  "steps": 15,
+  "pounds": 117.112741
+ },
+ "P8": {
+  "ok": true,
+  "note": "never on these seven decks: ROUTE: the first NEWTON call does not converge; ROUTE: reason undetermined, the new Q and A are those of the step before; TRANS: a conduit surcharges though its flow is no more than the QFULL it is then granted; SROUTE: TERM is negative and is reset to zero; RHYDRO: a subarea finds all ten gutter places taken and is wired to the inlet; WSHED: a negative depth is stored; GUTTER: the surcharge exit is taken",
+  "never": {
+   "1": "ROUTE: the first NEWTON call (ROUT 91, for the upstream area) does not converge",
+   "3": "ROUTE: reason undetermined, the new Q and A are those of the step before (ROUT116-118)",
+   "9": "TRANS: a conduit surcharges though its flow is no more than the QFULL it is then granted (finding 33)",
+   "10": "SROUTE: TERM is negative and is reset to zero (SROU 35-38)",
+   "12": "RHYDRO: a subarea finds all ten gutter places taken and is wired to the inlet (RHYD118-120)",
+   "13": "WSHED: a negative depth is stored (WSHE 88)",
+   "14": "GUTTER: the surcharge exit is taken (GUTT162-164)"
+  }
+ }
+}

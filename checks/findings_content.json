@@ -5,7 +5,7 @@
  ],
  [
   "p",
-  "Robert E. Dickinson and Claude (Anthropic). Version 0.26, 14 December 2026. US customary units, as on the 1971 cards."
+  "Robert E. Dickinson and Claude (Anthropic). Version 0.27, 14 December 2026. US customary units, as on the 1971 cards."
  ],
  [
   "h2",
@@ -13,11 +13,11 @@
  ],
  [
   "p",
-  "Thirty-three stages are done: 469 theorems in thirty-three Lean files, with the printed shape tables in a thirty-fourth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL; stage 29 covers the melt index of INFIL and the cost summary of Transport's storage element, stage 30 the boundaries of the Receiving Water Block, and stage 31 the treatment cost summary TRCOST; stage 32 runs the whole program from cards and states what a card field holds, and stage 33 joins three blocks by tape. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
+  "Thirty-five stages are done: 476 theorems in thirty-four Lean files, with the printed shape tables in a thirty-fifth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL; stage 29 covers the melt index of INFIL and the cost summary of Transport's storage element, stage 30 the boundaries of the Receiving Water Block, and stage 31 the treatment cost summary TRCOST; stage 32 runs the whole program from cards and states what a card field holds, stage 33 joins three blocks by tape, stage 34 counts how often the cards behind earlier findings act on the 1971 decks, and stage 35 follows the quality side of the tape. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
  ],
  [
   "p",
-  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 259 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 107 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
+  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 266 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 110 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
  ],
  [
   "p",
@@ -82,6 +82,89 @@
  [
   "p",
   "Stage 33 joined the blocks. One deck runs Runoff, Transport and Receiving Water in a row in the whole program, Transport's tape feeding the estuary, and the runtime hands back the tapes so the inflow at a junction can be read hour by hour. The hourly inflow is what the cards make of the tape (finding 121), and findings 103, 104 and 76, until now seen on one routine at a time, hold in the whole program: a storm that starts at 23:00 gives its first tape flow 1,236 cfs where the tape says 4.46, the last tape flow goes on for as long as the run lasts, and a 13-day run does not end (findings 125 to 127). Three things are new. The numbers on the tape are taken as junction numbers with no test, so an outfall numbered 60 loses the storm without a word (finding 122). With a tape the estuary has two clocks, the tide on the card's and the storm on the tape's (finding 123). And the rain cards are timed by the storm clock: when that clock starts 220 minutes or more into the day (with a tape the storm's hour, without one the initial time on the card), the whole storm of the manual's example, 0.89 in., lands in one step as 22.25 ft of water and the run stops on a velocity check (finding 124)."
+ ],
+ [
+  "p",
+  "Stages 34 and 35 went back over earlier findings with the whole program. Stage 34 built counting copies of nine C files, each adding one statement at the card it counts, and ran the 1971 decks; the reports are the same bytes as the program as listed. Several findings that had only been read from the cards act on these decks, silently: ROUTE sets a conduit's flow to zero 45 times on Kingman Lake, making 16,138 cu ft of water its own equation does not allow (finding 128); QUAL sets 602 negative concentrations to zero on the same deck (finding 129); FINDA runs out of its table three times on Cincinnati (finding 130). Seven others never act on any of them (finding 131). Stage 35 traced one junction's load through the quality program: once the storm tape is read its steady load counts 1,440 times over (finding 132), and the restart tape holds the first hour 25 times (finding 133). The next section ranks what these runs show."
+ ],
+ [
+  "h2",
+  "Which findings act on a 1971 deck"
+ ],
+ [
+  "p",
+  "The 1971 decks are the archive's typings of the decks printed in Volume II and the User's Manual. A finding counts here when a run of one of them, through the whole program as listed, reaches the cards it is about. Ordered by what they do to the numbers a user would read."
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "Finding",
+    "Deck",
+    "How often",
+    "What it does to the result"
+   ],
+   "rows": [
+    [
+     "118, TRCHEK's time step",
+     "Kingman Lake, basin and plant",
+     "every run",
+     "the plant with high-rate filters is refused; Storage prints nothing more"
+    ],
+    [
+     "24, the last rain time",
+     "User's Manual Table 6-3",
+     "once a run",
+     "about a third of a foot too much rise at hour 4 of the printed Table 6-4"
+    ],
+    [
+     "119, a refused Storage run",
+     "Baker Street, three options",
+     "once",
+     "the third option is refused and MAIN stops on the next card"
+    ],
+    [
+     "129, QUAL's clip",
+     "Kingman Lake; Cincinnati; Baker Street",
+     "602; 161; 9 concentrations",
+     "pollutant made where the mixing equation goes below zero; no message"
+    ],
+    [
+     "128, ROUTE's exits",
+     "Kingman Lake; Wingohocking; Cincinnati",
+     "45; 10; 3 conduit steps",
+     "flow set to zero (water made) or passed on unchanged (water lost); under 0.04 per cent of the rain; no message"
+    ],
+    [
+     "130, FINDA above its table",
+     "Cincinnati",
+     "3 calls",
+     "the area of an earlier call is used"
+    ],
+    [
+     "5, the Horton clock",
+     "Baker Street (storm at 23:00)",
+     "every step",
+     "infiltration read on the clock, not from the start of the rain"
+    ],
+    [
+     "33, surcharge",
+     "Baker Street; Kingman Lake; Cincinnati",
+     "40; 150; 30 steps",
+     "surcharge stored and printed; the gap between the capacity tested and the capacity granted never decides a step"
+    ]
+   ],
+   "widths": [
+    2050,
+    2350,
+    1500,
+    3460
+   ]
+  }
+ ],
+ [
+  "p",
+  "Findings 103, 104, 122 to 124 and 132 need a deck with a tape into Receiving Water, and no 1971 deck in the archive has one; the chain deck of stage 33 shows them. Findings 77 to 82 and 111 need a plant with high-rate filters that TRCHEK lets through, which as listed none does."
  ],
  [
   "h2",
@@ -407,6 +490,20 @@
      "SWFL112-154, 238-281; STOR 36-37; PRTO113X",
      "The storm clock and the tide clock stay apart by the difference of their starts and agree only when the starts agree. A pass through the rain cards with the clock at or past the last rain time leaves PREC as the whole depth of the storm, undivided; the water put on is DELT times the storm. With days of 25 hours and a storm from midnight, runs of up to 12 days stay below 1,000,000 seconds of storm clock and runs of 13 or more reach it; a later start reaches it sooner.",
      "The whole program on a chain deck built for the purpose (Runoff, Transport, Receiving Water; 128 cards), with the tapes read back from the runtime: nine checks, M1 to M9, two changed copies of SWFLOW.c, a port of cards SWFL254-281. Two places checked against the listing page images"
+    ],
+    [
+     "34",
+     "Counts",
+     "ROUT 96-98, 113-135; QUAL142; FIND 35-43; TRAN408-416; TREA396",
+     "The zero-flow exit of ROUTE makes exactly C2*QFULL*WD*DT cubic feet of water, positive whenever it is taken; the QFULL exit loses water when the equation's line passes above the full point; a solution of the equation leaves nothing out. QUAL's clip adds minus the concentration times the volume when the concentration is negative, and nothing otherwise.",
+     "Counting copies of nine C files on the 1971 decks (Baker Street twice, Wingohocking twice, Kingman Lake twice, Cincinnati); the same reports to the byte; eight checks, P1 to P8"
+    ],
+    [
+     "35",
+     "Counts",
+     "INQU349-351; LOOP106, 132, 288; SWQU143-147",
+     "For a junction whose storm loads on the tape are zero, the tape path uses 1440 times the steady load the card path uses.",
+     "A tracing copy of LOOPQL.c on the chain deck of stage 33; the restart tape read back from the runtime; the manual's estuary at a uniform concentration with a clean ocean; four checks, N1 to N4"
     ]
    ],
    "widths": [
@@ -4729,13 +4826,186 @@
   ]
  ],
  [
+  "h2",
+  "128. Transport: ROUTE's give-up exits act on three 1971 decks, and two of them make or lose water"
+ ],
+ [
+  "code",
+  "   40 C2 = (1.0-WD)*Q(M,2,1)-(1.0-WD)*Q(M,1,1)-WD*Q(M,1,2)              ROUT 96\n      C2 = C2+DXDT(M)*((1.0-WT)*A(M,1,2)-(1.0-WT)*A(M,1,1)-WT*A(M,2,1)) ROUT 97\n      C2 = C2/QFULL(M)/WD                                               ROUT 98\n   50 IF(NPRINT.LT.1) GO TO 52                                          ROUT108\n   52 IF ((-C1(M)*ALFMAX(NT)-C2).GT.P4(M)) GO TO 60                     ROUT113\n      IF(C2.GT.0) GO TO 65                                              ROUT114\n   60 IF (NPRINT.GE.1) WRITE (6,903)                                    ROUT123\n      IF(Q(M,1,2).GT.QFULL(M)) GO TO 75                                 ROUT124\n   65 IF (NPRINT.GE.1) WRITE (6,904)                                    ROUT130\n      Q(M,2,2) = 0.0                                                    ROUT131\n      A(M,2,2)=0.0                                                      ROUT132\n   75 Q(M,2,2) = Q(M,1,2)                                               ROUT134\n      A(M,2,2) = A(M,1,2)                                               ROUT135"
+ ],
+ [
+  "p",
+  "Finding 13 named four exits that ROUTE takes when its equation has no answer, none of them checked for continuity. Stage 34 counted them on the 1971 decks."
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "Deck",
+    "ROUTE calls by NEWTON",
+    "ROUTE calls by table",
+    "Label 50",
+    "Of which the table failed both ways",
+    "Flow set to zero",
+    "Upstream flow passed on"
+   ],
+   "rows": [
+    [
+     "Baker Street",
+     "1,532",
+     "1,500",
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "Baker Street, egg trunk",
+     "0",
+     "3,028",
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "Wingohocking, July",
+     "3,647",
+     "7,601",
+     10,
+     8,
+     10,
+     0
+    ],
+    [
+     "Wingohocking, August",
+     "3,723",
+     "7,941",
+     10,
+     4,
+     10,
+     0
+    ],
+    [
+     "Kingman Lake",
+     "2,061",
+     "23,871",
+     45,
+     45,
+     45,
+     0
+    ],
+    [
+     "Kingman Lake, basin and plant",
+     "1,047",
+     "11,722",
+     19,
+     19,
+     19,
+     0
+    ],
+    [
+     "Cincinnati",
+     "990",
+     "4,106",
+     3,
+     3,
+     0,
+     3
+    ]
+   ],
+   "widths": [
+    2160,
+    1200,
+    1200,
+    1000,
+    1400,
+    1200,
+    1200
+   ]
+  }
+ ],
+ [
+  "bullets",
+  [
+   "NPRINT is 0 on all four decks, so every one of these is silent (check P2). The undetermined exit (ROUT116-120), the QFULL exit (ROUT125-127) and a failed first NEWTON call never act.",
+   "Theorem `zero_exit_makes_water`: the zero-flow exit is taken when C2 is positive, and setting Q and A to zero leaves the equation out by C2*QFULL*WD*DT cubic feet, water made (theorem `zero_exit_amount`). Check P3: 16,138 cu ft on Kingman Lake, 1,554 on Wingohocking. That is 0.038 per cent of Kingman Lake's rain; the printed continuity error does not show it.",
+   "On Cincinnati the three steps at label 60 all have the upstream flow above QFULL, so ROUT134-135 pass the upstream flow and area on unchanged; there the equation is out by 81 cu ft the other way, water lost.",
+   "Small, then, on these decks. Their importance is that they happen on real 1971 data, on Kingman Lake in 45 conduit steps, with nothing in the printout to say so."
+  ]
+ ],
+ [
+  "h2",
+  "129. Transport quality: QUAL's clip acts on the 1971 decks"
+ ],
+ [
+  "code",
+  "      IF(CPOLL(M,2,2,IP).LE.0.0) CPOLL(M,2,2,IP) =0.0                   QUAL142"
+ ],
+ [
+  "p",
+  "Finding 16 showed that the mixing equation is a trapezoid mass balance with one clip. Theorem `clip_adds_when_negative`: setting a negative concentration to zero adds minus the concentration times the volume; theorem `clip_adds_nothing_otherwise`. Check P4 counts the concentrations the equation makes negative: Baker Street, 9 of 17,550; Wingohocking, July, 0 of 38,295; Kingman Lake, 602 of 86,301; Kingman Lake, basin and plant, 320 of 42,588; Cincinnati, 161 of 17,508. Wingohocking never reaches it. The amount made was not measured."
+ ],
+ [
+  "h2",
+  "130. Transport: FINDA runs out of its table on Cincinnati"
+ ],
+ [
+  "p",
+  "Finding 63 said FINDA has no answer above the table and then uses the ALPHA of an earlier call; stage 23's runs never reached it. Check P6: the table search runs out on 3 calls on Cincinnati, the deck on which ROUTE also takes label 60 three times (finding 128), and on no call of the other decks. The cards are shown under finding 63."
+ ],
+ [
+  "h2",
+  "131. What never acted on the 1971 decks, and two findings that did with help"
+ ],
+ [
+  "bullets",
+  [
+   "Check P8, never on any of the seven runs: the first NEWTON call does not converge; reason undetermined, the new Q and A are those of the step before; a conduit surcharges though its flow is no more than the QFULL it is then granted; TERM is negative and is reset to zero; a subarea finds all ten gutter places taken and is wired to the inlet; a negative depth is stored; the surcharge exit is taken. Findings 2, 6 and 8 (Runoff) and 22 (SROUTE) are about cards these decks do not reach; Baker Street and Kingman Lake have no gutters.",
+   "Check P5, finding 33: conduits surcharge on 40 steps of Baker Street, 150 of Kingman Lake and 30 of Cincinnati, each printed. In none of them is the flow no more than the QFULL then granted, so the gap between the capacity tested (QMAX) and the capacity granted (QFULL) never decides a step on these decks.",
+   "Check P7, finding 43: Baker Street's bar racks never take out more solids than arrive. The Kingman plant, which TRCHEK refuses as listed, run with the TRCHEK copy of stage 32 on the storm of 22 July: on 15 steps the bar racks take out more than arrives, 117 lb in all, and the plant passes on negative solids."
+  ]
+ ],
+ [
+  "h2",
+  "132. Finding 29 in the whole program: once the tape is read, a junction's steady load counts 1440 times"
+ ],
+ [
+  "code",
+  " 2301 MADD(J,KC)=MADD(J,KC)*0.1857                                      INQU349\n      CSPIN(J,KC)=MADD(J,KC)                                            INQU351\n 2010 MADD(J,K)=CSPIN(J,K)*DELTQ/.1857                                  LOOP106\n 2045 MADD(J,K)=(MADD(J,K)+CT(K,L,I1)*(TIME-TTP))/DELTQ *  267.408      LOOP132"
+ ],
+ [
+  "p",
+  "Finding 29 rested on the cards and the algebra; no run had shown it. Stage 35 put a steady BOD load of 10 lb/day on junction 14 of the chain deck, the junction Transport's tape feeds, and traced MADD(14) as the source step uses it in each quality cycle, in a copy of LOOPQL.c that adds one statement."
+ ],
+ [
+  "bullets",
+  [
+   "Check N1: in each of the 25 cycles of day 1 the source step uses 1.8570, 10 times 0.1857. In each of the 25 cycles of day 2, when the tape is read, it uses 2,674.08, 1,440.00 times that. Without a tape it is 1.8570 on both days. Theorem `steady_load_1440`.",
+   "The day's mean BOD at junction 14 rises by 0.5372 mg/l with the tape and 0.0005 without, 1,057 times as much.",
+   "Check N4: the storm tape's own BOD reaches junction 14 on day 2 only, as the flow does (finding 121)."
+  ]
+ ],
+ [
+  "h2",
+  "133. Findings 30 and 97 in the whole program: the restart tape, and a clean ocean"
+ ],
+ [
+  "bullets",
+  [
+   "Check N2, finding 30: the chain run with switch 3 on writes the restart tape (unit 14 on its Executive card). Its 25 hydraulic records are all the same bytes, the record of hour 1; the scratch copy they were read from holds 25 different hours. The REWIND at SWQU144 is inside the loop. A run restarted from this tape was not made.",
+   "Check N3, finding 97: the manual's estuary with its steady inflows, rain and evaporation taken out, every junction at 10 mg/l of a constituent that does not decay, and the ocean at 0 mg/l. The day means of both days lie between 10.0000 and 10.0100 mg/l at all 18 junctions. The clean ocean takes nothing out; junction 1, the boundary itself, ends highest. With the ocean at 20 mg/l junction 1 reaches 10.0500."
+  ]
+ ],
+ [
   "h1",
   "What this does not show"
  ],
  [
   "bullets",
   [
-   "Stage 33 runs a deck built for it, not a 1971 deck: the Runoff cards are the archive's workbench test deck, the estuary is the manual's, and the Transport between them is five elements after the archive's `mk_chain.py`. Its figures (4.46 cfs, 277 times, 13 days) belong to that deck; the cards behind them do not. The quality side of the tape, which LOOPQL reads, ran but was not examined: findings 29, 30 and 97 to 99 have still not been rerun in the whole program. The two changed copies of SWFLOW.c (`swflow_ttp`, `swflow_tape_end`) are measurements, not repairs. What the estuary's users were told about start times and outfall numbers in the 1971 manual was not checked. The run that does not end is stopped by the runtime's clock after 15 seconds; that it would never end rests on theorem `tape_end_loop` of stage 30.",
+   "Stages 34 and 35 count on seven runs of five 1971 decks as the archive typed them; other decks will reach other cards. The counting copies add a statement each and change nothing else (check P1); the tracing copy of LOOPQL.c adds one. How much pollutant QUAL's clip makes was not measured. The Kingman plant reaches TREAT only with the TRCHEK copy, and on a storm the 1971 run did not use. Findings 98 and 99 (the ocean's load and the ebb) were not rerun; findings 29, 30 and 97 were, on the chain deck and on the manual's estuary changed for the test.",
+   "Stage 33 runs a deck built for it, not a 1971 deck: the Runoff cards are the archive's workbench test deck, the estuary is the manual's, and the Transport between them is five elements after the archive's `mk_chain.py`. Its figures (4.46 cfs, 277 times, 13 days) belong to that deck; the cards behind them do not. The quality side of the tape was examined in stage 35. The two changed copies of SWFLOW.c (`swflow_ttp`, `swflow_tape_end`) are measurements, not repairs. What the estuary's users were told about start times and outfall numbers in the 1971 manual was not checked. The run that does not end is stopped by the runtime's clock after 15 seconds; that it would never end rests on theorem `tape_end_loop` of stage 30.",
    "Stage 32 runs the C translation, not the 1971 program, on a runtime written for this report (`checks/rt/rt.c`). The runtime's reading and printing follow the FORMAT rules as Claude knows them; they were not compared with an IBM manual or with libf2c's source. Its agreement with the archive's libf2c build is on the scores the archive's scripts compute, since no printout of that build is in the archive. Storage starts at zero and nothing traps a division by zero or an overflow, which an IBM 360 would have. The decks are the archive's 2026 typings of the 1971 decks with the changes their makers list, and the scoring scripts and the typed 1971 tables are the archive's too. The zero rule for blanks is stated from FORTRAN IV as Claude knows it; no IBM manual was read here. What an IBM 360 held in TRCHEK's unset DT is not known. The three changed copies (`trchek_common`, `sroute_dt`, `plugs_dt`) are measurements, not repairs; the last two changed nothing in the one deck they were run on, whose basin is pumped. The tape findings of stage 30 (103 and 104) were not rerun in stage 32, since no deck in the archive feeds a Transport tape to Receiving Water; stage 33 built one and reran them.",
    "Stage 31 compiled five routines. `engine_all/c/TRCOST.c`, `TSTORG.c`, `TINTRP.c`, `TPLUGS.c` and `TSROUT.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, and storage starts at zero. TRTDAT, TREAT and TRANS are not compiled: the harnesses hand TRCOST the quantities TRTDAT and TREAT leave in COMMON, and call TSTORG as TRANS does. That TREAT sends a code off its list to the bypass was read from the cards (check H5 finds the statement after each computed GO TO); TREAT itself was not run. That a computed GO TO with no label for its value goes on to the next statement is how the C translation behaves and, as Claude knows the language manual, how IBM's FORTRAN IV did; the manual was not re-read. The cost curves themselves, their sources (Jacksonville 1959, Worcester 1940, Baker Street, Hanover Park) and the index values were not checked against anything outside the listing. Powers and logarithms are not modelled in Lean. The plants, prices, basins and hydrographs are chosen for the test; whether a 1971 run left a level code blank, used microstrainers at 25 mgd, or met two equal inflows above the pump rate is not known from this work. What an IBM 360 did on the division by zero of finding 114 is not known; the compiled C follows IEEE arithmetic. Only the pumped outlet of TSTORG was run; the gravity outlets, which go through TSROUT, and the pollutant cards with TPLUGS were compiled and not exercised.",
    "Stage 30 compiled two routines. `engine_all/c/SWFLOW.c` and `LOOPQL.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, storage starts at zero, and INDATA, TIDCF, INQUAL, SWQUAL, PRTOUT and QPRINT are not compiled: the harnesses do their part, in Python for INDATA and TIDCF (taken from the stage 13 port). Apart from the manual's deck, the networks, tides, weirs, tapes and loads are chosen for the test. What the authors meant the ocean exchange to do was not looked up in the User's Manual; findings 97 to 99 say what the cards do. Whether any 1971 run used the weir boundary, a tape with a start time other than zero, or more than eleven days of storm time is not known from this work. What an IBM 360 did with a negative number to a real power (finding 102) is not known; the compiled C follows IEEE arithmetic. The two changed copies, of `SWFLOW.c` and of `LOOPQL.c`, measure findings 101 and 99 and are not repairs. Powers, sines and cosines are not modelled in Lean. Not examined: the tape and card loads of LOOPQL beyond stage 15, the plot tape, the dry-junction cards at the boundary junction, and a junction on both the tape list and the card list.",
@@ -4775,7 +5045,7 @@
  ],
  [
   "p",
-  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the fifteen checks on the boundaries of the Receiving Water Block, the fourteen checks on the treatment costs and the pump-start cards, the twelve checks on the whole program, the nine checks on blocks joined by tape, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
+  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the fifteen checks on the boundaries of the Receiving Water Block, the fourteen checks on the treatment costs and the pump-start cards, the twelve checks on the whole program, the nine checks on blocks joined by tape, the eight counts on the 1971 decks, the four checks on the quality side of the tape, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
  ],
  [
   "h1",
@@ -4783,6 +5053,6 @@
  ],
  [
   "p",
-  "Claude (Anthropic) did this work from 12 to 14 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in FORTRAN runtime `checks/rt/rt.c` on which stages 32 and 33 build and run the whole program, wrote the chain deck of stage 33, wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c, TSTCST.c, SWFLOW.c, LOOPQL.c, TRCOST.c, TSTORG.c, TINTRP.c, TPLUGS.c and TSROUT.c are compiled for findings 72 to 81 and 91 to 114, and the changed copies of sfqual.c, SWFLOW.c and LOOPQL.c that measure findings 86, 87, 99 and 101. Bob is responsible for what is published."
+  "Claude (Anthropic) did this work from 12 to 14 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in FORTRAN runtime `checks/rt/rt.c` on which stages 32 and 33 build and run the whole program, wrote the chain deck of stage 33 and the counting and tracing copies of stages 34 and 35, wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c, TSTCST.c, SWFLOW.c, LOOPQL.c, TRCOST.c, TSTORG.c, TINTRP.c, TPLUGS.c and TSROUT.c are compiled for findings 72 to 81 and 91 to 114, and the changed copies of sfqual.c, SWFLOW.c and LOOPQL.c that measure findings 86, 87, 99 and 101. Bob is responsible for what is published."
  ]
 ]

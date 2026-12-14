@@ -3,10 +3,10 @@ one-trip variant written; 2 loop lines changed, 2 counters added
 wrote c/sfqual_atot.c (1 line changed) and c/sfqual_kland.c (4 lines changed)
 decks/test1: stock build reproduces the reference printout
 decks/test2: stock build reproduces the reference printout
-theorems in Lean files: 469 | checked: 469 | passed: 469
-by method: {'exact': 168, 'z3': 259, 'z3+exact': 35, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
-worked examples evaluated / in Lean: {'Boundary': (6, 6), 'Cards': (7, 7), 'Chain': (6, 6), 'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Melt': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Trcost': (7, 7), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
-controls (false statements refused): 107 of 107
+theorems in Lean files: 476 | checked: 476 | passed: 476
+by method: {'exact': 168, 'z3': 266, 'z3+exact': 35, 'sympy': 3, 'z3+sympy': 3, 'sympy+exact': 1}
+worked examples evaluated / in Lean: {'Boundary': (6, 6), 'Cards': (7, 7), 'Chain': (6, 6), 'Counts': (4, 4), 'Filth': (1, 1), 'GutterOrder': (4, 4), 'Highrf': (5, 5), 'Levels': (2, 2), 'Loops': (7, 7), 'Melt': (7, 7), 'Plugs': (1, 1), 'Qfull': (1, 1), 'Quality': (3, 3), 'Rain': (6, 6), 'Receiving': (3, 3), 'Sfqual': (2, 2), 'SfqualLoads': (5, 5), 'Slop': (4, 4), 'Swqual': (1, 1), 'TStorage': (2, 2), 'Tabular': (4, 4), 'Trans': (3, 3), 'Trcost': (7, 7), 'Treat': (1, 1), 'Tributary': (1, 1)} all true: True
+controls (false statements refused): 110 of 110
 failed: [] | not checked: [] | checked but not in Lean: []
 PASS E1 step count
 PASS E2 tributary fall-through
@@ -176,6 +176,20 @@ PASS M7: the rain cards of the estuary end at 225 minutes. The chain with its st
 PASS M8: the estuary has 18 junctions. With Transport's outfall numbered 60, 99 or 150 the three blocks run to the end with no message, the tape carries that number, and junction 14 receives 50.0 cfs in every hour of day 2: the storm water is added at a place that is no junction
 PASS M9: Baker Street with Transport writing unit 9 and Storage given 9 to read on the Executive card: Storage reads unit 10, which is empty, and the run stops at card 152 of 173 (the runtime's end of file; unit 9 holds 153 records). With Storage given 9 to read and 12 to write while Transport writes 10: the report is the one of the deck as typed but for the two lines that print the card, unit 11 holds 153 records and unit 12 none
 chain_check: all pass
+PASS P1: 7 of 7 decks print the same bytes with the counting copies as with the program as listed
+PASS P2: Kingman Lake: 45 conduit steps of 13,965 leave ROUTE by label 50, all after the table search failed both ways, all with the flow set to zero; Wingohocking (July): 10 (8 table, 2 NEWTON), all set to zero; Cincinnati: 3, all sent to label 60. The undetermined exit and a failed first NEWTON call never occur. NPRINT is 0 on every deck, so none of this is printed (0 messages)
+PASS P3: the zero-flow exit makes water: the cards' own continuity is out by 16,138 cu ft on Kingman Lake and 1,554 on Wingohocking, 0.038 per cent of Kingman Lake's rain. On Cincinnati the three steps at label 60 all have the upstream flow above QFULL and pass it on as it is (ROUT134-135); there the continuity is out by 81 cu ft the other way, water lost. The exit that sets QFULL (ROUT125-126) never acts
+PASS P4: concentrations the mixing equation makes negative and QUAL142 sets to zero: Baker Street 9 of 17,550; Baker Street, egg trunk 9 of 17,550; Wingohocking, July 0 of 38,295; Wingohocking, August 0 of 38,283; Kingman Lake 602 of 86,301; Kingman Lake, basin and plant 320 of 42,588; Cincinnati 161 of 17,508
+PASS P5: conduit steps that surcharge (each printed): Baker Street 40; Baker Street, egg trunk 40; Wingohocking, July 0; Wingohocking, August 0; Kingman Lake 150; Kingman Lake, basin and plant 79; Cincinnati 30. In none is the flow no more than the QFULL then granted: the gap of finding 33 between the capacity tested and the capacity granted does not decide a step on these decks
+PASS P6: FINDA's table search runs out 3 times on Cincinnati, the deck on which ROUTE also takes label 60 three times; each time FINDA returns the ALPHA of an earlier call (finding 63). It never runs out on the other decks. Stage 23 never reached it
+PASS P7: Baker Street's bar racks never remove more solids than arrive. The Kingman plant, run with the TRCHEK copy of stage 32 on the storm of 22 July: on 15 steps the bar racks take out more than arrives, 117 lb in all, and the plant passes on negative solids (finding 43)
+PASS P8: never on these seven decks: ROUTE: the first NEWTON call does not converge; ROUTE: reason undetermined, the new Q and A are those of the step before; TRANS: a conduit surcharges though its flow is no more than the QFULL it is then granted; SROUTE: TERM is negative and is reset to zero; RHYDRO: a subarea finds all ten gutter places taken and is wired to the inlet; WSHED: a negative depth is stored; GUTTER: the surcharge exit is taken
+count_check: all pass
+PASS N1: a steady BOD load of 10 lb/day at junction 14, the junction the tape feeds, traced in a copy of LOOPQL.c: in each of the 25 quality cycles of day 1 the source step uses 1.8570 (10 x 0.1857, INQU349); in each of the 25 cycles of day 2, when the tape is read, 2,674.08, which is 1,440.00 times that. Without a tape it is 1.8570 on both days. The day's mean BOD at junction 14 rises by 0.5372 mg/l with the tape and 0.0005083 without, 1,057 times as much
+PASS N2: the chain run with switch 3 on writes the restart tape (unit 14): 25 hydraulic records, all 25 the same bytes, the record of hour 1 (NQ = 1 in every one); the scratch copy it was read from (unit 12) holds 25 different hours
+PASS N3: the manual's estuary with its steady inflows, rain and evaporation taken out, every junction at 10 mg/l of a constituent that does not decay, the ocean at 0 mg/l: the day means of both days lie between 10.0000 and 10.0100 mg/l at all 18 junctions (the highest at junction 1). The clean ocean takes nothing out, and the estuary gains a little. With the ocean at 20 mg/l junction 1 rises to 10.0500 on day 2
+PASS N4: the storm tape's BOD at junction 14: day 1 mean 0 mg/l, day 2 mean 0.00723 mg/l. Day 1 gets none of the storm, as for the flow (finding 121)
+tapequal_check: all pass
 HYDR: compared 80 | same meaning 77 | structural rewrite 3 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 26
 RHYD: compared 113 | same meaning 93 | structural rewrite 17 | unresolved 3 | not compared (I/O, FORMAT, CONTINUE...) 100
 WSHE: compared 48 | same meaning 47 | structural rewrite 1 | unresolved 0 | not compared (I/O, FORMAT, CONTINUE...) 15
@@ -186,7 +200,8 @@ Runoff cards compared: 1083 | differing: 7 | executable statements among them: 0
 DO loops in 66 units: 402 {'data dependent, no guard seen': 250, 'data dependent, guard seen': 7, 'literal bounds': 113, 'constant set in the routine': 32}
 f2c -onetrip in the archive's build line: False
 loops whose count the routine computes as X-1, X-Y or X/Y, no guard seen: 18
-✔ [36/37] Built Swmm1 (331ms)
-Build completed successfully (37 jobs).
-Lean: build passed; 469 theorems, axioms listed in checks/axioms.txt
+✔ [36/38] Built Swmm1.Counts (667ms)
+✔ [37/38] Built Swmm1 (262ms)
+Build completed successfully (38 jobs).
+Lean: build passed; 476 theorems, axioms listed in checks/axioms.txt
 All checks passed.

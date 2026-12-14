@@ -8,7 +8,7 @@ routing; stage 16, plug flow; stage 17, the time step and the flow splits in TRE
 House style of `dickinsonre/swmm5-xsect-lean`: Lean 4.24.0, exact rationals, no Mathlib, each
 definition a card-by-card transcription with the card in a comment.
 
-**Status, 14 December 2026: all thirty-four files compile under Lean 4.24.0.** 469 theorems, no `sorry`,
+**Status, 14 December 2026: all thirty-five files compile under Lean 4.24.0.** 476 theorems, no `sorry`,
 axioms limited to propext, Classical.choice and Quot.sound (`checks/axioms.txt`). Every statement
 was also checked with Z3, sympy or exact evaluation, and ten experiments tie the statements to the
 C engine. Read `FINDINGS.md` first.
@@ -50,7 +50,8 @@ C engine. Read `FINDINGS.md` first.
 | `Swmm1/Trcost.lean` | Stage 31. The Storage Block's treatment cost summary TRCOST, and the pump-start cards of the storage element (TSTO109-114) on the steps after the inflow has passed the pump rate |
 | `Swmm1/Cards.lean` | Stage 32. What a numeric card field holds under the two blank rules; the time-step test of TRCHEK; the arithmetic that turns a treatment code into a label |
 | `Swmm1/Chain.lean` | Stage 33. Blocks joined by tape: the two clocks of the Receiving Water Block, the rain on the storm clock, and how long a run with a tape can be |
-| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 469 theorems, and its output |
+| `Swmm1/Counts.lean` | Stages 34 and 35. What ROUTE's give-up exits and QUAL's clip do to the water and the pollutant; a junction's steady load once the tape is read |
+| `check_axioms.lean`, `checks/axioms.txt` | `#print axioms` for all 476 theorems, and its output |
 | `checks/model.py` | The Lean definitions again in exact Python arithmetic, same names |
 | `checks/prove.py` | Every theorem statement by Z3, sympy or exact evaluation; 12 false controls |
 | `checks/engine_checks.py` | Ten experiments on the C engine |
@@ -68,6 +69,8 @@ C engine. Read `FINDINGS.md` first.
 | `checks/trcost_check.py`, `checks/trcost_port.py`, `checks/trcost_c`, `checks/tstorg_c` | Stage 31: `engine_all/c/TRCOST.c` compiled unchanged and tied to a port on 400 plants; `TSTORG.c` with `TINTRP.c`, `TPLUGS.c` and `TSROUT.c` compiled unchanged and tied to the stage 21 port on 600 hydrographs; fourteen checks |
 | `checks/whole_check.py`, `checks/whole_run.py`, `checks/rt` | Stage 32: the whole program, all 67 C files unchanged, built on `checks/rt/rt.c` (a stand-in FORTRAN runtime written for this repository: FORMAT reading and printing, tapes in memory, REWIND, END FILE, STOP) and its `f2c.h`; ten decks against the 1971 tables with the archive's scoring scripts; the two blank rules; three changed copies; twelve checks |
 | `checks/chain_check.py`, `checks/chain_deck.py` | Stage 33: one deck that runs Runoff, Transport and Receiving Water in a row in the whole program (a 2026 construction after the archive's `mk_chain.py`), with the tapes read back from the runtime; two changed copies of SWFLOW.c; a port of cards SWFL254-281; nine checks |
+| `checks/count_check.py` | Stage 34: counting copies of nine C files (`whole_run.COUNTERS`) on the 1971 decks; eight checks |
+| `checks/tapequal_check.py` | Stage 35: a tracing copy of LOOPQL.c on the chain deck, the restart tape, a clean ocean; four checks |
 | `checks/route_port.py`, `checks/route_check.py` | A chain of circular pipes as the cards route it, in float64 (not the engine), and eight checks of stage 23 |
 | `checks/tstorage_port.py`, `checks/tstorage_check.py` | The pumped-outlet cards of TSTORG in exact rational arithmetic (not the engine), and seven checks of stage 21 |
 | `checks/cards.py` | Fortran against C, card by card (614 cards) |
@@ -89,7 +92,7 @@ C engine. Read `FINDINGS.md` first.
 sh run_checks.sh     # python3 with z3-solver and sympy, a C compiler, Lean 4.24.0 (elan)
 ```
 
-It builds six engines from `engine/c`, checks all 469 statements without Lean (107 false controls
+It builds six engines from `engine/c`, checks all 476 statements without Lean (110 false controls
 must be refused), runs experiments E1 to E10, compares 614 Fortran cards with the C, censuses the
 DO loops of all 65 units, then runs
 `lake build` and writes `checks/axioms.txt`. `checks/run_checks.log` is the last full run.
