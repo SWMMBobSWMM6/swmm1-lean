@@ -1,0 +1,452 @@
+{
+ "K1": {
+  "ok": true,
+  "note": "67 of 67 C files match the archive's checksums (25998 lines); the whole program links with checks/rt/rt.c and the C library alone",
+  "calls": {
+   "do_fio": 1551,
+   "s_wsfe": 536,
+   "s_rsfe": 140,
+   "do_uio": 318,
+   "s_rsue": 51,
+   "s_wsue": 45,
+   "f_rew": 44,
+   "f_end": 4,
+   "s_stop": 67,
+   "pow_dd": 60,
+   "pow_ri": 9,
+   "r_lg10": 7,
+   "r_sign": 5
+  }
+ },
+ "runs": [
+  {
+   "deck": "baker_street_rect",
+   "what": "Baker Street, San Francisco, 19-20 Dec 1969 (rectangular trunk)",
+   "blocks": "Executive, Runoff, Transport, Graph, Storage twice",
+   "cards": 173,
+   "cards_read": 173,
+   "fields": 1524,
+   "differ": 0,
+   "unread": 4,
+   "lines": 2783,
+   "tape_written": 1217,
+   "tape_read": 1218,
+   "end": "STOP",
+   "rc": 0
+  },
+  {
+   "deck": "baker_street_egg",
+   "what": "Baker Street, the trunk as an egg",
+   "blocks": "the same blocks",
+   "cards": 173,
+   "cards_read": 173,
+   "fields": 1524,
+   "differ": 0,
+   "unread": 4,
+   "lines": 2783,
+   "tape_written": 1217,
+   "tape_read": 1218,
+   "end": "STOP",
+   "rc": 0
+  },
+  {
+   "deck": "baker_street_rect_3options",
+   "what": "Baker Street, three treatment options as printed",
+   "blocks": "the same, Storage three times",
+   "cards": 190,
+   "cards_read": 174,
+   "fields": 1532,
+   "differ": 0,
+   "unread": 4,
+   "lines": 2799,
+   "tape_written": 1217,
+   "tape_read": 1218,
+   "end": "STOP 1000",
+   "rc": 0
+  },
+  {
+   "deck": "wingohocking_jul",
+   "what": "Wingohocking, Philadelphia, 3 July 1967",
+   "blocks": "Executive, Runoff, Transport, Graph",
+   "cards": 383,
+   "cards_read": 383,
+   "fields": 4194,
+   "differ": 0,
+   "unread": 3,
+   "lines": 2472,
+   "tape_written": 1301,
+   "tape_read": 1302,
+   "end": "STOP",
+   "rc": 0
+  },
+  {
+   "deck": "wingohocking_aug",
+   "what": "Wingohocking, 3-4 Aug 1967, with the basin",
+   "blocks": "Executive, Runoff, Transport, Graph, Storage",
+   "cards": 415,
+   "cards_read": 399,
+   "fields": 4345,
+   "differ": 0,
+   "unread": 2,
+   "lines": 2522,
+   "tape_written": 1304,
+   "tape_read": 1404,
+   "end": "STOP 693",
+   "rc": 0
+  },
+  {
+   "deck": "kingman",
+   "what": "Kingman Lake, Washington, 22 July 1969",
+   "blocks": "Executive, Runoff, Transport, Graph, Transport, Graph",
+   "cards": 643,
+   "cards_read": 643,
+   "fields": 7235,
+   "differ": 0,
+   "unread": 8,
+   "lines": 3918,
+   "tape_written": 1731,
+   "tape_read": 1830,
+   "end": "STOP",
+   "rc": 0
+  },
+  {
+   "deck": "kingman_storage",
+   "what": "Kingman Lake, basin and plant",
+   "blocks": "Executive, Runoff, Transport, Storage",
+   "cards": 410,
+   "cards_read": 394,
+   "fields": 4249,
+   "differ": 0,
+   "unread": 7,
+   "lines": 2231,
+   "tape_written": 967,
+   "tape_read": 965,
+   "end": "STOP 1000",
+   "rc": 0
+  },
+  {
+   "deck": "kingman_receiving",
+   "what": "Kingman Lake, Potomac-Anacostia",
+   "blocks": "Executive, Receiving Water",
+   "cards": 139,
+   "cards_read": 139,
+   "fields": 1085,
+   "differ": 0,
+   "unread": 7,
+   "lines": 1844,
+   "tape_written": 305,
+   "tape_read": 303,
+   "end": "STOP",
+   "rc": 0
+  },
+  {
+   "deck": "cincinnati",
+   "what": "Bloody Run, Cincinnati, 12 May 1970",
+   "blocks": "Executive, Runoff, Transport, Graph",
+   "cards": 310,
+   "cards_read": 310,
+   "fields": 3093,
+   "differ": 0,
+   "unread": 4,
+   "lines": 1855,
+   "tape_written": 514,
+   "tape_read": 462,
+   "end": "STOP",
+   "rc": 0
+  },
+  {
+   "deck": "receiving_table_6-3",
+   "what": "User's Manual Table 6-3, demonstration estuary",
+   "blocks": "Executive, Receiving Water",
+   "cards": 81,
+   "cards_read": 81,
+   "fields": 607,
+   "differ": 0,
+   "unread": 4,
+   "lines": 704,
+   "tape_written": 305,
+   "tape_read": 303,
+   "end": "STOP",
+   "rc": 0
+  }
+ ],
+ "K2": {
+  "ok": true,
+  "note": "Baker Street, rectangular trunk: 95 of 95 flow and cost figures of the 1971 tables within 1 per cent, 88 to the printed digit (the archive's build recorded 95 and 88); egg trunk 93 of 95, the 6.48 cfs printing as 6.39; quality figures 10 of 53 within 1 per cent (suspended solids arriving 697.65 mg/l where the 1971 table prints 53,170.29)",
+  "rect": {
+   "n": 95,
+   "within1pct": 95,
+   "same_as_printed": 88,
+   "worst_pct": 0.0,
+   "worst": [
+    "opt2",
+    "cost_daf",
+    134049,
+    134048.0
+   ]
+  },
+  "egg": {
+   "n": 95,
+   "within1pct": 93,
+   "same_as_printed": 59,
+   "worst_pct": 1.39,
+   "worst": [
+    "opt1",
+    "avflow",
+    6.48,
+    6.39
+   ]
+  },
+  "quality": {
+   "n": 53,
+   "within1pct": 10,
+   "same_as_printed": 4,
+   "worst_pct": 98.69,
+   "worst": [
+    "opt1",
+    "ss_arr",
+    53170.29,
+    697.65
+   ]
+  },
+  "sample": {
+   "avflow": [
+    2.69,
+    3.63,
+    64.24,
+    61.83,
+    80.03,
+    29.38,
+    21.11,
+    6.48,
+    4.29,
+    3.54,
+    3.4
+   ],
+   "cost_tot": [
+    1698134.0,
+    178026.0
+   ],
+   "ss_arr": [
+    200.15,
+    133.6,
+    697.65,
+    398.08
+   ]
+  }
+ },
+ "K3": {
+  "ok": true,
+  "note": "Wingohocking: 150 of 153 dry-weather flow, BOD and SS figures of 51 subareas print as Table 5-1 of Volume II does; the three that differ: [(222, 'SS', 0.09, 0.08), (429, 'BOD', 0.15, 0.16), (510, 'BOD', 0.23, 0.3)]",
+  "bad": [
+   [
+    222,
+    "SS",
+    0.09,
+    0.08
+   ],
+   [
+    429,
+    "BOD",
+    0.15,
+    0.16
+   ],
+   [
+    510,
+    "BOD",
+    0.23,
+    0.3
+   ]
+  ],
+  "sub_same": 11,
+  "sub_n": 20
+ },
+ "K4": {
+  "ok": true,
+  "note": "Cincinnati: dry-weather flow at element 107 13.94 cfs, peak 1821.2 cfs at step 14, continuity error 17.76 per cent; Kingman Lake: peak 5091 cfs without relief, 4136 with, 2007 in the relief sewer, BOD 38507 lb, SS 403815 lb: each the figure the archive's own build recorded",
+  "cinci": {
+   "dwf107": 13.94,
+   "peak": 1821.206,
+   "peak_step": 14,
+   "peak_hour": 8.666666666666666,
+   "filth_running": [
+    0.51,
+    0.9,
+    2.01,
+    8.23,
+    9.35,
+    9.35
+   ],
+   "continuity_pct": 17.7617,
+   "bod_peak_lbmin": 189.495,
+   "ss_peak_lbmin": 2493.432
+  },
+  "king": {
+   "bod": [
+    3.934,
+    225.66,
+    49.23838947368421
+   ],
+   "ss": [
+    31.193,
+    872.652,
+    259.6154421052632
+   ],
+   "tot_bod": 38507.265,
+   "tot_ss": 403815.125,
+   "pk_without": 5090.758,
+   "pk_without_140": 4951.955,
+   "surcharged": [
+    22,
+    38,
+    88,
+    96,
+    103,
+    109,
+    139
+   ],
+   "pk_with": 4135.978,
+   "pk_relief": 2007.376
+  }
+ },
+ "K5": {
+  "ok": true,
+  "note": "Receiving Water example, whole block (INDATA, TIDCF, SWFLOW, PRTOUT and the rest as compiled): the 26 hourly stages of day 2 at junctions 2 and 8 are within 0.0041 ft of Table 6-4 of the User's Manual (junction 2 0.0024, junction 8 0.0041)",
+  "d2": 0.0024000000000000132,
+  "d8": 0.0040999999999997705
+ },
+ "K6": {
+  "ok": true,
+  "note": "29388 numeric fields read from 2869 cards of ten decks: the two blank rules differ on 0; run under the zero rule, 10 of 10 reports are the same bytes",
+  "fields": 29388,
+  "differ": 0
+ },
+ "K7": {
+  "ok": true,
+  "note": "the amortisation period of Baker Street punched one column to the left (columns 18-19 for 19-20): under the skip rule the report is the same bytes; under the zero rule the card reads 250 years (CAP. RECOVERY FACTOR = 0.0700; as punched CAP. RECOVERY FACTOR = 0.0858) and the annual cost falls from 178026 to 151281 dollars",
+  "annual": [
+   178026.0,
+   151281.0
+  ],
+  "crf": [
+   "CAP. RECOVERY FACTOR = 0.0858",
+   "CAP. RECOVERY FACTOR = 0.0700"
+  ],
+  "log": [
+   "DIFFER card 160 columns 11-20 I10 |       25 | blanks skipped 25, blanks as zeros 250",
+   "DIFFER card 169 columns 11-20 I10 |       25 | blanks skipped 25, blanks as zeros 250"
+  ]
+ },
+ "K8": {
+  "ok": true,
+  "note": "47 cards carry punches no field reads: {'title beyond column 40': 5, 'block name beyond column 8': 29, 'other': 4, 'storm card beyond column 32': 9}; the two others are an Executive card typed one column long and a Kingman card with three numbers where two are read. Baker Street with WATERSHEX and ENDPROGRZZ for the block names gives the same report: MAIN compares eight columns",
+  "kinds": {
+   "title beyond column 40": 5,
+   "block name beyond column 8": 29,
+   "other": 4,
+   "storm card beyond column 32": 9
+  },
+  "other": [
+   {
+    "deck": "kingman",
+    "card": "    2    4060.0      27.8   15    8600.0    3    4000.00",
+    "fmt": "(i5,f10.1,f10.2,i5,f10.1,i5,f10.1)",
+    "read": "-------------------------------------------------------^"
+   },
+   {
+    "deck": "kingman_storage",
+    "card": "    2    4060.0      27.8   15    8600.0    3    4000.00",
+    "fmt": "(i5,f10.1,f10.2,i5,f10.1,i5,f10.1)",
+    "read": "-------------------------------------------------------^"
+   },
+   {
+    "deck": "kingman_receiving",
+    "card": "    2    4060.0      27.8   15    8600.0    3    4000.00",
+    "fmt": "(i5,f10.1,f10.2,i5,f10.1,i5,f10.1)",
+    "read": "-------------------------------------------------------^"
+   },
+   {
+    "deck": "kingman_receiving",
+    "card": "        0.        0.        0.",
+    "fmt": "(8f10.0)",
+    "read": "--------------------        ^^"
+   }
+  ]
+ },
+ "K9": {
+  "ok": true,
+  "note": "TRCHEK has no COMMON /TBLK/ (10 Storage routines have it: HIGHRF, PLUGS, SEDIM, SPRINT, SROUTE, STORAG, STRAGE, STRDAT, TREAT, TRTDAT); the Kingman plant, high-rate filters at level 4, is refused with ' DT = 0.00 MIN. IS AN UNACCEPTABLE VALUE WITH HIGH RATE FILTERS' and the run ends at STOP 1000 with 16 cards unread"
+ },
+ "K10": {
+  "ok": true,
+  "note": "a changed copy of TRCHEK.c with the COMMON card: the check passes and the design summary prints 53 of 55 figures of Volume II Table 4-3 to the digit, all 55 within 1 per cent (the archive's repaired build recorded 53 and 55); the two that differ [(21105000.0, 21104990), (38.68, 38.67)]; the run then ends at STOP 902, the basin over its curve, on a storm the 1971 run did not use; Baker Street, with no filters, is the same bytes",
+  "design": {
+   "n": 55,
+   "got": 55,
+   "same": 53,
+   "within1pct": 55,
+   "diff": [
+    [
+     21105000.0,
+     21104990
+    ],
+    [
+     38.68,
+     38.67
+    ]
+   ]
+  },
+  "end": "STOP 902",
+  "last": [
+   "0 *** TERMINATE - INPUT TO INTERP PROCEDURE IS GREATER THAN LARGEST VALUE ON CURVE (IN SUBRT. STORAG)"
+  ]
+ },
+ "K11": {
+  "ok": true,
+  "note": "Baker Street with the third option: options 1 and 2 print as before, TRCHEK refuses the third (TRCH 58), and MAIN reads the next card, '2         1         1         1', as a block name:  CORRECT CNAME NOT FOUND - -, STOP 1000, 16 cards unread"
+ },
+ "K12": {
+  "ok": true,
+  "note": "Baker Street with 53 for the level 5 code (its list is 51 and 52): the run goes to the end with no message; the effectiveness summary is the one with 51 but for one label; the cost table prices level 5 at 91206 dollars under the label NO OUTLET PUMPS, the first label of level 6; capital 1698134 becomes 1790633 dollars. A blank code gives the same total under a label from outside the table of 21; 29 at level 2 gives 1890358; 19 at level 1 is labelled SEDIMENTATION, a level 3 process, and its capital cost prints as asterisks",
+  "level5": [
+   "NO EFFL. SCREENS 5 0. 0. 0. 0. 0. 0. 0. 0.",
+   "NO OUTLET PUMPS 5 91206. 1293. 7826. 91. 1368. 0. 0. 15."
+  ],
+  "totals": {
+   "base": [
+    1698134.0,
+    178026.0,
+    70.0
+   ],
+   "c53": [
+    1790633.0,
+    187311.0,
+    85.0
+   ],
+   "blank": [
+    1790633.0,
+    187311.0,
+    85.0
+   ],
+   "c29": [
+    1890358.0,
+    198360.0,
+    86.0
+   ]
+  },
+  "level1_19": [
+   "SEDIMENTATION 1************** 1293.*********** 91.*********** 0. 0. 20."
+  ],
+  "blank_label_printable": "GED.?/3x?TIME  E",
+  "level5_53_row": [
+   91206.0,
+   1293.0,
+   7826.0,
+   91.0,
+   1368.0,
+   0.0,
+   0.0,
+   15.0
+  ]
+ }
+}

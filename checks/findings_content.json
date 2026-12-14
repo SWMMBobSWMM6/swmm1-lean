@@ -5,7 +5,7 @@
  ],
  [
   "p",
-  "Robert E. Dickinson and Claude (Anthropic). Version 0.24, 14 December 2026. US customary units, as on the 1971 cards."
+  "Robert E. Dickinson and Claude (Anthropic). Version 0.25, 14 December 2026. US customary units, as on the 1971 cards."
  ],
  [
   "h2",
@@ -13,11 +13,11 @@
  ],
  [
   "p",
-  "Twenty-eight stages are done: 440 theorems in twenty-eight Lean files, with the printed shape tables in a twenty-ninth. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
+  "Thirty-two stages are done: 462 theorems in thirty-two Lean files, with the printed shape tables in a thirty-third. Nine stages cover the Runoff Block of the 1971 program, Fortran cards and C translation; stages 10 and 11 cover the Transport Block (the routing equation in ROUTE, then quality routing, load units, the clock and infiltration); stage 12 starts the Storage Block with level-pool routing; stages 13 and 14 cover the Receiving Water Block, flow and then quality; stage 15 returns to Transport for the element loop in TRANS, and stages 16 to 18 to Storage for plug flow, the time step, the flow splits and the treatment levels in TREAT; stages 19 and 20 cover the dry-weather routine FILTH and the elements that are not conduits, both in Transport; stage 21 covers the storage element inside Transport, whose cards are also the Storage Block's; stage 22 covers the conduits routed by table, the circular pipe among them, stage 23 the iteration on their full-flow capacity, and stage 24 the four conduit types solved by NEWTON; stage 25 covers SLOP, the routine that puts Transport's elements in order of computation, and the block names and tape counters of the Executive Block; stage 26 covers the high-rate filter of the Storage Block's treatment train; stages 27 and 28 return to Runoff, for the order in which the gutters are computed and for the loads of the surface quality routine SFQUAL; stage 29 covers the melt index of INFIL and the cost summary of Transport's storage element, stage 30 the boundaries of the Receiving Water Block, and stage 31 the treatment cost summary TRCOST; stage 32 runs the whole program from cards and states what a card field holds. Lean 4.24.0 compiles all of them (`lake build`). No theorem uses `sorry`, and the only axioms any of them depends on are Lean's standard ones (Classical.choice, Quot.sound, propext); `checks/axioms.txt` lists them theorem by theorem."
  ],
  [
   "p",
-  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 256 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 96 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
+  "Every theorem statement was also checked a second way, without Lean. Z3 (an SMT solver) proved 257 of them over all real or integer values, sympy reduced 3 to zero symbolically, and the rest were evaluated exactly over stated ranges, with Z3 proving the induction step where there is one. The same machinery was fed 103 deliberately false versions and refused every one. Ten experiments then ran card decks through the Runoff C engine and compared it with the Lean statements; all ten agree."
  ],
  [
   "p",
@@ -74,6 +74,10 @@
  [
   "p",
   "Stage 31 priced the treatment plant and went back to a loose end. TRCOST, the Storage Block's cost summary, was compiled from the C translation, and a port agrees with it on 400 plants. Its arithmetic adds up (finding 106). What it prices is another matter: a level whose code is blank or off its list is bypassed by the plant and priced as equipment by the summary, 6,905,008 dollars for seven blank codes (finding 107); the head of a pumping station adds 41 cents to 402,278 dollars (finding 108); a 25-mgd microstrainer plant is priced below a 20-mgd one (finding 109); and the alum of the high-rate filters is never charged (finding 111). The loose end was the division at TSTO112, left open in stage 21. TSTORG now runs as compiled code and agrees with that stage's port on 600 hydrographs (finding 113). When the inflow is above the pump rate and the same two steps running with the pump off, the card divides by zero; in the compiled C the start level is then not a number and the pump cannot start (finding 114)."
+ ],
+ [
+  "p",
+  "Stage 32 ran the whole program. Until now each routine of the C translation was compiled alone, beside a harness that did the work of the routines around it, because the C needs a FORTRAN runtime library that could not be installed here. Stage 32 wrote that runtime (`checks/rt/rt.c`: the FORMAT reader and printer, the tapes, REWIND, END FILE, STOP and four arithmetic helpers) and built all 67 C files on it, unchanged. Ten card decks from the archive then went through the whole program, cards in and report out. Baker Street gives 95 of 95 flow and cost figures of the 1971 tables within 1 per cent and 88 to the printed digit, Wingohocking 150 of 153 dry-weather figures as printed, and the Receiving Water example the 52 stages of the manual's table within 0.0041 ft (findings 115 and 116). These are the scores the archive's own build recorded on libf2c, so they do not depend on which runtime reads the cards. The whole run also reached a card no single routine could: TRCHEK tests a time step that is a variable of its own, never set, so a plant with high-rate filters is refused in every run, and findings 77 to 79 describe cards the program as listed cannot reach (finding 118). Finding 107 was seen in a real deck: Baker Street with a level 5 code of 53 runs to the end with no message and is priced 92,499 dollars higher, under the label of another level (finding 120)."
  ],
  [
   "h2",
@@ -385,6 +389,13 @@
      "TRCO 41-441; TREA379-691; HIGH126-129; TSTO109-114",
      "The capital recovery factor is above the interest rate, and for one year is one plus the rate. The head term of a pumping station is under three tenths of a cent a foot; the station's cost curve is continuous at 100 mgd; the power charge is the unit cost times the kilowatts. Microstrainers of 25 mgd or more cost less than a smaller plant over two thirds the size. A code off the list is a bypass in TREAT and equipment in TRCOST. Scrapers go with code 33. The chemical cost is free of the alum. On the steps after the crossing the fraction of TSTO112 is above 1 when the inflow rises, negative when it falls, and its divisor is zero when the inflow repeats.",
      "TRCOST.c compiled unchanged: 400 plants against a port, the nineteen module sizes, blank codes, alum at a hundred times the price, blank index cards. TSTORG.c with TINTRP.c, TPLUGS.c and TSROUT.c compiled unchanged: the stage 21 basin, 600 random hydrographs against that stage's port, a steady inflow above the pump rate."
+    ],
+    [
+     "32",
+     "Cards",
+     "MAIN 6-8, 16, 39-45A, 60; TRCH 2-17, 99-112; TRTD 75-99; TRCO420-421",
+     "A number against the right edge of its field reads the same whether blanks are skipped or taken as zeros; each blank after it multiplies it by ten under the zero rule and changes nothing under the skip rule; an all-blank field is zero. -6P multiplies by a million. A time step of zero passes none of TRCHEK's six tests; what passes lies between 0.4999 and 10.0001. A listed treatment code takes a label of its own level; one past the list takes the first label of the next level; a blank code takes a label before the table.",
+     "The whole program, 67 C files unchanged on the runtime `checks/rt/rt.c`: ten decks (2869 cards, 29,388 numeric fields), the archive's scoring scripts, three changed copies of one C file each (twelve checks, K1 to K12). Three places checked against the listing page images"
     ]
    ],
    "widths": [
@@ -3023,6 +3034,10 @@
   "The 10.0 on HIGH 64 and 67 is a different 10.0. It is the ten minutes of backwash water a unit gets, and it is right at every step: theorem `backwash_mass_is_bed`, ten minutes of backwash at the concentration of HIGH 64 carry UAREAH*S pounds, the bed of one unit."
  ],
  [
+  "p",
+  "Stage 32 ran the whole program and found that the DT of these TRCHEK cards is not the time step of the run: as listed, TRCHEK refuses every plant with high-rate filters, and the cards of findings 77 to 79 are not reached (finding 118)."
+ ],
+ [
   "h2",
   "79. Storage: the BOD of the filter's backwash water counts the backwash steps only"
  ],
@@ -4274,12 +4289,298 @@
   ]
  ],
  [
+  "h2",
+  "115. The whole program: the 67 C files, on a runtime written here, print the figures of the 1971 reports (a property)"
+ ],
+ [
+  "p",
+  "Every READ, WRITE, REWIND, END FILE and STOP of the C translation is a call to a FORTRAN runtime library, libf2c, which could not be installed in this session. Stages 25 to 31 therefore compiled one routine at a time beside a harness. Stage 32 wrote the runtime itself, `checks/rt/rt.c`, about 500 lines: a FORMAT reader and printer (I, F, E, A, X, T, P, the slash, quoted text, groups, repeat counts and reversion, which is all the 507 FORMAT statements of the program use), the scratch tapes kept in memory, REWIND, END FILE, STOP, and four arithmetic helpers. It holds none of libf2c's code. Check K1: the 67 C files (25,998 lines) match the archive's checksums and the whole program links with `rt.c` and the C library alone."
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "Deck",
+    "Blocks run",
+    "Cards read",
+    "Numeric fields",
+    "Report lines",
+    "How it ended"
+   ],
+   "rows": [
+    [
+     "Baker Street, San Francisco, 19-20 Dec 1969 (rectangular trunk)",
+     "Executive, Runoff, Transport, Graph, Storage twice",
+     "173 of 173",
+     "1,524",
+     "2,783",
+     "ENDPROGRAM, MAIN 53"
+    ],
+    [
+     "Baker Street, the trunk as an egg",
+     "the same blocks",
+     "173 of 173",
+     "1,524",
+     "2,783",
+     "ENDPROGRAM, MAIN 53"
+    ],
+    [
+     "Baker Street, three treatment options as printed",
+     "the same, Storage three times",
+     "174 of 190",
+     "1,532",
+     "2,799",
+     "STOP 1000, MAIN 45A"
+    ],
+    [
+     "Wingohocking, Philadelphia, 3 July 1967",
+     "Executive, Runoff, Transport, Graph",
+     "383 of 383",
+     "4,194",
+     "2,472",
+     "ENDPROGRAM, MAIN 53"
+    ],
+    [
+     "Wingohocking, 3-4 Aug 1967, with the basin",
+     "Executive, Runoff, Transport, Graph, Storage",
+     "399 of 415",
+     "4,345",
+     "2,522",
+     "STOP 693, TRTD580"
+    ],
+    [
+     "Kingman Lake, Washington, 22 July 1969",
+     "Executive, Runoff, Transport, Graph, Transport, Graph",
+     "643 of 643",
+     "7,235",
+     "3,918",
+     "ENDPROGRAM, MAIN 53"
+    ],
+    [
+     "Kingman Lake, basin and plant",
+     "Executive, Runoff, Transport, Storage",
+     "394 of 410",
+     "4,249",
+     "2,231",
+     "STOP 1000, MAIN 45A"
+    ],
+    [
+     "Kingman Lake, Potomac-Anacostia",
+     "Executive, Receiving Water",
+     "139 of 139",
+     "1,085",
+     "1,844",
+     "ENDPROGRAM, MAIN 53"
+    ],
+    [
+     "Bloody Run, Cincinnati, 12 May 1970",
+     "Executive, Runoff, Transport, Graph",
+     "310 of 310",
+     "3,093",
+     "1,855",
+     "ENDPROGRAM, MAIN 53"
+    ],
+    [
+     "User's Manual Table 6-3, demonstration estuary",
+     "Executive, Receiving Water",
+     "81 of 81",
+     "607",
+     "704",
+     "ENDPROGRAM, MAIN 53"
+    ]
+   ],
+   "widths": [
+    2650,
+    2610,
+    1000,
+    900,
+    900,
+    1300
+   ]
+  }
+ ],
+ [
+  "p",
+  "The decks are the archive's 2026 typings of the decks printed in Volume II and in the User's Manual, made by its `tools/mk_*.py` and copied here unchanged (`engine_all/decks`). Seven run to the last card. Three stop early, each for a reason of its own: findings 118 and 119, and for the August Wingohocking deck a design flow above the largest module (TRTD580)."
+ ],
+ [
+  "bullets",
+  [
+   "Check K2, Baker Street, San Francisco, storm of 19 to 20 December 1969, scored by the archive's `score_baker.py` against Tables 2-7, 2-8, 2-10 and 2-11 of Volume II: 95 of 95 flow and cost figures within 1 per cent, 88 to the printed digit. With the trunk sewer as an egg the count is 93 of 95 and the 6.48 cfs of the table prints as 6.39. The archive's page builder asserts 95 and 88 for its own build, and its deck maker records the 6.39.",
+   "The quality columns of the same tables do not come out: 10 of 53 within 1 per cent. Suspended solids arriving at the plant in the third of the eleven periods print as 697.65 mg/l where the 1971 table has 53,170.29. The archive's page already charts this difference between the October 1971 listing and the August 1971 printout; this run agrees that the listing gives the lower figure.",
+   "Check K3, Wingohocking, Philadelphia, 3 July 1967: 150 of the 153 dry-weather flow, BOD and suspended solids figures that FILTH prints for 51 subareas are those of Table 5-1 of Volume II. The three others differ by 0.01, 0.01 and 0.07.",
+   "Check K4, Cincinnati and Kingman Lake: dry-weather flow 13.94 cfs and a peak of 1,821.2 cfs at step 14 for Bloody Run, with a printed continuity error of 17.76 per cent; for Kingman Lake peaks of 5,091 cfs without the relief sewer, 4,136 with it and 2,007 in it. Each is the figure the archive's build recorded."
+  ]
+ ],
+ [
+  "p",
+  "Two runtimes written apart, libf2c under the archive's build and `rt.c` here, give the same scores on the same C. So those scores belong to the 67 files and the decks, and not to the library that read the cards. The scoring scripts are the archive's (`engine_all/tools`, unchanged copies); no printout of the archive's build is in the archive, so the two reports were not compared line by line."
+ ],
+ [
+  "h2",
+  "116. Receiving Water: the whole block prints the stages of the manual's Table 6-4 (a property)"
+ ],
+ [
+  "p",
+  "Finding 96 compiled SWFLOW alone, with INDATA and TIDCF done in Python and the printing stubbed. Check K5 runs the manual's Table 6-3 deck through the whole block as compiled: RECEIV, SWFLOW, INDATA, TIDCF, TRIAN, PRTOUT and the rest. The 26 hourly stages of day 2 at junctions 2 and 8 are within 0.0041 ft of Table 6-4 (junction 2 within 0.0024, junction 8 within 0.0041). Hour 0, which finding 96 had to take from the last hour of day 1, is now the program's own line."
+ ],
+ [
+  "h2",
+  "117. Cards: what a numeric field holds (properties, and three things to know)"
+ ],
+ [
+  "code",
+  "  400 FORMAT(I5,F10.1,F10.2,I5,F10.1,I5,F10.1)                          MAIN 16\n  501 FORMAT(F10.2, 2I10, F10.4)                                        TRCO 42\n      READ(N5,102) CNAME                                                MAIN 39\n      IF(CNAME(1).NE.PNAME(I,1).OR.CNAME(2).NE.PNAME(I,2)) GO TO 240    MAIN 42\n  102 FORMAT(20A4)                                                      MAIN 60"
+ ],
+ [
+  "p",
+  "A runtime has to decide what the blanks of a numeric field mean. Two rules were in use. libf2c, and FORTRAN 77 by default, skip them. FORTRAN IV, the language of the 1971 cards, took a blank for a zero. `rt.c` has both, and when it reads a field it works out both values and logs every field where they differ."
+ ],
+ [
+  "bullets",
+  [
+   "Theorem `right_justified_same`: a number punched against the right edge of its field reads the same under both rules. Theorem `all_blank_is_zero`: so does an all-blank field, as zero. Theorem `short_of_the_edge`: a number that stops t columns short of the edge reads ten to the t times as much under the zero rule; theorem `rules_part`: so the rules part exactly there.",
+   "Check K6: the ten decks hold 29,388 numeric fields on 2,869 cards read. The two rules differ on 0 of them, and run under the zero rule all ten reports are the same bytes. The figures of finding 115 therefore do not depend on the blank rule.",
+   "Check K7, one card moved: the amortisation period of Baker Street, 25 years, punched in columns 18 and 19 where the card has it in 19 and 20. Under the skip rule the report is the same bytes. Under the zero rule the program reads 250 years, prints a capital recovery factor of 0.0700 for 0.0858, and the annual cost falls from 178,026 to 151,281 dollars. A deck keypunched for the 1971 program that is run today on a skip-rule runtime, or the other way round, changes in this way wherever a number is not against the right edge.",
+   "Thing to know: MAIN reads a block name with 20A4 into two words and compares those, so eight columns count (the names are WATERSHE, TRANSPOR, RECEIVIN, STORAGE, GRAPH and ENDPROGR, MAIN 6-8). Check K8: Baker Street with WATERSHEX and ENDPROGRZZ on the cards gives the same report.",
+   "Thing to know: the log lists 47 cards with punches no field reads: 29 block names beyond column 8, 9 storm cards beyond column 32, 5 titles beyond column 40, and two cards of the Kingman decks, an Executive card whose last number runs one column past its field and a hydrograph card with three numbers where SWFL147 reads two. None changes a number.",
+   "Thing to know: the junction card of Receiving Water reads the surface area under -6P and the coordinates under -3P (theorems `scale_minus_six`, `scale_minus_three`): the area is punched in millions of square feet, the coordinates in thousands of feet."
+  ]
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/MAIN36-59_volume_IV_listing_page9.png",
+   "caption": "Volume IV program listing, PDF page 9: cards MAIN 36 to MAIN 59."
+  }
+ ],
+ [
+  "h2",
+  "118. Storage: TRCHEK tests a time step of its own, so a plant with high-rate filters is refused in every run"
+ ],
+ [
+  "code",
+  "      SUBROUTINE TRCHEK                                                 TRCH  1\n      COMMON  CONVER,KHOUR,KMIN,L,KMOD,NFLAG,BIG,HEAD1,HEAD2,           TRCH  2\n     *  BDRM(7),BCRM(7),SCRM(7)                                         TRCH 16\n      DIMENSION  NOCOMB(15), NOECON(10)                                 TRCH 17\n      IF (ITREAT(4) .NE. 43)  GO TO 9999                                TRCH 96\n        E = 0.0001                                                      TRCH 99\n      IF (ABS(DT-0.5) .LT. E)  GO TO 8500                               TRCH100\n      IF (ABS(DT-10.) .LT. E)  GO TO 8500                               TRCH105\n      WRITE(6,650)  DT                                                  TRCH106\n        NFLAG = 0                                                       TRCH111\n 8500   HRFD  = 10.0/DT                                                 TRCH112\n\n      COMMON  /TBLK/DT,NDT,KDT                                          HIGH 17"
+ ],
+ [
+  "p",
+  "The time step of the Storage Block lives in COMMON /TBLK/. Ten routines carry that card: HIGHRF, PLUGS, SEDIM, SPRINT, SROUTE, STORAG, STRAGE, STRDAT, TREAT, TRTDAT. TRCHEK has the blank COMMON of cards TRCH 2 to 16 and nothing else, so the DT of TRCH100 to 112 is a variable of TRCHEK's own. No card gives it a value."
+ ],
+ [
+  "bullets",
+  [
+   "Check K9, the Kingman Lake basin and plant, which has high-rate filters at level 4 (code 43), through the whole program as listed: Runoff and Transport run, Storage reads its cards, and TRCHEK prints 'DT =      0.00 MIN. IS AN UNACCEPTABLE VALUE WITH HIGH RATE FILTERS'. The step on the tape is 5 minutes, one of the six the message lists. NFLAG is cleared and the run ends (finding 119).",
+   "Theorem `unset_step_refused`: zero passes none of the six tests. Theorem `accepted_step_range`: what passes lies between 0.4999 and 10.0001 minutes. After the message the cards fall through to TRCH112, HRFD = 10.0/DT, a division by zero.",
+   "In the C translation an unset variable is 0. On an IBM 360 it held whatever was in storage; the test fails the same way unless that happened to lie within 0.0001 of one of six values.",
+   "Check K10, a changed copy of TRCHEK.c in which DT is the DT of /TBLK/: the test passes, and the design summary of the plant prints 53 of the 55 figures of Volume II, Table 4-3 to the digit, all 55 within 1 per cent. Baker Street, which has no filters, gives the same bytes with the changed copy. The Kingman run then stops at STRA286, STOP 902, with the basin over its depth curve; the deck's maker notes that the 1971 run fed the basin a smaller storm from a tape the appendix does not hold.",
+   "What this means for stage 26. Findings 77, 78 and 79 and the alum of finding 111 are about HIGHRF, which was compiled alone with DT and HRFD set by the harness. They stand as statements about those cards. In the program as listed no run reaches them: every deck that asks for the filters is refused first.",
+   "The archive's own `repair.py` lists this card as its repair R3 and its page calls the Kingman storage deck one that needs the repaired cards. This finding reaches the same place from the whole run, and adds the consequence for stage 26."
+  ]
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TRCH1-21_volume_IV_listing_page140.png",
+   "caption": "Volume IV program listing, PDF page 140: cards TRCH 1 to TRCH 21. The cards TRCH 94 to TRCH115 are shown under finding 78."
+  }
+ ],
+ [
+  "h2",
+  "119. Executive: a block that stops early leaves its cards for MAIN (a thing to know)"
+ ],
+ [
+  "code",
+  "  220 CONTINUE                                                          MAIN 38\n      READ(N5,102) CNAME                                                MAIN 39\n      WRITE(N6,106) CNAME                                               MAIN 40\n      DO 240 I = 1,6                                                    MAIN 41\n      IF(CNAME(1).NE.PNAME(I,1).OR.CNAME(2).NE.PNAME(I,2)) GO TO 240    MAIN 42\n      GO TO (260,280,300,340,360,380),I                                 MAIN 43\n  240 CONTINUE                                                          MAIN 44\n      WRITE(N6,110) CNAME                                               MAIN 45T\n      STOP 1000                                                         MAIN 45A\n\n      CALL TRCHEK                                                       TRTD111\n   30 IF (NFLAG .EQ. 0)  GO TO 9999                                     TRTD113"
+ ],
+ [
+  "p",
+  "When TRCHEK refuses a plant, TRTDAT returns at once and Storage returns to MAIN with the rest of its data cards unread. MAIN reads the next card as a block name, does not find it among its six, and stops."
+ ],
+ [
+  "bullets",
+  [
+   "Check K11, Baker Street with the three treatment options of the 1971 deck: options 1 and 2 print as in finding 115. The third has ISTOR = 2 without code 35 at level 3 and is refused at TRCH 58. MAIN then reads the card '2         1         1         1', prints CORRECT CNAME NOT FOUND, and stops at MAIN 45A with 16 cards unread.",
+   "Check K9, the Kingman deck of finding 118, ends the same way, also with 16 cards unread.",
+   "Nothing is lost in these two decks, since Storage is their last block. A deck with a block after the refused one would not reach it: MAIN has no card that passes over data cards to the next block name."
+  ]
+ ],
+ [
+  "h2",
+  "120. Storage: finding 107 in a whole run, and where the label of a level comes from"
+ ],
+ [
+  "code",
+  "        LR  = ITREAT(L) - L*10                                          TRTD 75\n    1   J1    = LR + 2                                                  TRTD 79\n    5   J5    = LR + 14                                                 TRTD 92\n    6   J6    = LR + 16                                                 TRTD 95\n        JM(5) = J5                                                      TRTD 93\n        J = JM(L)                                                       TRCO420\n 8200 WRITE(6,685)  (NAME(I,J), I=1,4), L, CAPCST(L), CLACST(L),        TRCO421\n      COMMON  /BLK1/NAME(4,21)                                          TRCO 17"
+ ],
+ [
+  "p",
+  "Finding 107 said, from TREAT read and TRCOST compiled alone, that a level whose code is off its list is bypassed by the plant and priced as equipment. Stage 32 put such a code on a card of a 1971 deck and ran the whole program. TRTDAT reads the seven codes, TRCHEK tests pairs of codes against two lists of combinations, and no card tests that a code is one of its level's."
+ ],
+ [
+  "table",
+  {
+   "head": [
+    "Level 5 code on the Baker Street card",
+    "Label printed for level 5",
+    "Installed cost of level 5, dollars",
+    "Capital total, dollars",
+    "Annual total, dollars"
+   ],
+   "rows": [
+    [
+     "51, as in the 1971 deck",
+     "NO EFFL. SCREENS",
+     "0",
+     "1,698,134",
+     "178,026"
+    ],
+    [
+     "53, not on the list",
+     "NO OUTLET PUMPS",
+     "91,206",
+     "1,790,633",
+     "187,311"
+    ],
+    [
+     "blank",
+     "sixteen characters from outside the table",
+     "91,206",
+     "1,790,633",
+     "187,311"
+    ]
+   ],
+   "widths": [
+    2300,
+    2300,
+    1700,
+    1530,
+    1530
+   ]
+  }
+ ],
+ [
+  "bullets",
+  [
+   "Check K12: with 53 the run goes to the last card with no message. The summary of treatment effectiveness is line for line the one with 51 except for the label of level 5, so the plant bypassed the level; the cost summary prices it at 91,206 dollars installed and the capital total rises by 92,499 dollars. With 29 at level 2 the capital total is 1,890,358 dollars.",
+   "The label is found by arithmetic on the code. Theorem `listed_code_in_table`: a listed code takes a label between 3 and 20 of the 21; theorem `listed_levels_apart`: two levels never share one. Theorem `one_past_is_next_level`: the code one past the end of a level's list takes the first label of the next level, which is why 53 prints NO OUTLET PUMPS, the label of code 61. Theorem `blank_code_before_table`: a blank code takes a label number below 1, before the start of NAME; for level 5 it is label -36, and the run printed sixteen characters of whatever storage lies there.",
+   "With 19 at level 1 the design summary says BAR RACKS NOT INCLUDED, the cost summary labels the level SEDIMENTATION (label 11, the label of code 35 at level 3), and its capital cost is too large for the field and prints as asterisks."
+  ]
+ ],
+ [
+  "img",
+  {
+   "path": "evidence/TRTD74-113_volume_IV_listing_page131.png",
+   "caption": "Volume IV program listing, PDF page 131: cards TRTD 74 to TRTD113."
+  }
+ ],
+ [
   "h1",
   "What this does not show"
  ],
  [
   "bullets",
   [
+   "Stage 32 runs the C translation, not the 1971 program, on a runtime written for this report (`checks/rt/rt.c`). The runtime's reading and printing follow the FORMAT rules as Claude knows them; they were not compared with an IBM manual or with libf2c's source. Its agreement with the archive's libf2c build is on the scores the archive's scripts compute, since no printout of that build is in the archive. Storage starts at zero and nothing traps a division by zero or an overflow, which an IBM 360 would have. The decks are the archive's 2026 typings of the 1971 decks with the changes their makers list, and the scoring scripts and the typed 1971 tables are the archive's too. The zero rule for blanks is stated from FORTRAN IV as Claude knows it; no IBM manual was read here. What an IBM 360 held in TRCHEK's unset DT is not known. The three changed copies (`trchek_common`, `sroute_dt`, `plugs_dt`) are measurements, not repairs; the last two changed nothing in the one deck they were run on, whose basin is pumped. The tape findings of stage 30 (103 and 104) were not rerun in the whole program: no deck in the archive feeds a Transport tape to Receiving Water.",
    "Stage 31 compiled five routines. `engine_all/c/TRCOST.c`, `TSTORG.c`, `TINTRP.c`, `TPLUGS.c` and `TSROUT.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, and storage starts at zero. TRTDAT, TREAT and TRANS are not compiled: the harnesses hand TRCOST the quantities TRTDAT and TREAT leave in COMMON, and call TSTORG as TRANS does. That TREAT sends a code off its list to the bypass was read from the cards (check H5 finds the statement after each computed GO TO); TREAT itself was not run. That a computed GO TO with no label for its value goes on to the next statement is how the C translation behaves and, as Claude knows the language manual, how IBM's FORTRAN IV did; the manual was not re-read. The cost curves themselves, their sources (Jacksonville 1959, Worcester 1940, Baker Street, Hanover Park) and the index values were not checked against anything outside the listing. Powers and logarithms are not modelled in Lean. The plants, prices, basins and hydrographs are chosen for the test; whether a 1971 run left a level code blank, used microstrainers at 25 mgd, or met two equal inflows above the pump rate is not known from this work. What an IBM 360 did on the division by zero of finding 114 is not known; the compiled C follows IEEE arithmetic. Only the pumped outlet of TSTORG was run; the gravity outlets, which go through TSROUT, and the pollutant cards with TPLUGS were compiled and not exercised.",
    "Stage 30 compiled two routines. `engine_all/c/SWFLOW.c` and `LOOPQL.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, storage starts at zero, and INDATA, TIDCF, INQUAL, SWQUAL, PRTOUT and QPRINT are not compiled: the harnesses do their part, in Python for INDATA and TIDCF (taken from the stage 13 port). Apart from the manual's deck, the networks, tides, weirs, tapes and loads are chosen for the test. What the authors meant the ocean exchange to do was not looked up in the User's Manual; findings 97 to 99 say what the cards do. Whether any 1971 run used the weir boundary, a tape with a start time other than zero, or more than eleven days of storm time is not known from this work. What an IBM 360 did with a negative number to a real power (finding 102) is not known; the compiled C follows IEEE arithmetic. The two changed copies, of `SWFLOW.c` and of `LOOPQL.c`, measure findings 101 and 99 and are not repairs. Powers, sines and cosines are not modelled in Lean. Not examined: the tape and card loads of LOOPQL beyond stage 15, the plot tape, the dry-junction cards at the boundary junction, and a junction on both the tape list and the card list.",
    "Stage 29 compiled two routines. `engine_all/c/INFIL.c` and `TSTCST.c` are unchanged, but the header they include and the input and output routines they call are stand-ins written for this report, and storage starts at zero. `SIN` is not modelled in Lean: the theorem takes the sine as a number between 0 and 1, which holds because the argument is at most 359/360 of 3.1416, below pi. The degree-day values of finding 92 are chosen for the test; none is from a 1971 deck. Which month the User's Manual tells the user to start the degree-day card with was not looked up, so finding 92 says what the cards do with each start, not that a 1971 user was led to the wrong one. What an IBM 360 left in a DO variable after the loop ran out, and what it did on the division by zero of finding 94 (an interrupt, with or without the run going on), are not known from this work. That IBM's FORTRAN IV went on to the next statement when a computed GO TO had no label for the value is from the language manual as Claude knows it; the manual was not re-read for this report. The rest of INFIL, the apportioning by conduit, is in stage 15. TSTCST's place in a full Transport run was read from the cards, not run.",
@@ -4291,7 +4592,7 @@
    "Stage 23 has no engine experiment. Findings 67 and 68 are measured on `checks/route_port.py`, a double-precision port of the cards for circular pipes joined end to end, written for this report. It is not the engine: the 1971 program ran in IBM single precision, with manholes, inflows along the line, infiltration and the surcharge cards between the conduits, none of which the port has. That the port keeps the continuity equation within EPSIL at every step, keeps a uniform flow uniform, and gives a clean wave with the repaired table is the evidence that it follows the cards. The oscillation of finding 67 was not looked for in any printed 1971 output.",
    "Stage 22 has no engine experiment. Its six checks parse the DATA cards, compare the circular tables with a circle, and port the table solve and FINDA to exact rationals; the ports are not the engine. The iteration that recomputes QFULL (ROUT 60-81) was not ported in stage 22; stage 23 did that for finding 65. Finding 63 still says what the cards do in a step, not how often a run reaches it (the stage 23 runs never did). Whether the deck that was run in 1971 held the same depth cards as the printed listing is not known. The four non-circular depth tables that fall were not compared with their geometry.",
    "Stage 10 of this report described NEWTON as ROUTE's solver. It serves conduit types 2, 10, 11 and 12. Type 1, the circular pipe, and ten other types go through the table search of stage 22. The stage 10 theorems hold for both, since they are stated for any ALPHA and PS.",
-   "Stage 21 has no engine experiment. Its seven checks use two ports in exact rational arithmetic written for this report, `checks/plugs_port.py` and `checks/tstorage_port.py`. They are not the engine. Findings 54, 56, 57 and 59 rest on the cards, six listing page images, the C translation read for the same statements, and the algebra. Nobody has run a storage deck through the 1971 program for this report, and no printed 1971 storage output was at hand. What happens after a unit is flagged as flooded (ROUT225) was read but not modelled. The division at TSTO112 by QINST - QINSTL, zero when the inflow holds steady above QPUMP with the pump off, was not followed up in that stage. Stage 31 has since run the pumped cards of TSTORG as compiled code and followed the division (findings 113 and 114).",
+   "Stage 21 has no engine experiment. Its seven checks use two ports in exact rational arithmetic written for this report, `checks/plugs_port.py` and `checks/tstorage_port.py`. They are not the engine. Findings 54, 56, 57 and 59 rest on the cards, six listing page images, the C translation read for the same statements, and the algebra. Nobody has run a storage deck through the 1971 program for this report (stage 32 ran three through the C translation, findings 115 and 118), and no printed 1971 storage output was at hand. What happens after a unit is flagged as flooded (ROUT225) was read but not modelled. The division at TSTO112 by QINST - QINSTL, zero when the inflow holds steady above QPUMP with the pump off, was not followed up in that stage. Stage 31 has since run the pumped cards of TSTORG as compiled code and followed the division (findings 113 and 114).",
    "Stage 16 of this report (version 0.9 to 0.13) called its plug table 'as printed' for a level-pool basin. It booked trapezoid volumes, which the cards do only for a pumped basin. Finding 54 is the correction; the stage 16 theorems stand.",
    "Lean proves what the definitions say. That the definitions say what the cards say rests on reading the two side by side (each definition quotes its card) and on the engine experiments, not on Lean.",
    "Exact rational arithmetic stands in for IBM 360 hexadecimal reals and for C floats. Rounding is measured on the engine, not proved. Native and wasm tapes still differ in a few flows on pipe decks (sinf/cosf), as reported with edition 9 of the book.",
@@ -4300,8 +4601,8 @@
    "The pipe section (GUTT 83-106) is covered by the exit theorems, which hold for any volume function, but has no closed form of its own: it needs sines.",
    "Not modelled in Runoff: HCURVE and the printing code.",
    "Transport has eleven stages. Not modelled there: the residential equations of FILTH beyond the one named, the hydraulic radius routine RADH beyond what PSI uses of it, and the velocity-head term DV of the water-surface slope beyond its sign. Storage has five stages: the routing in SROUTE, the plug bookkeeping in PLUGS, the time step with the two flow splits in TREAT, the treatment levels, and the high-rate filter. Stage 31 adds the cost summary TRCOST. Not modelled: the efficiency formulas of flotation and sedimentation beyond their clipped ranges, the data routines TRTDAT and STRDAT, and the print-out. Receiving Water has three stages. Not modelled there: the tide fit TIDCF, the triangle input TRIAN, the plot tape and the printing. Of the Executive Block, stage 25 covers the block names and the tape counters and nothing else.",
-   "Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.",
-   "The Fortran is a 2026 transcription of a scanned listing. Sixty-eight places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287, INFI 17-60, INFI 61-104, TSTC 31-59, TSTC 61-94, TSTR147-151, LOOP169-183, LOOP184-199, SWFL119-152, SWFL170-177, SWFL237-282, SWFL351-382, SWFL461-491, TRCO 61-120, TRCO121-180, TRCO181-240, TRCO241-300). The rest rests on the earlier transcription work.",
+   "Stages 10 to 12 have no engine experiment. The 65-unit C needs the f2c runtime library, which could not be installed in this session, so they rest on Lean and Z3 alone. Stage 32 has since run the whole C on a runtime of its own (finding 115); it did not go back to count these exits. How often ROUTE's give-up exits, QUAL's clip or SROUTE's reset act in a real run is not known from this work.",
+   "The Fortran is a 2026 transcription of a scanned listing. Seventy-one places were compared with the page image for this report (HYDR136-137, SFQU397-400, SWFL237-254, LOOP100-107, LOOP130-132, SWQU121-151, TRAN390-415, PLUG 13-36, STRA181-204, STRA 1-26, SROU 1-38, TREA361-400, SEDI 27-60, KILL 1-18, FILT130-156, FILT240-254, FILT298-333, ROUT181-215, TSRO 61-84, TSTO 96-118, TSTO119-158, TSTO186-208, ROUT241-254, STRA121-180, ROUT137-180, FIND 28-44, DATA 57-60, DATA181-194, TRAN206-211, ROUT 61-83, TRAN125-134, DPSI 61-85, PSI 61-88, NEWT 30-56, SLOP 37-61, SLOP 62-70, TRAN149-177, TRAN346-356, MAIN 37-59, STOR 29-43, HIGH 19-60, HIGH 61-90, HIGH 91-118, TRCH 94-115, TRLI 17-45, HYDR 61-89, RHYD168-180, RHYD181-208, GUTT 8-47, SFQU183-203, SFQU214-229, SFQU261-287, INFI 17-60, INFI 61-104, TSTC 31-59, TSTC 61-94, TSTR147-151, LOOP169-183, LOOP184-199, SWFL119-152, SWFL170-177, SWFL237-282, SWFL351-382, SWFL461-491, TRCO 61-120, TRCO121-180, TRCO181-240, TRCO241-300, MAIN 36-59, TRCH 1-21, TRTD 74-113). The rest rests on the earlier transcription work.",
    "Stages 14 and 15 have no experiment of any kind: no engine run and no port. Findings 29, 30, 34 and 37 rest on the cards, the listing page images and the algebra.",
    "Stage 20 has no experiment of any kind. Finding 52 says what the cards do with a deck whose GEOM3 does not name a downstream element; whether the manual forbids such a deck was not checked.",
    "Stage 19 has no experiment of any kind. Finding 48 is algebra on the cards, with two places checked against the listing page images; it assumes QINFIL is added to the conduits as stages 11 and 15 found.",
@@ -4318,7 +4619,7 @@
  ],
  [
   "p",
-  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the fifteen checks on the boundaries of the Receiving Water Block, the fourteen checks on the treatment costs and the pump-start cards, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
+  "`sh run_checks.sh` reruns everything in this report: the engine builds, the statement checks, the ten engine experiments, the six Receiving Water checks, the three plug-flow checks, the four Storage time-step checks, the seven checks on Transport's storage element, the six checks on the tabular conduits, the eight checks on the QFULL iteration, the five checks on the functional conduits, the nine checks on SLOP and the Executive Block, the eight checks on the high-rate filter, the seven checks on the order of the gutters, the eight checks on SFQUAL's loads, the ten checks on the melt index and the storage cost summary, the fifteen checks on the boundaries of the Receiving Water Block, the fourteen checks on the treatment costs and the pump-start cards, the twelve checks on the whole program, the card comparison, then `lake build` and the axiom listing. It needs Python with z3-solver and sympy, a C compiler, and Lean 4.24.0 (the version swmm5-xsect-lean uses; no dependencies). `checks/run_checks.log` is the log of the run behind this report."
  ],
  [
   "h1",
@@ -4326,6 +4627,6 @@
  ],
  [
   "p",
-  "Claude (Anthropic) did this work from 12 to 14 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c, TSTCST.c, SWFLOW.c, LOOPQL.c, TRCOST.c, TSTORG.c, TINTRP.c, TPLUGS.c and TSROUT.c are compiled for findings 72 to 81 and 91 to 114, and the changed copies of sfqual.c, SWFLOW.c and LOOPQL.c that measure findings 86, 87, 99 and 101. Bob is responsible for what is published."
+  "Claude (Anthropic) did this work from 12 to 14 December 2026 under the direction of Robert E. Dickinson, who asked for Lean proofs of the SWMM 1 code in both Fortran and C and supplied the engine source, the listing and the book it belongs to. Claude read the cards, wrote the Lean files, the Python mirror and the checks, built the probe and one-trip variants of the engine, ran every check and wrote this report. Claude also installed Lean 4.24.0, compiled the files, repaired the four proof steps that failed, added the Transport, Storage and Receiving Water stages from the 65-unit archive Bob supplied, wrote the Python ports of SWFLOW, PLUGS and SROUTE used in findings 24, 38 and 40, and wrote the stand-in FORTRAN runtime `checks/rt/rt.c` on which stage 32 builds and runs the whole program, wrote the stand-in header and the harnesses with which SLOP.c, HIGHRF.c, TRLINK.c, INFIL.c, TSTCST.c, SWFLOW.c, LOOPQL.c, TRCOST.c, TSTORG.c, TINTRP.c, TPLUGS.c and TSROUT.c are compiled for findings 72 to 81 and 91 to 114, and the changed copies of sfqual.c, SWFLOW.c and LOOPQL.c that measure findings 86, 87, 99 and 101. Bob is responsible for what is published."
  ]
 ]

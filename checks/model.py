@@ -448,3 +448,21 @@ def treatBranch(k): return "equipment" if k == 2 else "bypass"
 def costBranch(k): return "bypass" if k == 1 else "equipment"
 def scraperAdd(code, q): return 500 * q if code == 33 else Fr(0)
 def chcost4(chemut, ucpoly, alumut, ucalum): return chemut * ucpoly
+
+# ---- stage 32: card fields, the step test of TRCHEK, labels (Cards.lean). A column is None (blank) or a digit.
+def readSkip(acc, cols):
+    t = "".join(str(c) for c in cols if c is not None)
+    return acc * 10 ** len(t) + (int(t) if t else 0)
+def readZero(acc, cols):
+    t = "".join("0" if c is None else str(c) for c in cols)
+    return acc * 10 ** len(t) + (int(t) if t else 0)
+def blanks(t): return [None] * t
+def digits(ds): return list(ds)
+def p10(t): return 10 ** t
+def r10(t): return Fr(10) ** t
+def fNoPoint(n, d): return Fr(n) / r10(d)
+def scaleMinus(k, x): return x * r10(k)
+def near(dt, x): return abs(dt - x) < Fr(1, 10000)
+def stepOk(dt): return any(near(dt, x) for x in (Fr(1, 2), Fr(1), Fr(2), Fr(5, 2), Fr(5), Fr(10)))
+def labelIx(L, c): return c - 10 * L + {1: 2, 2: 4, 3: 6, 4: 11, 5: 14, 6: 16, 7: 18}.get(L, 0)
+def lastCode(L): return {1: 12, 2: 22, 3: 35, 4: 43, 5: 52, 6: 62, 7: 72}.get(L, 0)

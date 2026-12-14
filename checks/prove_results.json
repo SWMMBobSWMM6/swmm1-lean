@@ -1,7 +1,7 @@
 {
- "theorems": 440,
- "checked": 440,
- "passed": 440,
+ "theorems": 462,
+ "checked": 462,
+ "passed": 462,
  "failed": [],
  "missing": [],
  "extra": [],
@@ -9,6 +9,10 @@
   "Boundary": {
    "evaluated": 6,
    "in_lean": 6
+  },
+  "Cards": {
+   "evaluated": 7,
+   "in_lean": 7
   },
   "Filth": {
    "evaluated": 1,
@@ -192,7 +196,14 @@
   "a bigger microstrainer plant never costs less": "refused, as it should be",
   "a level code off the list is priced as a bypass": "refused, as it should be",
   "the scrapers are added for code 32, flotation without screens": "refused, as it should be",
-  "with the pump off and the inflow above the pump rate the fraction of TSTO112 is between 0 and 1": "refused, as it should be"
+  "with the pump off and the inflow above the pump rate the fraction of TSTO112 is between 0 and 1": "refused, as it should be",
+  "a number short of the right edge reads the same under both blank rules": "refused, as it should be",
+  "a blank inside a number is skipped by both rules": "refused, as it should be",
+  "a time step of zero passes one of the six tests of TRCH100-105": "refused, as it should be",
+  "every step the tests accept is one of the six": "refused, as it should be",
+  "53 at level 5 takes one of level 5's two labels": "refused, as it should be",
+  "a blank code takes a label inside the table of 21": "refused, as it should be",
+  "-6P divides what is read by a million": "refused, as it should be"
  },
  "controls_ok": true,
  "z3": "5.5.0",
@@ -2397,6 +2408,116 @@
    "kind": "z3",
    "ok": true,
    "detail": "all reals: unsat"
+  },
+  "p10_pos": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "t = 0..79"
+  },
+  "leading_blanks_skip": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random fields"
+  },
+  "leading_blanks_zero": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random fields"
+  },
+  "digits_same": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random digit runs"
+  },
+  "right_justified_same": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random fields"
+  },
+  "skip_only_blanks": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "t = 0..11, acc = 0..39"
+  },
+  "zero_only_blanks": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "t = 0..11, acc = 0..39"
+  },
+  "all_blank_is_zero": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "widths 0..80"
+  },
+  "trailing_blanks_skip": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random fields"
+  },
+  "trailing_blanks_zero": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random fields"
+  },
+  "short_of_the_edge": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "600 random fields"
+  },
+  "rules_part": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the random fields with a number and a trailing blank"
+  },
+  "scale_minus_six": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals; 200 random values through the mirror"
+  },
+  "scale_minus_three": {
+   "kind": "z3+exact",
+   "ok": true,
+   "detail": "all reals; 200 random values through the mirror"
+  },
+  "f_point_zero": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "n = 0..2999"
+  },
+  "unset_step_refused": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the six tests at zero"
+  },
+  "accepted_step_range": {
+   "kind": "z3",
+   "ok": true,
+   "detail": "all reals: unsat"
+  },
+  "listed_steps_pass": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "the six steps"
+  },
+  "listed_code_in_table": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "every listed code of the seven levels"
+  },
+  "one_past_is_next_level": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "levels 1 to 6"
+  },
+  "blank_code_before_table": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "levels 1 to 7"
+  },
+  "listed_levels_apart": {
+   "kind": "exact",
+   "ok": true,
+   "detail": "every pair of listed codes at two levels"
   }
  }
 }

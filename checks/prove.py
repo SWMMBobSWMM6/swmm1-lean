@@ -1093,6 +1093,48 @@ EX["Trcost"] = [M.crf(Fr(7, 100), Fr(107, 100)) == Fr(107, 100), (200 - 10) * tc
                 M.tempFon(Fr(20), Fr(10), Fr(0)) == Fr(1, 2) and M.newDstart(Fr(33, 20), Fr(3, 2), Fr(1, 2)) == Fr(63, 40) and M.fonStop(Fr(63, 40), Fr(2), Fr(27, 16)) == Fr(34, 9),
                 M.tempFon(Fr(20), Fr(10), Fr(15)) == 2]
 
+# ---------------------------------------------------------------- stage 32: card fields, TRCHEK's step test, labels (Cards.lean)
+random.seed(3201)
+def cdDigs(): return [random.randint(0, 9) for _ in range(random.randint(0, 7))]
+def cdCols(): return [None if random.random() < 0.3 else random.randint(0, 9) for _ in range(random.randint(0, 9))]
+cdF = [(random.randint(0, 6), cdDigs(), random.randint(0, 5), cdCols(), random.randint(0, 99)) for _ in range(600)]
+reg("p10_pos", "exact", all(M.p10(t) > 0 for t in range(0, 80)), "t = 0..79")
+reg("leading_blanks_skip", "exact", all(M.readSkip(a, M.blanks(k) + cs) == M.readSkip(a, cs) for k, ds, t, cs, a in cdF), "600 random fields")
+reg("leading_blanks_zero", "exact", all(M.readZero(0, M.blanks(k) + cs) == M.readZero(0, cs) for k, ds, t, cs, a in cdF), "600 random fields")
+reg("digits_same", "exact", all(M.readSkip(a, M.digits(ds)) == M.readZero(a, M.digits(ds)) for k, ds, t, cs, a in cdF), "600 random digit runs")
+reg("right_justified_same", "exact", all(M.readSkip(0, M.blanks(k) + M.digits(ds)) == M.readZero(0, M.blanks(k) + M.digits(ds)) for k, ds, t, cs, a in cdF), "600 random fields")
+reg("skip_only_blanks", "exact", all(M.readSkip(a, M.blanks(t)) == a for t in range(0, 12) for a in range(0, 40)), "t = 0..11, acc = 0..39")
+reg("zero_only_blanks", "exact", all(M.readZero(a, M.blanks(t)) == a * M.p10(t) for t in range(0, 12) for a in range(0, 40)), "t = 0..11, acc = 0..39")
+reg("all_blank_is_zero", "exact", all(M.readSkip(0, M.blanks(w)) == 0 and M.readZero(0, M.blanks(w)) == 0 for w in range(0, 81)), "widths 0..80")
+reg("trailing_blanks_skip", "exact", all(M.readSkip(a, cs + M.blanks(t)) == M.readSkip(a, cs) for k, ds, t, cs, a in cdF), "600 random fields")
+reg("trailing_blanks_zero", "exact", all(M.readZero(a, cs + M.blanks(t)) == M.readZero(a, cs) * M.p10(t) for k, ds, t, cs, a in cdF), "600 random fields")
+reg("short_of_the_edge", "exact", all(M.readZero(0, M.blanks(k) + M.digits(ds) + M.blanks(t)) == M.readSkip(0, M.blanks(k) + M.digits(ds) + M.blanks(t)) * M.p10(t)
+                                       for k, ds, t, cs, a in cdF), "600 random fields")
+reg("rules_part", "exact", all(M.readSkip(0, M.blanks(k) + M.digits(ds) + M.blanks(t)) < M.readZero(0, M.blanks(k) + M.digits(ds) + M.blanks(t))
+                                for k, ds, t, cs, a in cdF if t > 0 and M.readSkip(0, M.blanks(k) + M.digits(ds)) > 0), "the random fields with a number and a trailing blank")
+cdX, cdDt = RV("cdx cddt")
+reg("scale_minus_six", "z3+exact", refute([], cdX * 1000000 == 1000000 * cdX)[0] and M.r10(6) == 1000000 and all(M.scaleMinus(6, x) == 1000000 * x for x in (rfr(-50, 50) for _ in range(200))), "all reals; 200 random values through the mirror")
+reg("scale_minus_three", "z3+exact", refute([], cdX * 1000 == 1000 * cdX)[0] and M.r10(3) == 1000 and all(M.scaleMinus(3, x) == 1000 * x for x in (rfr(-50, 50) for _ in range(200))), "all reals; 200 random values through the mirror")
+reg("f_point_zero", "exact", all(M.fNoPoint(n, 0) == n for n in range(0, 3000)), "n = 0..2999")
+def znear(dt, x): return z3.If(dt - x < 0, x - dt, dt - x) < z3.Q(1, 10000)
+def zstep(dt): return z3.Or(znear(dt, z3.Q(1, 2)), znear(dt, 1), znear(dt, 2), znear(dt, z3.Q(5, 2)), znear(dt, 5), znear(dt, 10))
+reg("unset_step_refused", "exact", not M.stepOk(Fr(0)), "the six tests at zero")
+Z("accepted_step_range", [zstep(cdDt)], And(z3.Q(4999, 10000) < cdDt, cdDt < z3.Q(100001, 10000)))
+reg("listed_steps_pass", "exact", all(M.stepOk(x) for x in (Fr(1, 2), Fr(1), Fr(2), Fr(5, 2), Fr(5), Fr(10))), "the six steps")
+reg("listed_code_in_table", "exact", all(3 <= M.labelIx(L, c) <= 20 for L in range(1, 8) for c in range(10 * L + 1, M.lastCode(L) + 1)), "every listed code of the seven levels")
+reg("one_past_is_next_level", "exact", all(M.labelIx(L, M.lastCode(L) + 1) == M.labelIx(L + 1, 10 * (L + 1) + 1) for L in range(1, 7)), "levels 1 to 6")
+reg("blank_code_before_table", "exact", all(M.labelIx(L, 0) < 1 for L in range(1, 8)), "levels 1 to 7")
+reg("listed_levels_apart", "exact", all(M.labelIx(L, c) < M.labelIx(Mv, e) for L in range(1, 8) for Mv in range(L + 1, 8)
+                                         for c in range(10 * L + 1, M.lastCode(L) + 1) for e in range(10 * Mv + 1, M.lastCode(Mv) + 1)), "every pair of listed codes at two levels")
+EX["Cards"] = [M.readSkip(0, M.blanks(3) + M.digits([2, 5])) == 25 and M.readZero(0, M.blanks(3) + M.digits([2, 5])) == 25
+               and M.readSkip(0, M.blanks(2) + M.digits([2, 5]) + M.blanks(1)) == 25 and M.readZero(0, M.blanks(2) + M.digits([2, 5]) + M.blanks(1)) == 250,
+               M.readSkip(0, [1, None, 5]) == 15 and M.readZero(0, [1, None, 5]) == 105,
+               M.fNoPoint(1250, 2) == Fr(25, 2) and M.fNoPoint(1314, 0) == 1314,
+               M.scaleMinus(6, Fr(58, 10)) == 5800000,
+               M.stepOk(Fr(1, 2)) and M.stepOk(Fr(10)) and not M.stepOk(Fr(0)) and not M.stepOk(Fr(3)) and not M.stepOk(Fr(1, 4)),
+               M.labelIx(5, 51) == 15 and M.labelIx(5, 52) == 16 and M.labelIx(5, 53) == 17 and M.labelIx(6, 61) == 17 and M.labelIx(5, 0) == -36,
+               M.labelIx(1, 19) == 11 and M.labelIx(3, 35) == 11]
+
 # ---------------------------------------------------------------- controls: false statements must be refused
 # Each line below is a WRONG version of a theorem. The same machinery has to find a counterexample.
 CTRL = {}
@@ -1193,6 +1235,13 @@ ctrl("a bigger microstrainer plant never costs less", refute([tcQ < tcQ2, tcQ > 
 ctrl("a level code off the list is priced as a bypass", all(M.costBranch(k) == "bypass" for k in (0, -10, 3, 13)))
 ctrl("the scrapers are added for code 32, flotation without screens", M.scraperAdd(32, Fr(50)) == 500 * 50)
 ctrl("with the pump off and the inflow above the pump rate the fraction of TSTO112 is between 0 and 1", refute([tcQp < tcQi, tcQi != tcQl], And(0 <= (tcQi - tcQp) / (tcQi - tcQl), (tcQi - tcQp) / (tcQi - tcQl) <= 1))[0])
+ctrl("a number short of the right edge reads the same under both blank rules", all(M.readSkip(0, M.blanks(k) + M.digits(ds) + M.blanks(t)) == M.readZero(0, M.blanks(k) + M.digits(ds) + M.blanks(t)) for k, ds, t, cs, a in cdF))
+ctrl("a blank inside a number is skipped by both rules", M.readZero(0, [1, None, 5]) == 15)
+ctrl("a time step of zero passes one of the six tests of TRCH100-105", M.stepOk(Fr(0)))
+ctrl("every step the tests accept is one of the six", refute([zstep(cdDt)], z3.Or(cdDt == z3.Q(1, 2), cdDt == 1, cdDt == 2, cdDt == z3.Q(5, 2), cdDt == 5, cdDt == 10))[0])
+ctrl("53 at level 5 takes one of level 5's two labels", M.labelIx(5, 53) in (15, 16))
+ctrl("a blank code takes a label inside the table of 21", all(1 <= M.labelIx(L, 0) <= 21 for L in range(1, 8)))
+ctrl("-6P divides what is read by a million", refute([], cdX * 1000000 == cdX / 1000000)[0])
 ctrl_ok = all(CTRL.values())
 
 # ---------------------------------------------------------------- coverage against the Lean files

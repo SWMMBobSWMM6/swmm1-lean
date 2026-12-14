@@ -1,6 +1,5 @@
 import Swmm1
 open Swmm1
-
 #print axioms trips_agree
 #print axioms trips_differ
 #print axioms blockM_pos
@@ -441,3 +440,25 @@ open Swmm1
 #print axioms temp_fon_above_one_when_rising
 #print axioms temp_fon_negative_when_falling
 #print axioms new_dstart_above_when_negative
+#print axioms p10_pos
+#print axioms leading_blanks_skip
+#print axioms leading_blanks_zero
+#print axioms digits_same
+#print axioms right_justified_same
+#print axioms skip_only_blanks
+#print axioms zero_only_blanks
+#print axioms all_blank_is_zero
+#print axioms trailing_blanks_skip
+#print axioms trailing_blanks_zero
+#print axioms short_of_the_edge
+#print axioms rules_part
+#print axioms scale_minus_six
+#print axioms scale_minus_three
+#print axioms f_point_zero
+#print axioms unset_step_refused
+#print axioms accepted_step_range
+#print axioms listed_steps_pass
+#print axioms listed_code_in_table
+#print axioms one_past_is_next_level
+#print axioms blank_code_before_table
+#print axioms listed_levels_apart
